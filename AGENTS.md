@@ -1,3 +1,15 @@
+## Compact summaries and progressive detail — owner instruction, 29 November 2026
+
+Apply throughout the website wherever applicable. A useful metric does not automatically need a separate card. Prefer compact unboxed summary rows with clear labels, a thin progress bar when useful, and an adjacent period selector. Keep explanations/calculation details in accessible tooltips rather than permanent paragraphs. Show a short plain-text message for an empty period instead of an empty progress card. In member drawers, Monthly task completion belongs immediately after assigned-task counts and before the project breakdown. Its ratio is currently completed tasks due in the selected month divided by all assigned tasks due that month; exclude undated tasks and never label this overall employee performance. Keep actionable counts, forms, necessary content boundaries and semantic warning/error treatments recognizable. Use shared components so this pattern stays consistent across future screens.
+
+## Overview card styling — owner instruction, 29 November 2026
+
+All Overview-related screens must use the shared `--gradient-card` / `card-tint` treatment for existing summary and navigation cards, including Overview, Team Overview and Activity, Payroll Overview and Reports Overview. Use the same shared token for custom cards instead of introducing page-specific gradients. Keep the approved subtle fluorescent lavender–blue–sage tint and its 20% density increase consistent. Plain text, table rows and informational labels remain unboxed; do not add containers solely to apply a gradient.
+
+## Containers and informational content — owner instruction, 29 November 2026
+
+Apply this consistently across the website: do not put static labels, context/scope text, team names, roles or other informational values in oversized bordered/tinted boxes merely for decoration. Prefer plain text, compact rows, spacing and light separators. Use cards/containers only where they serve a clear purpose, such as an actionable summary, an interactive group, a form, or a distinct content region that needs a boundary. A gradient is a shared treatment for justified cards, not a reason to introduce more cards. In particular, member drawers must keep reporting scope and team responsibilities compact and unboxed. Preserve meaningful semantic status/error treatments and accessible interactive targets.
+
 ## Payroll role assignments — owner clarification, 28 November 2026
 
 HR and approvers may be any authorized members. Use generic role labels and explicit user selections; never hardcode or preselect people by name.

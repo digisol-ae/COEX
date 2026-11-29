@@ -91,7 +91,7 @@ function TicketPreview({ ticketId, onClose }: { ticketId: string; onClose: () =>
         <div className="flex shrink-0 gap-1">
           <IconLink
             icon="expand"
-            label="Open full ticket (full screen)"
+            label="Open full support request (full screen)"
             href={`/support/tickets/${ticketId}`}
           />
           <IconButton icon="close" label="Close preview" onClick={onClose} />
@@ -103,7 +103,7 @@ function TicketPreview({ ticketId, onClose }: { ticketId: string; onClose: () =>
         </p>
       ) : !detail ? (
         <p role="status" className="mt-3 text-sm">
-          Loading ticket…
+          Loading support request…
         </p>
       ) : (
         <>

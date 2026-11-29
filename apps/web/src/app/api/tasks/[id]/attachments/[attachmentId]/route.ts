@@ -1,3 +1,4 @@
+import { ledProjectIds } from '@/modules/tasks/services/team-scope.service';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { asUser, getSignedInUser } from '@/lib/session';
 import { getTask, taskUpdateImage } from '@/modules/tasks/services/task.service';
@@ -18,7 +19,9 @@ export async function GET(
     const task = await getTask(id);
     if (
       !task ||
-      (!user.permissions.includes('task.read.all') && !taskAssigneeIds(task).includes(user.id))
+      (!user.permissions.includes('task.read.all') &&
+        !taskAssigneeIds(task).includes(user.id) &&
+        !(await ledProjectIds()).some((id) => String(id) === String(task.spaceId)))
     )
       return null;
     return taskUpdateImage(id, attachmentId);

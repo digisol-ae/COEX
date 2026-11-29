@@ -104,7 +104,7 @@ export function OpportunityPanel({
           {opportunity ? <input type="hidden" name="id" value={opportunity.id} /> : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Customer">
+            <Field label="Client">
               <Select
                 key={`organisationId-${text('organisationId')}`}
                 name="organisationId"
@@ -113,7 +113,7 @@ export function OpportunityPanel({
                 onChange={(event) => setOrganisationId(event.target.value)}
               >
                 <option value="" disabled>
-                  Choose a customer
+                  Choose a client
                 </option>
                 {organisations.map((organisation) => (
                   <option key={organisation.id} value={organisation.id}>

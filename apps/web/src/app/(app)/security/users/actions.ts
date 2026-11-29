@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { asUser, requirePermission } from '@/lib/session';
+import { asUser, requireUserAdministrator } from '@/lib/session';
 import {
   createUser,
   resetPassword,
@@ -39,7 +39,7 @@ export async function createUserAction(
   _previous: UserFormState,
   formData: FormData,
 ): Promise<UserFormState> {
-  const actor = await requirePermission('user.manage');
+  const actor = await requireUserAdministrator();
 
   try {
     const email = String(formData.get('email') ?? '');
@@ -53,6 +53,8 @@ export async function createUserAction(
       }),
     );
 
+    revalidatePath('/setup/members');
+    revalidatePath('/setup/client-accounts');
     revalidatePath('/security/users');
 
     return { createdPassword: password, createdEmail: email };
@@ -62,21 +64,25 @@ export async function createUserAction(
 }
 
 export async function changeRoleAction(formData: FormData): Promise<void> {
-  const actor = await requirePermission('user.manage');
+  const actor = await requireUserAdministrator();
 
   await asUser(actor, () =>
     updateUserRole(String(formData.get('userId') ?? ''), toRole(formData.get('role'))),
   );
 
+  revalidatePath('/setup/members');
+  revalidatePath('/setup/client-accounts');
   revalidatePath('/security/users');
 }
 
 export async function toggleStatusAction(formData: FormData): Promise<void> {
-  const actor = await requirePermission('user.manage');
+  const actor = await requireUserAdministrator();
   const status = String(formData.get('status') ?? '') === 'active' ? 'suspended' : 'active';
 
   await asUser(actor, () => setUserStatus(String(formData.get('userId') ?? ''), status));
 
+  revalidatePath('/setup/members');
+  revalidatePath('/setup/client-accounts');
   revalidatePath('/security/users');
 }
 
@@ -84,7 +90,7 @@ export async function resetPasswordAction(
   _previous: UserFormState,
   formData: FormData,
 ): Promise<UserFormState> {
-  const actor = await requirePermission('user.manage');
+  const actor = await requireUserAdministrator();
 
   try {
     const { password, notified } = await asUser(actor, () =>
@@ -93,6 +99,8 @@ export async function resetPasswordAction(
       }),
     );
 
+    revalidatePath('/setup/members');
+    revalidatePath('/setup/client-accounts');
     revalidatePath('/security/users');
 
     return {
@@ -118,7 +126,7 @@ export async function updateUserAccessAction(
   _previous: UserFormState,
   formData: FormData,
 ): Promise<UserFormState> {
-  const actor = await requirePermission('user.manage');
+  const actor = await requireUserAdministrator();
   const userId = String(formData.get('userId') ?? '');
 
   const grants: Permission[] = [];
@@ -136,6 +144,8 @@ export async function updateUserAccessAction(
     return { error: error instanceof Error ? error.message : 'Could not save access.' };
   }
 
+  revalidatePath('/setup/members');
+  revalidatePath('/setup/client-accounts');
   revalidatePath('/security/users');
   return { message: 'Access updated.' };
 }

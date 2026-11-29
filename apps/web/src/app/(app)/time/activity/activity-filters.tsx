@@ -86,7 +86,7 @@ export function ActivityFilters({
               value="ticket"
               defaultChecked={kinds.includes('ticket')}
             />
-            Tickets
+            Support Requests
           </label>
         </span>
       </fieldset>
@@ -102,7 +102,7 @@ export function ActivityFilters({
               </option>
             ))}
           </optgroup>
-          <optgroup label="Ticket statuses">
+          <optgroup label="Support Request statuses">
             {ticketStatuses.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

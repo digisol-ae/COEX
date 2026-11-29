@@ -37,11 +37,11 @@ export function NewFieldPanel() {
 
           <Field label="On which record">
             <Select name="entityType" defaultValue="organisation">
-              <option value="organisation">Customer</option>
+              <option value="organisation">Client</option>
               <option value="contact">Contact</option>
               <option value="location">Site</option>
               <option value="task">Task</option>
-              <option value="ticket">Ticket</option>
+              <option value="ticket">Support Request</option>
               <option value="lead">Lead</option>
             </Select>
           </Field>

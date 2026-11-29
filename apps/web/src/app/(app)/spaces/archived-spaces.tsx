@@ -41,7 +41,7 @@ export function ArchivedSpaces({
           aria-expanded={open}
           className="flex w-full items-center justify-between text-left text-sm font-medium text-[var(--color-ink)]"
         >
-          Archived spaces ({spaces.length})
+          Archived projects ({spaces.length})
           <span className="text-xs text-[var(--color-ink-subtle)]">{open ? 'Hide' : 'Show'}</span>
         </button>
 
@@ -59,7 +59,7 @@ export function ArchivedSpaces({
                 {canManage ? (
                   <IconButton
                     icon="restore"
-                    label="Restore this space with its folders and tasks"
+                    label="Restore this project with its folders and tasks"
                     disabled={pending}
                     onClick={() => restore(space.id)}
                   />

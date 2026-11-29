@@ -12,7 +12,7 @@ const SCOPES = [
     id: 'open',
     key: 'opened',
     label: 'Opened',
-    hint: 'All active tickets',
+    hint: 'All active support requests',
   },
   {
     id: 'delayed',
@@ -65,10 +65,10 @@ export function TicketFilters({
   }
 
   return (
-    <div className="coex-filters space-y-1.5" aria-label="Ticket filters">
-      <div className="flex flex-wrap gap-2" aria-label="Ticket analytics">
+    <div className="coex-filters space-y-1.5" aria-label="Support Request filters">
+      <div className="flex flex-wrap gap-2" aria-label="Support Request analytics">
         <FilterToggleButton
-          label="All ticket statuses"
+          label="All support request statuses"
           icon={<Icon name="filter" />}
           active={scope === 'all' && !status}
           onClick={() => apply({ scope: 'all', status: '' })}
@@ -116,18 +116,18 @@ export function TicketFilters({
           key={search}
           name="search"
           defaultValue={search}
-          placeholder="Keyword, customer, contact, email or phone"
-          aria-label="Search tickets"
+          placeholder="Keyword, client, contact, email or phone"
+          aria-label="Search support requests"
           maxLength={120}
           className="min-w-0 flex-1 basis-72 max-w-xl"
         />
 
-        <IconButton type="submit" icon="search" label="Search tickets" />
+        <IconButton type="submit" icon="search" label="Search support requests" />
         {search ? (
           <IconButton
             type="button"
             icon="close"
-            label="Clear ticket search"
+            label="Clear support request search"
             onClick={() => apply({ search: '', scope: 'open' })}
           />
         ) : null}
@@ -195,9 +195,9 @@ export function TicketFilters({
         </Select>
       </form>
       <p className="text-xs text-[var(--color-ink-subtle)]">
-        Search ticket number, subject, description, replies, notes, customer/contact, email, phone,
-        tags or attachment names. All words must match; use &quot;quotes&quot; for a phrase. Search
-        includes resolved and closed tickets; selected filters still apply.
+        Search support request number, subject, description, replies, notes, client/contact, email,
+        phone, tags or attachment names. All words must match; use &quot;quotes&quot; for a phrase.
+        Search includes resolved and closed support requests; selected filters still apply.
       </p>
     </div>
   );

@@ -173,7 +173,7 @@ export function WhatsAppSettingsForm({
                       defaultValue={settings.support.number}
                     />
                   </Field>
-                  <Field label="New WhatsApp tickets go to">
+                  <Field label="New WhatsApp support requests go to">
                     <Select name="supportQueueId" defaultValue={settings.support.queueId ?? ''}>
                       <option value="">Choose a queue</option>
                       {queues.map((queue) => (
@@ -203,33 +203,33 @@ export function WhatsAppSettingsForm({
             </div>
           </CardSection>
 
-          <CardSection title="Customer notifications (Support number)">
+          <CardSection title="Client notifications (Support number)">
             <div className="space-y-3">
               <Toggle
                 name="notifyTicketReceived"
-                label="Ticket received"
+                label="Support Request received"
                 hint="Always sent, with the ticket number."
                 defaultChecked
                 disabled
               />
               <Toggle
                 name="notifyAssigned"
-                label="Ticket assigned to an agent"
+                label="Support Request assigned to an agent"
                 defaultChecked={settings.notifications.assigned}
               />
               <Toggle
                 name="notifyAwaitingReply"
-                label="Awaiting the customer's reply"
+                label="Awaiting the client's reply"
                 defaultChecked={settings.notifications.awaitingReply}
               />
               <Toggle
                 name="notifyResolved"
-                label="Ticket resolved"
+                label="Support Request resolved"
                 defaultChecked={settings.notifications.resolved}
               />
               <Toggle
                 name="notifyClosed"
-                label="Ticket closed, with satisfaction link"
+                label="Support Request closed, with satisfaction link"
                 defaultChecked={settings.notifications.closed}
               />
               <p className="text-xs text-[var(--color-ink-subtle)]">
@@ -322,7 +322,7 @@ export function WhatsAppSettingsForm({
                 <Input
                   value={testNumber}
                   onChange={(event) => setTestNumber(event.target.value)}
-                  aria-label="Customer number"
+                  aria-label="Client number"
                 />
                 <Input
                   value={testText}
@@ -341,7 +341,7 @@ export function WhatsAppSettingsForm({
                     )
                   }
                 >
-                  Receive from customer
+                  Receive from client
                 </Button>
                 <Button
                   type="button"
@@ -355,7 +355,7 @@ export function WhatsAppSettingsForm({
                     )
                   }
                 >
-                  Send to customer
+                  Send to client
                 </Button>
               </div>
               {testResult.error ? <Notice tone="alert">{testResult.error}</Notice> : null}

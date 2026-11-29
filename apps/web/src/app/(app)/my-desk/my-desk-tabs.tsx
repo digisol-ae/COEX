@@ -15,18 +15,20 @@ export function MyDeskTabs({
   today,
   history,
   team,
+  historyContent,
   initialTab = 'today',
 }: {
   today: ReactNode;
   history: DeskHistoryItem[];
   team?: ReactNode;
   initialTab?: Tab;
+  historyContent?: ReactNode;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab === 'team' && !team ? 'today' : initialTab);
   const tabs: { id: Tab; label: string }[] = [
-    { id: 'today', label: "Today's desk" },
-    { id: 'history', label: 'Performance history' },
-    ...(team ? [{ id: 'team' as const, label: 'Team history' }] : []),
+    { id: 'today', label: 'Today' },
+    { id: 'history', label: 'History' },
+    ...(team ? [{ id: 'team' as const, label: 'Team History' }] : []),
   ];
   return (
     <>
@@ -48,15 +50,24 @@ export function MyDeskTabs({
           </button>
         ))}
       </div>
-      {tab === 'today' ? today : tab === 'team' ? team : <DeskHistory history={history} />}
+      {tab === 'today' ? (
+        today
+      ) : tab === 'team' ? (
+        team
+      ) : (
+        <>
+          {historyContent}
+          <DeskHistory history={history} />
+        </>
+      )}
     </>
   );
 }
 
 export function DeskHistory({
   history,
-  title = 'Performance history',
-  description = 'A record of the work you placed on My Desk when you finished the day. The score will return after its algorithm is approved.',
+  title = 'Work History',
+  description = 'A record of the work you chose in My Desk when you finished the day. The score will return after its algorithm is approved.',
   emptyMessage,
 }: {
   history: DeskHistoryItem[];
@@ -66,11 +77,11 @@ export function DeskHistory({
 }) {
   if (!history.length)
     return (
-      <div className="rounded-[var(--radius-card)] border border-dashed border-[var(--color-line-strong)] p-6 text-sm text-[var(--color-ink-muted)]">
+      <div className="py-3 text-sm text-[var(--color-ink-muted)]">
         {emptyMessage ?? (
           <>
-            No daily snapshot yet. On your desk, select your work and choose <b>I am done</b> to
-            save the first one.
+            No daily snapshot yet. In My Desk, select your tasks and choose <b>I am done</b> to save
+            the first one.
           </>
         )}
       </div>

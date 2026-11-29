@@ -1,4 +1,5 @@
 'use client';
+import { moduleLabel } from '@/modules/core/module-labels';
 import { ModuleFields } from './module-fields';
 import type { ModuleAllowance } from '@coex/shared/core/modules';
 import type { PlanOption } from '@/modules/core/services/plan-catalogue.service';
@@ -129,9 +130,7 @@ export function TenantCommercialControls({
               Current effective access:{' '}
               {Object.entries(effectiveModules)
                 .filter(([, enabled]) => enabled)
-                .map(([key]) =>
-                  key === 'tickets' ? 'Support' : key === 'tasks' ? 'Tasks and time' : 'Sales CRM',
-                )
+                .map(([key]) => moduleLabel(key))
                 .join(', ') || 'Foundations only'}
               . Modules excluded by the assigned plan cannot be enabled here.
             </p>
@@ -168,8 +167,8 @@ export function TenantCommercialControls({
               <Input name="plan" maxLength={80} defaultValue={subscription.plan ?? ''} required />
             </Field>
             <Field
-              label="Staff seats"
-              hint="Active and invited staff count. Customer portal accounts are separate."
+              label="Team seats"
+              hint="Active and invited team members count. Client portal accounts are separate."
             >
               <Input
                 name="seats"

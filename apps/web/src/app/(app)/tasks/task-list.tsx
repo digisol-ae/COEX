@@ -1,5 +1,7 @@
 'use client';
 
+import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
+
 import Link from 'next/link';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { ShowMore, useRecordWindow } from '@/components/ui/record-window';
@@ -95,7 +97,7 @@ export function TaskList({
   columnsBySpace: Record<string, TaskColumn[]>;
   canManage: boolean;
   runningTaskId: string | null;
-  /** The same toggle is labelled clearly when this list is rendered inside My Desk. */
+  /** The same toggle is labelled clearly when this list is rendered inside My Work. */
   deskActionLabel?: string;
   hideAssignees?: boolean;
   /** On the Personal list only: the Spaces a task can be moved into. */
@@ -310,7 +312,10 @@ export function TaskList({
                   </div>
                   <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-[var(--color-ink-muted)]">
                     {deskActionLabel === 'Desk' ? (
-                      <DeskTaskButton taskId={task.id} assigneeIds={taskAssigneeIds(task)} />
+                      <>
+                        <DeskFocusButton kind="task" itemId={task.id} compact />
+                        <DeskTaskButton taskId={task.id} assigneeIds={taskAssigneeIds(task)} />
+                      </>
                     ) : null}
                     {moveTargets && canManage ? (
                       <MoveToSpaceButton taskId={task.id} targets={moveTargets} />
@@ -437,7 +442,13 @@ export function TaskList({
 
                         <span className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-ink-subtle)]">
                           {deskActionLabel === 'Desk' ? (
-                            <DeskTaskButton taskId={task.id} assigneeIds={taskAssigneeIds(task)} />
+                            <>
+                              <DeskFocusButton kind="task" itemId={task.id} compact />
+                              <DeskTaskButton
+                                taskId={task.id}
+                                assigneeIds={taskAssigneeIds(task)}
+                              />
+                            </>
                           ) : null}
                           {moveTargets && canManage ? (
                             <MoveToSpaceButton taskId={task.id} targets={moveTargets} />

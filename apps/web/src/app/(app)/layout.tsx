@@ -1,3 +1,6 @@
+import { FocusProvider } from '@/components/tasks/desk-focus-button';
+import { listMyFocusKeys } from '@/modules/tasks/services/desk-focus.service';
+import { hasTeamLeadership } from '@/modules/tasks/services/team-scope.service';
 import { QuickCreate } from '@/components/navigation/quick-create';
 import { SidebarToggle } from '@/components/navigation/sidebar-controls';
 import { redirect } from 'next/navigation';
@@ -50,130 +53,135 @@ export default async function AppLayout({
    * looked, because an open ticket I have already read is not news, and a badge that is always
    * lit teaches people to ignore the rail. Unassigned tickets count for whoever sees the whole desk.
    */
-  const { timer, counts, order, deskIds, assignedIds } = await asUser(user, async () => ({
-    assignedIds: user.permissions.includes('task.read.own')
-      ? (await listTasks({ assigneeId: user.id, includeClosed: true })).map((task) => task.id)
-      : [],
-    deskIds: user.permissions.includes('task.read.own') ? await listDeskTaskIds() : [],
-    timer: user.permissions.includes('task.read.own') ? await getRunningTimer() : null,
-    order: await getNavigationOrder(),
-    counts: {
-      '/tasks': user.permissions.includes('task.read.own')
-        ? await countMyOpenTasks(user.id)
-        : undefined,
-      // Contracts that are expiring or have ended, so renewals are noticed before the customer is.
-      '/contracts': user.permissions.includes('contract.read')
-        ? await countContractsNeedingRenewal()
-        : undefined,
-      '/support/tickets': user.permissions.includes('ticket.read.own')
-        ? await countUnreadTickets({
-            includeUnassigned: user.permissions.includes('ticket.read.all'),
-          })
-        : undefined,
-    },
-  }));
+  const { timer, counts, order, deskIds, assignedIds, focusKeys } = await asUser(
+    user,
+    async () => ({
+      focusKeys: user.permissions.includes('task.read.own') ? await listMyFocusKeys() : [],
+      assignedIds: user.permissions.includes('task.read.own')
+        ? (await listTasks({ assigneeId: user.id, includeClosed: true })).map((task) => task.id)
+        : [],
+      deskIds: user.permissions.includes('task.read.own') ? await listDeskTaskIds() : [],
+      timer: user.permissions.includes('task.read.own') ? await getRunningTimer() : null,
+      order: await getNavigationOrder(),
+      counts: {
+        '/tasks': user.permissions.includes('task.read.own')
+          ? await countMyOpenTasks(user.id)
+          : undefined,
+        // Contracts that are expiring or have ended, so renewals are noticed before the customer is.
+        '/contracts': user.permissions.includes('contract.read')
+          ? await countContractsNeedingRenewal()
+          : undefined,
+        '/support/tickets': user.permissions.includes('ticket.read.own')
+          ? await countUnreadTickets({
+              includeUnassigned: user.permissions.includes('ticket.read.all'),
+            })
+          : undefined,
+      },
+    }),
+  );
 
   const news = await asUser(user, getPublishedReleases);
 
-  const groups = orderGroups(visibleGroups(user.permissions, user.role), order);
+  const groups = orderGroups(
+    visibleGroups(user.permissions, user.role, await asUser(user, hasTeamLeadership)),
+    order,
+  );
 
   return (
     <ToastProvider>
-      <DeskProvider
-        userId={user.permissions.includes('task.read.own') ? user.id : ''}
-        initialIds={deskIds}
-        assignedIds={assignedIds}
-      >
-        <div className="flex min-h-screen">
-          <IconRail
-            permissions={user.permissions}
-            counts={counts}
-            groupOrder={groups.map((group) => group.id)}
-          />
-          <Sidebar
-            groups={groups}
-            counts={counts}
-            tenantName={user.tenantName}
-            canManageTasks={user.permissions.includes('task.manage')}
-          />
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-40 flex touch-manipulation items-center gap-1 sm:gap-1.5 border-b border-[var(--color-line)] bg-[var(--color-surface)]/95 px-4 py-2 pointer-events-auto backdrop-blur sm:px-6">
-              <MobileNavigation
-                groups={groups}
-                canManageTasks={user.permissions.includes('task.manage')}
-                permissions={user.permissions}
-                tenantName={user.tenantName}
-                counts={counts}
-                unreadTickets={counts['/support/tickets']}
-                renewalsDue={counts['/contracts']}
-              />
-
-              <SidebarToggle />
-              <BackButton />
-
-              <p className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)] sm:hidden">
-                {user.tenantName}
-              </p>
-
-              <div className="hidden min-w-8 flex-1 justify-center sm:flex">
-                <QuickSearch />
-              </div>
-
-              {user.permissions.includes('task.read.own') ? (
-                <TimerTray running={Boolean(timer)} />
-              ) : null}
-
-              <QuickCreate
-                task={user.permissions.includes('task.manage')}
-                ticket={user.permissions.includes('ticket.manage')}
-                lead={user.permissions.includes('lead.manage')}
-              />
-              <ThemeMenu current={user.theme} />
-
-              <UserMenu
-                name={user.name}
-                email={user.email}
-                tenantName={user.tenantName}
-                newsUnseen={Boolean(news.latestId && user.releaseNotesSeen !== news.latestId)}
-              />
-            </header>
-
-            <main className="flex-1 px-3 py-3 sm:px-5 sm:py-4">
-              <ModuleContext />
-              {children}
-            </main>
-
-            {setupModal}
-            <WhatsNew
-              key={news.latestId}
-              seen={user.releaseNotesSeen}
-              releases={news.releases}
-              latestId={news.latestId}
+      <FocusProvider initialKeys={focusKeys}>
+        <DeskProvider
+          userId={user.permissions.includes('task.read.own') ? user.id : ''}
+          initialIds={deskIds}
+          assignedIds={assignedIds}
+        >
+          <div className="flex min-h-screen">
+            <IconRail permissions={user.permissions} counts={counts} groups={groups} />
+            <Sidebar
+              groups={groups}
+              counts={counts}
+              tenantName={user.tenantName}
+              canManageTasks={user.permissions.includes('task.manage')}
             />
 
-            <FloatingTutorial />
-            <GlobalTooltip />
-            <BrowserNotifications />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <header className="sticky top-0 z-40 flex touch-manipulation items-center gap-1 sm:gap-1.5 border-b border-[var(--color-line)] bg-[var(--color-surface)]/95 px-4 py-2 pointer-events-auto backdrop-blur sm:px-6">
+                <MobileNavigation
+                  groups={groups}
+                  canManageTasks={user.permissions.includes('task.manage')}
+                  permissions={user.permissions}
+                  tenantName={user.tenantName}
+                  counts={counts}
+                  unreadTickets={counts['/support/tickets']}
+                  renewalsDue={counts['/contracts']}
+                />
 
-            {user.permissions.includes('task.read.own') ? (
-              <FloatingTimer
-                running={
-                  timer
-                    ? {
-                        kind: timer.kind,
-                        itemId: timer.itemId,
-                        itemNumber: timer.itemNumber,
-                        itemTitle: timer.itemTitle,
-                        startedAt: timer.startedAt.toISOString(),
-                      }
-                    : null
-                }
+                <SidebarToggle />
+                <BackButton />
+
+                <p className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)] sm:hidden">
+                  {user.tenantName}
+                </p>
+
+                <div className="hidden min-w-8 flex-1 justify-center sm:flex">
+                  <QuickSearch />
+                </div>
+
+                {user.permissions.includes('task.read.own') ? (
+                  <TimerTray running={Boolean(timer)} />
+                ) : null}
+
+                <QuickCreate
+                  task={user.permissions.includes('task.manage')}
+                  ticket={user.permissions.includes('ticket.manage')}
+                  lead={user.permissions.includes('lead.manage')}
+                />
+                <ThemeMenu current={user.theme} />
+
+                <UserMenu
+                  name={user.name}
+                  email={user.email}
+                  tenantName={user.tenantName}
+                  newsUnseen={Boolean(news.latestId && user.releaseNotesSeen !== news.latestId)}
+                />
+              </header>
+
+              <main className="flex-1 px-3 py-3 sm:px-5 sm:py-4">
+                <ModuleContext />
+                {children}
+              </main>
+
+              {setupModal}
+              <WhatsNew
+                key={news.latestId}
+                seen={user.releaseNotesSeen}
+                releases={news.releases}
+                latestId={news.latestId}
               />
-            ) : null}
+
+              <FloatingTutorial />
+              <GlobalTooltip />
+              <BrowserNotifications />
+
+              {user.permissions.includes('task.read.own') ? (
+                <FloatingTimer
+                  running={
+                    timer
+                      ? {
+                          kind: timer.kind,
+                          itemId: timer.itemId,
+                          itemNumber: timer.itemNumber,
+                          itemTitle: timer.itemTitle,
+                          startedAt: timer.startedAt.toISOString(),
+                        }
+                      : null
+                  }
+                />
+              ) : null}
+            </div>
           </div>
-        </div>
-      </DeskProvider>
+        </DeskProvider>
+      </FocusProvider>
     </ToastProvider>
   );
 }

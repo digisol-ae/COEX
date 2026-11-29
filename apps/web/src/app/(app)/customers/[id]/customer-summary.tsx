@@ -72,7 +72,7 @@ export function CustomerSummary({
         </div>
 
         {editable ? (
-          <IconButton icon="edit" label="Edit customer" onClick={() => setOpen(true)} />
+          <IconButton icon="edit" label="Edit client" onClick={() => setOpen(true)} />
         ) : null}
       </div>
 
@@ -86,7 +86,7 @@ export function CustomerSummary({
           />
           <div className="popup-glass relative max-h-[90dvh] w-full max-w-lg space-y-3 overflow-y-auto p-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-medium text-[var(--color-ink)]">Customer details</h2>
+              <h2 className="font-medium text-[var(--color-ink)]">Client details</h2>
               <IconButton icon="close" label="Close" onClick={() => setOpen(false)} />
             </div>
             {children}

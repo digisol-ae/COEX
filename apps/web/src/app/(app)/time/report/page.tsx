@@ -35,7 +35,7 @@ export default async function TimeReportPage({
     <div className="mx-auto max-w-5xl">
       <PageHeader
         title="Time report"
-        description="Hours by person, space and customer for the period, with billable shown beside each total."
+        description="Hours by person, project and client for the period, with billable shown beside each total."
         action={
           <IconLink
             icon="download"
@@ -70,8 +70,8 @@ export default async function TimeReportPage({
 
       <div className="mt-6 space-y-6">
         <Group title="By person" rows={totals.byPerson} />
-        <Group title="By space" rows={totals.bySpace} />
-        <Group title="By customer" rows={totals.byCustomer} />
+        <Group title="By project" rows={totals.bySpace} />
+        <Group title="By client" rows={totals.byCustomer} />
       </div>
     </div>
   );

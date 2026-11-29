@@ -34,10 +34,11 @@ describe('application account lookup boundary', () => {
   it('returns twelve staff instead of 432 accounts while staff and customer administration stay separate', async () => {
     await UserModel.insertMany(
       Array.from({ length: 432 }, (_, i) => ({
+        ...(i === 0 ? { _id: context.userId } : {}),
         tenantId: context.tenantId,
         name: `Person ${i}`,
         email: `person${i}@example.test`,
-        role: i < 12 ? 'agent' : 'client_contact',
+        role: i === 0 ? 'tenant_admin' : i < 12 ? 'agent' : 'client_contact',
         status: i === 11 ? 'suspended' : 'active',
       })),
     );

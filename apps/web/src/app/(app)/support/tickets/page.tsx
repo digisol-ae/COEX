@@ -26,7 +26,7 @@ import { DraggableTicketRow, ResetTicketOrderButton } from './draggable-ticket-r
 import { NewTicketPanel } from './new-ticket-panel';
 import { AgentControl, PriorityControl, TicketRowActions } from './ticket-row-actions';
 
-export const metadata = { title: 'Tickets · Worktello' };
+export const metadata = { title: 'Support Requests · Worktello' };
 
 /**
  * The ticket list.
@@ -99,7 +99,7 @@ export default async function TicketsPage({
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        title="Tickets"
+        title="Support Requests"
         titleExtra={<LiveRefresh />}
         description="Support work, newest activity first. Both service level clocks are in the row, so nothing goes quiet without anyone noticing."
         action={
@@ -120,7 +120,8 @@ export default async function TicketsPage({
 
       {queues.length === 0 ? (
         <Notice tone="warn">
-          There are no queues yet, so a ticket has nowhere to land. Add one in Setup, Queues.
+          There are no queues yet, so a support request has nowhere to land. Add one in Workspace
+          Settings, Queues.
         </Notice>
       ) : null}
 
@@ -416,7 +417,7 @@ function UnreadMark() {
   return (
     <span
       className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--color-brand-red)] align-middle"
-      title="New from the customer since you last opened it"
+      title="New from the client since you last opened it"
     >
       <span className="sr-only">New: </span>
     </span>

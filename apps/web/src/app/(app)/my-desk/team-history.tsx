@@ -65,13 +65,13 @@ export function TeamHistory({
           <DeskHistory
             history={rows}
             title={`Performance history: ${person.name}`}
-            description={`Every day ${person.name} finished on My Desk, newest first.`}
-            emptyMessage={`${person.name} has not saved a day on My Desk yet.`}
+            description={`Every day ${person.name} finished on My Work, newest first.`}
+            emptyMessage={`${person.name} has not saved a day on My Work yet.`}
           />
         </>
       ) : rows.length === 0 ? (
-        <div className="rounded-[var(--radius-card)] border border-dashed border-[var(--color-line-strong)] p-6 text-sm text-[var(--color-ink-muted)]">
-          Nobody saved a day on My Desk between {formatDeskDate(from)} and {formatDeskDate(to)}.
+        <div className="py-3 text-sm text-[var(--color-ink-muted)]">
+          Nobody saved a day on My Work between {formatDeskDate(from)} and {formatDeskDate(to)}.
         </div>
       ) : (
         <div className="overflow-x-auto rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-surface)]">

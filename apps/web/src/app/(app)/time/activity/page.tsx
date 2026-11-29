@@ -1,3 +1,4 @@
+import { TeamOverviewTabs } from '@/components/navigation/team-overview-tabs';
 import { asUser, requirePermission } from '@/lib/session';
 import { listStaffUsers } from '@/modules/core/services/staff.service';
 import { listSpaces } from '@/modules/tasks/services/space.service';
@@ -72,9 +73,9 @@ export default async function TeamActivityPage({
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        title="Team activity"
+        title="Team Overview"
         titleExtra={<LiveRefresh />}
-        description="Who is working on which task or ticket, and the stage it is in. Based on timers and logged time."
+        description="Who is working on which task or support request, and the stage it is in. Based on timers and logged time."
         action={
           <ShareButton
             query={query}
@@ -83,6 +84,7 @@ export default async function TeamActivityPage({
         }
       />
 
+      <TeamOverviewTabs active="activity" showActivity />
       <ActivityFilters
         from={filter.fromDay}
         to={filter.toDay}
@@ -164,7 +166,7 @@ export default async function TeamActivityPage({
             <thead>
               <tr>
                 <Th>Person</Th>
-                <Th>Task or ticket</Th>
+                <Th>Task or support request</Th>
                 <Th>Stage</Th>
                 <Th>Time</Th>
                 <Th>Since last active</Th>
@@ -211,7 +213,7 @@ export default async function TeamActivityPage({
                         </span>
                       )}
                       <p className="text-[11px] text-[var(--color-ink-subtle)]">
-                        {row.kind === 'task' ? `Task · ${row.context ?? ''}` : 'Ticket'}
+                        {row.kind === 'task' ? `Task · ${row.context ?? ''}` : 'Support Request'}
                       </p>
                     </Td>
                     <Td>{stage}</Td>

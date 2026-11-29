@@ -104,7 +104,7 @@ export function ContactsPanel({
                     setFinding(true);
                   }}
                 >
-                  Find from tickets
+                  Find from support requests
                 </Button>
               ) : null}
 
@@ -129,7 +129,7 @@ export function ContactsPanel({
 
               <label className="flex items-center gap-2 text-sm text-[var(--color-ink-muted)]">
                 <input type="checkbox" name="isPrimary" />
-                Primary contact for ticket replies
+                Primary contact for support request replies
               </label>
 
               {state.error ? <Notice tone="alert">{state.error}</Notice> : null}
@@ -152,7 +152,7 @@ export function ContactsPanel({
               </Button>
               {canSearchTickets ? (
                 <Button variant="secondary" onClick={() => setFinding(true)}>
-                  Find from tickets
+                  Find from support requests
                 </Button>
               ) : null}
             </div>
@@ -201,7 +201,7 @@ function ContactEdit({
       </Field>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="isPrimary" defaultChecked={contact.isPrimary} />
-        Primary contact for ticket replies
+        Primary contact for support request replies
       </label>
       {state.error ? <Notice tone="alert">{state.error}</Notice> : null}
       {state.saved ? <Notice tone="ok">Saved.</Notice> : null}

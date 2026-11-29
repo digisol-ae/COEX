@@ -145,7 +145,7 @@ export function Conversation({
 
             <p className="mt-1 text-right text-[10px] text-[var(--color-ink-subtle)]">
               {channelLabel(message.channel, message.direction)} · {timeOf(message.sentAt)}
-              {!fromCustomer && !isInternal ? ' · sent to the customer' : ''}
+              {!fromCustomer && !isInternal ? ' · sent to the client' : ''}
             </p>
           </div>
         </div>
@@ -160,7 +160,7 @@ export function Conversation({
 
   return (
     <div
-      aria-label="Ticket conversation"
+      aria-label="Support Request conversation"
       className="space-y-3 rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-surface-sunken)] p-3 sm:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

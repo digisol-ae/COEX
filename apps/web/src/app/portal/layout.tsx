@@ -17,7 +17,7 @@ export default async function PortalLayout({ children }: { children: React.React
           >
             <BrandLogo className="h-7 w-auto" />
             <span className="font-normal text-[var(--color-ink-muted)]">
-              · {user?.role === 'client_contact' ? user.tenantName : 'Customer portal'}
+              · {user?.role === 'client_contact' ? user.tenantName : 'Client portal'}
             </span>
           </Link>
           {user ? (

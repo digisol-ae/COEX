@@ -19,7 +19,9 @@ export async function signRequest(id: string, consent: boolean, capture: Signatu
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Could not sign agreement.' };
   }
-  redirect('/requests');
+  revalidatePath('/requests');
+  revalidatePath('/approvals');
+  redirect('/approvals');
 }
 
 export async function reviewTaskRequest(form: FormData) {
@@ -31,8 +33,15 @@ export async function reviewTaskRequest(form: FormData) {
   await asUser(actor, async () => {
     const task = await getTask(id);
     if (!task) return;
+    const { getSpace } = await import('@/modules/tasks/services/space.service');
+    if (!complete && (await getSpace(String(task.spaceId)))?.teamIds?.length)
+      throw new Error('Use the team review route for this project.');
     const tasks = repository(TaskModel);
+    if (task.review?.teamId && (complete || !task.review.reviewedAt))
+      throw new Error('Use the team review action for this request.');
     if (complete) {
+      if (String(task.review?.requestedBy) === actor.id)
+        throw new Error('You cannot review your own request.');
       await tasks.updateOne(
         { _id: task._id, 'review.reviewerId': actor.id, 'review.reviewedAt': null },
         { $set: { 'review.reviewedAt': new Date() } },
@@ -84,5 +93,35 @@ export async function reviewTaskRequest(form: FormData) {
     }
   });
   revalidatePath('/requests');
+  revalidatePath('/approvals');
   revalidatePath('/tasks/' + id);
+}
+
+export async function teamReviewAction(
+  _previous: { error?: string; message?: string },
+  form: FormData,
+) {
+  const actor = await requirePermission('task.read.own');
+  const id = String(form.get('taskId') ?? '');
+  try {
+    const { requestTeamReview, completeTeamReview } =
+      await import('@/modules/tasks/services/team-review.service');
+    await asUser(actor, () =>
+      form.get('operation') === 'complete'
+        ? completeTeamReview(id, String(form.get('requestId') ?? ''))
+        : requestTeamReview(
+            id,
+            String(form.get('teamId') ?? ''),
+            String(form.get('requestId') ?? ''),
+          ),
+    );
+    revalidatePath('/requests');
+    revalidatePath('/approvals');
+    revalidatePath('/tasks/' + id);
+    return {
+      message: form.get('operation') === 'complete' ? 'Review completed.' : 'Review assigned.',
+    };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not process the review.' };
+  }
 }

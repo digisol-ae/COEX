@@ -1,3 +1,7 @@
+import { visibleSpaceFilter } from './space.service';
+import { visibleFolderFilter } from './folder.service';
+import { actorHasPermission } from './access.service';
+import { ledProjectIds } from './team-scope.service';
 import { moduleAvailable } from '@/modules/core/services/module-access.service';
 import { connectToDatabase } from '@/lib/db';
 import { toObjectId } from '@/lib/ids';
@@ -27,7 +31,7 @@ export interface DashboardTiles {
 export interface GroupCount {
   label: string;
   count: number;
-  id?: string;
+  id: string;
 }
 
 export interface DashboardData {
@@ -67,7 +71,20 @@ export async function loadDashboard(scope: {
 
   const { tenantId } = getContext();
 
-  const base: Record<string, unknown> = { tenantId, deletedAt: null, isClosed: false };
+  const visibility = [await visibleSpaceFilter('spaceId'), await visibleFolderFilter()];
+  if (!scope.onlyAssigneeId && !(await actorHasPermission('task.read.all')))
+    visibility.push({ spaceId: { $in: await ledProjectIds() } });
+  const base: Record<string, unknown> = {
+    tenantId,
+    deletedAt: null,
+    isClosed: false,
+    $and: visibility,
+  };
+  const visibleTaskIds = await TaskModel.find({
+    tenantId,
+    deletedAt: null,
+    $and: visibility,
+  }).select('_id');
   if (scope.onlyAssigneeId) {
     const assigneeId = toObjectId(scope.onlyAssigneeId);
     base.$or = [{ assigneeIds: assigneeId }, { 'subtasks.assigneeId': assigneeId }];
@@ -91,6 +108,30 @@ export async function loadDashboard(scope: {
     ]),
     TaskModel.aggregate<{ _id: import('mongoose').Types.ObjectId; count: number }>([
       { $match: base },
+      // Match the task list's assignee filter, including delegated subtasks. One task counts
+      // once per person even if they own both the task and several subtasks.
+      {
+        $project: {
+          assigneeIds: {
+            $setUnion: [
+              { $ifNull: ['$assigneeIds', []] },
+              {
+                $filter: {
+                  input: {
+                    $map: {
+                      input: { $ifNull: ['$subtasks', []] },
+                      as: 'subtask',
+                      in: '$$subtask.assigneeId',
+                    },
+                  },
+                  as: 'assignee',
+                  cond: { $ne: ['$$assignee', null] },
+                },
+              },
+            ],
+          },
+        },
+      },
       { $unwind: '$assigneeIds' },
       { $group: { _id: '$assigneeIds', count: { $sum: 1 } } },
     ]),
@@ -122,6 +163,7 @@ export async function loadDashboard(scope: {
         tenantId,
         deletedAt: null,
         workDate: { $gte: weekStart, $lt: endOfWeek(new Date()) },
+        taskId: { $in: visibleTaskIds.map((task) => task._id) },
         ...(!(await moduleAvailable('tickets')) ? { ticketId: null } : {}),
         ...(scope.onlyAssigneeId ? { userId: toObjectId(scope.onlyAssigneeId) } : {}),
       },

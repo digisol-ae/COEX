@@ -28,12 +28,11 @@ export function TaskTimeSummary({
   hasEntries: boolean;
   children: ReactNode;
 }) {
-  const chip =
-    'inline-flex items-center gap-1 rounded-full border border-[var(--color-line)] bg-[var(--color-surface-muted)] px-2 py-0.5 text-xs text-[var(--color-ink)]';
+  const chip = 'inline-flex items-center gap-1 text-xs text-[var(--color-ink)]';
 
   return (
-    <div className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-transparent px-3 py-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="py-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className={chip} title="Time you logged on this task">
           <span className="text-[var(--color-ink-subtle)]">Your time</span>
           <span className="font-medium tabular-nums">{yourTime}</span>
@@ -63,7 +62,7 @@ export function TaskTimeSummary({
         )}
         {allPeople !== null ? (
           <span
-            className="ml-auto inline-flex items-center gap-2 rounded-full border border-[var(--color-status-info)] bg-[var(--color-status-info-soft)] px-3 py-1 text-sm font-semibold text-[var(--color-status-info)]"
+            className="ml-auto inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]"
             title="Total time logged by all agents on this task"
           >
             <span>Total time</span>

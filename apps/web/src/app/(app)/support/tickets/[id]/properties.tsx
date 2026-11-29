@@ -150,7 +150,7 @@ export function TicketBar({
               `${ticket.priority} priority. ` +
               (ticket.firstRespondedAt
                 ? 'Priority. The first reply clock has already stopped, so only the resolution target moves.'
-                : 'Priority. Changing it recalculates both targets from when the ticket arrived.')
+                : 'Priority. Changing it recalculates both targets from when the support request arrived.')
             }
             icon={<FlagGlyph priority={ticket.priority} />}
             value={ticket.priority}
@@ -166,7 +166,7 @@ export function TicketBar({
           </BadgeSelect>
 
           <BadgeSelect
-            label="Queue. The queue owns the targets, so moving the ticket recalculates them."
+            label="Queue. The queue owns the targets, so moving the support request recalculates them."
             icon={<QueueGlyph />}
             value={ticket.queueId}
             disabled={locked}
@@ -428,7 +428,7 @@ function EngineeringBadge({
 
   if (ticket.escalatedTaskId) {
     return (
-      <span title="This ticket was escalated to engineering as a task" className={pill}>
+      <span title="This support request was escalated to engineering as a task" className={pill}>
         <EngineeringGlyph />
         <Link
           href={`/tasks/${ticket.escalatedTaskId}`}
@@ -458,7 +458,7 @@ function EngineeringBadge({
           <form action={formAction} className="space-y-3">
             <input type="hidden" name="ticketId" value={ticket.id} />
 
-            <Field label="Space">
+            <Field label="Project">
               <Select name="spaceId" required defaultValue={spaces[0]?.id}>
                 {spaces.map((space) => (
                   <option key={space.id} value={space.id}>
@@ -533,14 +533,14 @@ function RelatedBadge({
     <>
       <Badge
         icon={<LinkGlyph />}
-        label="Related tickets: linked tickets, and merging a duplicate away"
+        label="Related support requests: linked support requests, and merging a duplicate away"
         onClick={() => setOpen(true)}
       >
         {count > 0 ? `${count} related` : 'Related'}
       </Badge>
 
       {open ? (
-        <Popup title="Related tickets" onClose={close}>
+        <Popup title="Related support requests" onClose={close}>
           {mode === 'list' ? (
             <>
               {count > 0 ? (
@@ -560,7 +560,7 @@ function RelatedBadge({
                       {canManage && !ticket.isMerged ? (
                         <IconButton
                           icon="unlink"
-                          label="Unlink this ticket"
+                          label="Unlink this support request"
                           tone="danger"
                           type="button"
                           onClick={() => {
@@ -585,7 +585,7 @@ function RelatedBadge({
               {canManage && !ticket.isMerged ? (
                 <div className="flex gap-2">
                   <Button variant="secondary" onClick={() => setMode('link')}>
-                    Link a ticket
+                    Link a support request
                   </Button>
                   <Button variant="secondary" onClick={() => setMode('merge')}>
                     Merge away
@@ -621,7 +621,7 @@ function RelatedBadge({
               <input type="hidden" name="sourceId" value={ticket.id} />
 
               <Field
-                label="Merge this ticket into"
+                label="Merge this support request into"
                 hint="This conversation moves there and this ticket closes, pointing at it."
               >
                 <TicketPicker

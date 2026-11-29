@@ -89,7 +89,7 @@ export function Timeline({
 
       <CardSection title={`Timeline · ${entries.length} entries`}>
         {entries.length === 0 ? (
-          <EmptyState message="Nothing recorded yet. Notes, calls, tickets and tasks all appear here." />
+          <EmptyState message="Nothing recorded yet. Notes, calls, support requests and tasks all appear here." />
         ) : (
           <ol className="space-y-3">
             {visible.map((entry, index) => (

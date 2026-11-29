@@ -47,15 +47,42 @@ export async function payrollAction(
         kind = text(form, 'recordKind'),
         runId = text(form, 'runId'),
         employeeId = text(form, 'employeeId');
-      if (intent === 'initialize') {
+      if (intent === 'refreshApprovalRouting') {
+        const requestKind = z.enum(['leave', 'loan', 'reimbursement']).parse(kind);
+        await Service.refreshRequestRouting(
+          requestKind,
+          text(form, 'id'),
+          Number(form.get('version')),
+        );
+      } else if (intent === 'respondCover') {
+        await Service.respondToLeaveCover(
+          text(form, 'id'),
+          Number(form.get('version')),
+          text(form, 'decision') === 'accept',
+          text(form, 'note'),
+        );
+      } else if (intent === 'replaceCover') {
+        await Service.replaceLeaveCover(
+          text(form, 'id'),
+          Number(form.get('version')),
+          text(form, 'coverUserId'),
+          text(form, 'handoverNotes'),
+          text(form, 'changeReason'),
+        );
+      } else if (intent === 'cancelLeave') {
+        await Service.cancelLeaveRequest(
+          text(form, 'id'),
+          Number(form.get('version')),
+          form.get('self') === 'true',
+        );
+      } else if (intent === 'initialize') {
         await Service.initializePayroll({
           hrIds: form.getAll('hrIds').map(String),
           approverIds: form.getAll('approverIds').map(String),
           accountsIds: form.getAll('accountsIds').map(String),
         });
         return { success: true, message: 'Payroll initialized for DigiSol.' };
-      }
-      if (intent === 'save') {
+      } else if (intent === 'save') {
         if (!(kind in FIELDS)) throw new Error('Unsupported payroll form.');
         const data: Record<string, unknown> = {};
         for (const field of FIELDS[kind]) {
@@ -159,6 +186,10 @@ export async function payrollAction(
           text(form, 'id'),
           text(form, 'approve') === 'yes',
           text(form, 'payPeriod'),
+          {
+            coverExceptionReason: text(form, 'coverExceptionReason'),
+            version: text(form, 'version') ? Number(form.get('version')) : undefined,
+          },
         );
       else if (intent === 'payment')
         await Service.recordContractPayment({
@@ -209,6 +240,9 @@ export async function payrollAction(
       } else throw new Error('Unsupported payroll action.');
       revalidatePath('/payroll', 'layout');
       revalidatePath('/payroll');
+      revalidatePath('/requests');
+      revalidatePath('/my-cover');
+      revalidatePath('/approvals');
       return { success: true, message: 'Saved.' };
     });
   } catch (error) {

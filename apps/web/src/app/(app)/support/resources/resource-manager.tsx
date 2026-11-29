@@ -17,7 +17,7 @@ function ResourceEditor({ resource }: { resource?: ResourceView }) {
         {resource ? 'Edit' : 'Add resource'}
       </Button>
       <SettingsDrawer
-        title={resource ? 'Edit resource' : 'Add customer resource'}
+        title={resource ? 'Edit resource' : 'Add client resource'}
         open={open}
         onClose={() => setOpen(false)}
       >
@@ -258,7 +258,7 @@ export function ResourceShareHistory({
                   <span className="block text-xs text-[var(--color-ink-muted)]">{s.status}</span>
                   {s.ticketId ? (
                     <a href={`/support/tickets/${s.ticketId}`} className="block text-sm underline">
-                      Open ticket
+                      Open support request
                     </a>
                   ) : null}
                 </Td>

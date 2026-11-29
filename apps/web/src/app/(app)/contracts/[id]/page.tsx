@@ -193,7 +193,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
               </Table>
             ) : null}
             <div className="mt-3 text-sm">
-              One-time upfront: Setup {contract.currency}{' '}
+              One-time upfront: Workspace Settings {contract.currency}{' '}
               {fromMinorUnits(contract.setupFeeMinorUnits ?? 0)} · Training {contract.currency}{' '}
               {fromMinorUnits(contract.trainingFeeMinorUnits ?? 0)}
             </div>

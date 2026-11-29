@@ -30,7 +30,7 @@ export function RegistrationControls({
           </p>
           <p className="text-sm text-[var(--color-ink-muted)]">
             Registration messages use this platform workspace’s Admin sender, with its standard
-            sender as fallback. Configure it in Setup → Email.
+            sender as fallback. Configure it in Workspace Settings → Email.
           </p>
           {(!senderReady || !publicConfigurationReady) && (
             <Notice tone="warn">

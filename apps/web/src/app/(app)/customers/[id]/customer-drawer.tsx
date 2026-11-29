@@ -41,7 +41,7 @@ export function CustomerDrawer({
             />
             <path d="M9.5 2v12" stroke="currentColor" strokeWidth="1.4" />
           </svg>
-          Customer details
+          Client details
         </span>
       </Button>
       <dialog
@@ -64,7 +64,7 @@ export function CustomerDrawer({
           <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--color-line)] bg-[var(--color-surface)] p-4">
             <div className="min-w-0">
               <h2 id={titleId} className="font-semibold">
-                Customer details
+                Client details
               </h2>
               <p className="mt-1 truncate text-sm text-[var(--color-ink-muted)]">{name}</p>
               <p className="mt-1 text-xs text-[var(--color-ink-subtle)]">
@@ -74,7 +74,7 @@ export function CustomerDrawer({
             </div>
             <IconButton
               icon="close"
-              label="Close customer details"
+              label="Close client details"
               onClick={() => dialog.current?.close()}
             />
           </header>

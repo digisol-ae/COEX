@@ -140,7 +140,7 @@ export function AgreementEditor({
             </Link>
           </div>
           <p className="text-sm">
-            Customer details, contract dates, billing amounts and products are populated from this
+            Client details, contract dates, billing amounts and products are populated from this
             contract. Check or complete the fields below before generating.
           </p>
           {template?.reviewNotes && <Notice tone="warn">{template.reviewNotes}</Notice>}
@@ -184,9 +184,9 @@ export function AgreementEditor({
               Complete remaining fields in the agreement: {unresolved.join(', ')}
             </Notice>
           )}
-          <Field label="Customer agreement">
+          <Field label="Client agreement">
             <textarea
-              aria-label="Customer agreement"
+              aria-label="Client agreement"
               readOnly={!editable}
               className="min-h-[600px] w-full rounded border bg-[var(--color-surface)] p-4 text-sm leading-relaxed"
               value={body}

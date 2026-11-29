@@ -49,7 +49,7 @@ export function MyDesk({
             });
         }}
       >
-        <CardSection title="My desk">
+        <CardSection title="My Work">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-[var(--color-ink-muted)]">
               Drop a task here to commit it to your day.
@@ -123,7 +123,7 @@ export function AvailableDeskTasks({ tasks }: { tasks: TaskSummary[] }) {
       <Card className="mt-4">
         <CardSection title="My available tasks">
           <p className="text-sm text-[var(--color-ink-muted)]">
-            Drag a task onto My Desk, or use the desk icon. Click its title to preview.
+            Drag a task onto My Work, or use the desk icon. Click its title to preview.
           </p>
           {tasks.length ? (
             <ul className="mt-3 divide-y divide-[var(--color-line)]">
@@ -139,7 +139,7 @@ export function AvailableDeskTasks({ tasks }: { tasks: TaskSummary[] }) {
                   <button
                     type="button"
                     className="min-w-0 flex-1 truncate text-left hover:underline"
-                    title={`${task.title}\nClick to preview, or drag onto My Desk`}
+                    title={`${task.title}\nClick to preview, or drag onto My Work`}
                     onClick={() => setPreview(task)}
                   >
                     ⋮⋮ {task.title}

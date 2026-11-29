@@ -45,13 +45,13 @@ export default async function TimePage({
   const items = [
     ...tasks.map((task) => ({ key: `task:${task.id}`, label: `${task.number} ${task.title}` })),
     ...myTickets.map((ticket) => ({
-      key: `ticket:${ticket.id}`,
+      key: `support request:${ticket.id}`,
       label: `${ticket.number} ${ticket.subject}`,
     })),
   ];
   const assignedKeys = [
     ...assignedTasks.map((task) => `task:${task.id}`),
-    ...myTickets.map((ticket) => `ticket:${ticket.id}`),
+    ...myTickets.map((ticket) => `support request:${ticket.id}`),
   ];
 
   return (

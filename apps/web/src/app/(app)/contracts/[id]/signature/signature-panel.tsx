@@ -63,14 +63,14 @@ export function SignaturePanel({
             Send a private signing link to the First Party. Once they sign, send a separate link to
             the Second Party. Both sign the saved agreement revision shown below.
           </p>
-          <Field label="Customer signer">
+          <Field label="Client signer">
             <Select
               value={contactId}
               onChange={(e) => setContact(e.target.value)}
               disabled={pending || active}
             >
               <option value="" disabled>
-                Choose a customer contact
+                Choose a client contact
               </option>
               {workspace.contacts.map((c) => (
                 <option value={c.id} key={c.id}>
@@ -118,7 +118,7 @@ export function SignaturePanel({
             Send to First Party for signature
           </Button>
           {!workspace.contacts.length && (
-            <Notice>Add an active customer contact with an email address first.</Notice>
+            <Notice>Add an active client contact with an email address first.</Notice>
           )}
           {!workspace.draft?.reviewed && (
             <Notice>
@@ -132,7 +132,7 @@ export function SignaturePanel({
             <Notice>
               {workspace.letterheadError}{' '}
               <Link className="underline" href="/setup/tenant">
-                Tenant settings
+                Workspace Settings
               </Link>
             </Notice>
           )}
@@ -170,7 +170,7 @@ export function SignaturePanel({
             <SignatureForm
               title="First Party signature"
               consentText={FIRST_PARTY_CONSENT}
-              label="Sign and send to customer"
+              label="Sign and send to client"
               submit={async (name, consent, capture) =>
                 signatureMutation({
                   contractId,
@@ -255,7 +255,9 @@ export function SignaturePanel({
               <p>Cancelled {timestamp(r.cancelledAt)}</p>
             )}
             {r.needsLetterhead && r.status === 'pending' && (
-              <Notice>Cancel this earlier request and send it again on tenant letterhead.</Notice>
+              <Notice>
+                Cancel this earlier request and send it again on workspace letterhead.
+              </Notice>
             )}
             {r.status === 'signed' && (
               <div className="mt-3 space-y-2 border-t pt-3">
@@ -426,7 +428,7 @@ function SignedCopyEmailDialog({
         }}
       >
         {!senders.length && (
-          <Notice tone="warn">Configure a sending address in Setup → Email.</Notice>
+          <Notice tone="warn">Configure a sending address in Workspace Settings → Email.</Notice>
         )}
         <Field label="From">
           <Select
@@ -585,14 +587,14 @@ function InvitationDialog({
           });
         }}
       >
-        <Field label="Customer signatory">
+        <Field label="Client signatory">
           <Select
             required
             disabled={pending}
             value={contactId}
             onChange={(e) => setContactId(e.target.value)}
           >
-            <option value="">Choose a customer contact</option>
+            <option value="">Choose a client contact</option>
             {workspace.contacts.map(({ id, name, email }) => (
               <option key={id} value={id}>
                 {name} · {email}

@@ -11,15 +11,15 @@ export function CreateTenantPanel() {
   const [state, formAction, pending] = useActionState(createTenantAction, initialState);
 
   if (!open) {
-    return <Button onClick={() => setOpen(true)}>Add tenant</Button>;
+    return <Button onClick={() => setOpen(true)}>Add workspace</Button>;
   }
 
   return (
     <Card className="w-full sm:w-96">
-      <CardSection title="New tenant">
+      <CardSection title="New workspace">
         {state.password ? (
           <div className="space-y-3">
-            <Notice tone="ok">Tenant created with its first administrator.</Notice>
+            <Notice tone="ok">Workspace created with its first administrator.</Notice>
             <p className="text-sm text-[var(--color-ink-muted)]">
               Sign in details for {state.email}. The password is shown once.
             </p>
@@ -55,7 +55,7 @@ export function CreateTenantPanel() {
 
             <div className="flex gap-2 pt-1">
               <Button type="submit" disabled={pending}>
-                {pending ? 'Creating' : 'Create tenant'}
+                {pending ? 'Creating' : 'Create workspace'}
               </Button>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 Cancel

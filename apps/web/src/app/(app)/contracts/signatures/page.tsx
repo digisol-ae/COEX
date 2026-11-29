@@ -55,7 +55,7 @@ export default async function SignatureTrackingPage({
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b">
-              <th className="p-3">Contract / customer</th>
+              <th className="p-3">Contract / client</th>
               <th className="p-3">Requested / sender</th>
               <th className="p-3">Signer</th>
               <th className="p-3">Status / dates</th>

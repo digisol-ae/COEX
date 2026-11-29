@@ -21,11 +21,11 @@ export function LoginEntry({
   const customer = mode === 'customer';
   return (
     <AuthShell
-      title={customer ? 'Create / View Your Support Ticket' : 'Sign in to Worktello'}
+      title={customer ? 'Your Support Requests' : 'Sign in to Worktello'}
       intro={
         customer
           ? 'Raise a request, follow its progress and talk to our support team.'
-          : 'Access your tasks, customers and support workspace.'
+          : 'Lead your team, manage priorities and stay on top of client work.'
       }
       beforeTitle={
         <div
@@ -41,7 +41,7 @@ export function LoginEntry({
               onClick={() => setMode(value)}
               className={`rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${mode === value ? 'bg-[var(--color-action)] text-[var(--color-ink-inverse)] shadow-sm' : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'}`}
             >
-              {value === 'customer' ? 'Customer' : 'Agent'}
+              {value === 'customer' ? 'Client' : 'Team'}
             </button>
           ))}
         </div>

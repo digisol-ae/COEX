@@ -7,7 +7,7 @@ import type { WorkFilter, WorkItem } from '@/modules/tasks/services/my-work.serv
 
 const FILTERS: { value: WorkFilter; label: string }[] = [
   { value: 'all', label: 'Both' },
-  { value: 'tickets', label: 'Tickets only' },
+  { value: 'tickets', label: 'Support Requests only' },
   { value: 'tasks', label: 'Tasks only' },
 ];
 
@@ -63,7 +63,7 @@ export function MyWork({
                       : 'bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]',
                   )}
                 >
-                  {item.kind === 'ticket' ? 'Ticket' : 'Task'}
+                  {item.kind === 'ticket' ? 'Support Request' : 'Task'}
                 </span>
 
                 {/* One line on a wide screen; on a phone the number and due time move under the
@@ -76,7 +76,7 @@ export function MyWork({
                     {item.unread ? (
                       <span
                         className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[var(--color-brand-red)] align-middle"
-                        aria-label="New from the customer"
+                        aria-label="New from the client"
                       />
                     ) : null}
                     <span className="hidden font-mono text-xs text-[var(--color-ink-subtle)] sm:inline">

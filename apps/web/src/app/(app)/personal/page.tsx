@@ -35,7 +35,7 @@ export default async function PersonalPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Personal"
+        title="Personal Tasks"
         description="Only you can see these tasks."
         action={<PersonalTaskPanel />}
       />

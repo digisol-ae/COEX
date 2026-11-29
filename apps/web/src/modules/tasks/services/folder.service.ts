@@ -13,6 +13,7 @@ import { FolderModel } from '@coex/shared/tasks/models/folder.model';
 import { TimeEntryModel } from '@coex/shared/time/models/time-entry.model';
 import { TaskModel } from '@coex/shared/tasks/models/task.model';
 import { actorIsAdministrator } from './access.service';
+import { canOpenSpace, visibleSpaceFilter } from './space.service';
 
 /**
  * Folders, and the one visibility rule in the task module.
@@ -83,7 +84,7 @@ export async function canOpenFolder(folderId: string): Promise<boolean> {
   await connectToDatabase();
 
   const folder = await folders().findById(folderId);
-  if (!folder) return false;
+  if (!folder || !(await canOpenSpace(String(folder.spaceId)))) return false;
   if (folder.memberIds.length === 0) return true;
   if (await actorIsAdministrator()) return true;
 
@@ -100,7 +101,9 @@ export async function listFolders(spaceId?: string): Promise<FolderSummary[]> {
   if (spaceId) filter.spaceId = toObjectId(spaceId);
   if (ids !== null) filter._id = { $in: ids };
 
-  const found = await folders().find(filter).sort({ sortOrder: 1, name: 1 });
+  const found = await folders()
+    .find({ $and: [filter, await visibleSpaceFilter('spaceId')] })
+    .sort({ sortOrder: 1, name: 1 });
 
   const memberIds = [
     ...new Set(found.flatMap((folder) => folder.memberIds.map((id) => String(id)))),
@@ -146,7 +149,7 @@ export async function listFolders(spaceId?: string): Promise<FolderSummary[]> {
 export async function getFolder(id: string) {
   await assertModuleAccess('tasks');
   await connectToDatabase();
-  return folders().findById(id);
+  return (await canOpenFolder(id)) ? folders().findById(id) : null;
 }
 
 export interface FolderInput {
@@ -163,6 +166,7 @@ export async function createFolder(input: FolderInput): Promise<string> {
   const name = input.name.trim();
   if (!name) throw new Error('A folder needs a name.');
 
+  if (!(await canOpenSpace(input.spaceId))) throw new Error('You cannot open this project.');
   await assertStaffAdditions(input.memberIds ?? []);
   const last = await folders()
     .find({ spaceId: toObjectId(input.spaceId) })

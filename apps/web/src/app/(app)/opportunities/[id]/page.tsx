@@ -104,7 +104,7 @@ export default async function OpportunityPage({
             <FactRow>
               <FactBadge
                 icon="building"
-                label="Customer"
+                label="Client"
                 href={`/customers/${opportunity.organisationId}`}
               >
                 {opportunity.organisationName}
@@ -155,7 +155,7 @@ export default async function OpportunityPage({
           <Card>
             <CardSection title="Next: a contract for this sale">
               <p className="mb-3 text-sm text-[var(--color-ink-muted)]">
-                Optional. This opens the contract form already filled in with the customer, the
+                Optional. This opens the contract form already filled in with the client, the
                 products and the value. The contract stays a separate record that a manager
                 activates; invoicing stays in Zoho Books.
               </p>

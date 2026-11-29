@@ -15,6 +15,10 @@ const userSchema = new Schema(
     email: { type: String, required: true, lowercase: true, trim: true },
     name: { type: String, required: true, trim: true },
     title: { type: String, default: null },
+    /** Employee seniority is independent of legacy access and team leadership assignments. */
+    userLevel: { type: String, enum: ['member', 'senior'], default: 'member' },
+    hierarchyVersion: { type: Number, default: 0 },
+    primaryTeamId: { type: Schema.Types.ObjectId, ref: 'Team', default: null },
 
     role: { type: String, enum: ROLES, required: true },
     permissionGrants: { type: [String], default: [] },

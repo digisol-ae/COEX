@@ -65,6 +65,11 @@ const taskSchema = new Schema(
       requestedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
       requestedAt: { type: Date, default: null },
       reviewedAt: { type: Date, default: null },
+      teamId: { type: Schema.Types.ObjectId, ref: 'Team', default: null },
+      teamRevision: { type: Number, default: null },
+      requestId: { type: String, default: null },
+      contentHash: { type: String, default: null },
+      route: { type: String, enum: ['primary', 'backup', 'manual'], default: 'manual' },
     },
     assigneeIds: { type: [Schema.Types.ObjectId], ref: 'User', default: [], index: true },
     /**

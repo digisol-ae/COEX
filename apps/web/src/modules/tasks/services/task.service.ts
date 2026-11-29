@@ -1,3 +1,5 @@
+import { hasTeamLeadership, ledProjectIds } from './team-scope.service';
+import { actorHasPermission } from './access.service';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { moduleAvailable, assertModuleAccess } from '@/modules/core/services/module-access.service';
 import { assertStaffAdditions } from '@/modules/core/services/staff.service';
@@ -216,8 +218,22 @@ export async function listTasks(filter: TaskFilter = {}): Promise<TaskSummary[]>
   // forget to apply it. The conditions are joined with $and, never spread into one object: the
   // space visibility filter also sets spaceId, and spreading it replaced the space asked for, so
   // Personal and every Space page listed every visible task (fixed 1 Oct 2026).
+  const leadershipScope =
+    !(await actorHasPermission('task.read.all')) && (await hasTeamLeadership())
+      ? {
+          $or: [
+            { spaceId: { $in: await ledProjectIds() } },
+            { assigneeIds: getContext().userId },
+            { 'subtasks.assigneeId': getContext().userId },
+            { createdById: getContext().userId },
+            { watcherIds: getContext().userId },
+            { 'review.reviewerId': getContext().userId },
+          ],
+        }
+      : {};
   const conditions = [
     query,
+    leadershipScope,
     await visibleFolderFilter(),
     await visibleSpaceFilter('spaceId'),
   ].filter((condition) => Object.keys(condition).length > 0);
@@ -791,6 +807,7 @@ async function assertAssignable(
   spaceId?: string,
   retainedIds: string[] = [],
 ): Promise<void> {
+  if (spaceId && !(await canOpenSpace(spaceId))) throw new Error('You cannot open this project.');
   await assertStaffAdditions(assigneeIds, retainedIds);
   const spaceAllowed = spaceId ? await assignableSpaceMemberIds(spaceId) : null;
   if (spaceAllowed && assigneeIds.some((id) => !spaceAllowed.includes(id))) {
@@ -850,7 +867,8 @@ export async function createTask(input: CreateTaskInput): Promise<string> {
     deletedAt: null,
   });
 
-  if (!space) throw new Error('Space not found.');
+  if (!space || !(await canOpenSpace(input.spaceId)))
+    throw new Error('Space not found or not accessible.');
 
   const columns = [...space.statuses].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
@@ -973,7 +991,7 @@ export async function moveTaskToSpace(
   await connectToDatabase();
 
   const context = getContext();
-  const task = await tasks().findById(id);
+  const task = await getTask(id);
   if (!task || task.deletedAt) throw new Error('Task not found.');
 
   const from = await SpaceModel.findOne({ _id: task.spaceId, tenantId: context.tenantId });
@@ -1109,7 +1127,7 @@ export async function moveTask(id: string, status: string): Promise<void> {
   await assertModuleAccess('tasks');
   await connectToDatabase();
 
-  const task = await tasks().findById(id);
+  const task = await getTask(id);
   if (!task) throw new Error('Task not found.');
 
   const space = await SpaceModel.findOne({
@@ -1194,7 +1212,7 @@ export async function updateTask(id: string, input: UpdateTaskInput): Promise<vo
   await assertModuleAccess('tasks');
   await connectToDatabase();
 
-  const before = await tasks().findById(id);
+  const before = await getTask(id);
   if (!before) throw new Error('Task not found.');
 
   await assertAssignable(
@@ -1301,7 +1319,7 @@ export async function patchTask(id: string, patch: TaskPatch): Promise<void> {
   await assertModuleAccess('tasks');
   await connectToDatabase();
 
-  const before = await tasks().findById(id);
+  const before = await getTask(id);
   if (!before) throw new Error('Task not found.');
 
   const set: Record<string, unknown> = { lastActivityAt: new Date() };
@@ -1401,6 +1419,7 @@ export async function patchTask(id: string, patch: TaskPatch): Promise<void> {
 export async function addSubtask(taskId: string, title: string): Promise<void> {
   await assertModuleAccess('tasks');
   await connectToDatabase();
+  if (!(await getTask(taskId))) throw new Error('Task not found or not accessible.');
 
   const task = await tasks().updateOne(
     { _id: toObjectId(taskId) },
@@ -1422,7 +1441,7 @@ export async function toggleSubtask(
   await assertModuleAccess('tasks');
   await connectToDatabase();
 
-  const task = await tasks().findById(taskId);
+  const task = await getTask(taskId);
   if (!task) throw new Error('Task not found.');
 
   const subtask = task.subtasks.find((candidate) => String(candidate._id) === subtaskId);
@@ -1507,6 +1526,7 @@ export async function addDocumentLink(
 ): Promise<void> {
   await assertModuleAccess('tasks');
   await connectToDatabase();
+  if (!(await getTask(taskId))) throw new Error('Task not found or not accessible.');
 
   const parsed = parseDocumentLink(rawUrl);
 
@@ -1538,6 +1558,7 @@ export async function addDocumentLink(
 export async function removeDocumentLink(taskId: string, linkId: string): Promise<void> {
   await assertModuleAccess('tasks');
   await connectToDatabase();
+  if (!(await getTask(taskId))) throw new Error('Task not found or not accessible.');
 
   await tasks().updateOne(
     { _id: toObjectId(taskId) },
@@ -1561,7 +1582,7 @@ export async function moveTaskToPosition(
   await assertModuleAccess('tasks');
   await connectToDatabase();
 
-  const task = await tasks().findById(id);
+  const task = await getTask(id);
   if (!task) throw new Error('Task not found.');
 
   if (task.status !== status) {
@@ -1569,8 +1590,8 @@ export async function moveTaskToPosition(
   }
 
   const [after, before] = await Promise.all([
-    afterTaskId ? tasks().findById(afterTaskId) : null,
-    beforeTaskId ? tasks().findById(beforeTaskId) : null,
+    afterTaskId ? getTask(afterTaskId) : null,
+    beforeTaskId ? getTask(beforeTaskId) : null,
   ]);
 
   const afterOrder = after?.sortOrder ?? null;
@@ -1594,6 +1615,7 @@ export async function moveTaskToPosition(
 export async function archiveTask(id: string): Promise<void> {
   await assertModuleAccess('tasks');
   await connectToDatabase();
+  if (!(await getTask(id))) throw new Error('Task not found or not accessible.');
 
   const removed = await tasks().softDelete({ _id: toObjectId(id) });
   if (!removed) throw new Error('Task not found.');

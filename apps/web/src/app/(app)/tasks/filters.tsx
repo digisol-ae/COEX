@@ -182,13 +182,13 @@ export function TaskFilters({
             )}
           >
             <FilterIcon name="spaces" />
-            <span>Spaces</span>
+            <span>Projects</span>
             {selectedSpaceIds.length ? (
               <span className="font-semibold">{selectedSpaceIds.length}</span>
             ) : null}
           </span>
         }
-        label="Filter by space"
+        label="Filter by project"
         allLabel="All spaces"
         noun="spaces"
         options={spaces.map((space) => ({

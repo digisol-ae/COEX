@@ -14,7 +14,7 @@ export default async function TemplatesPage() {
       </Link>
       <PageHeader
         title="Contract templates"
-        description="Reusable full agreements. Add as many templates as your business needs, then apply one to a customer contract."
+        description="Reusable full agreements. Add as many templates as your business needs, then apply one to a client contract."
       />
       <TemplateLibrary
         templates={templates}

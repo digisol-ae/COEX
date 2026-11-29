@@ -1,6 +1,6 @@
 import { requireTenantPortalUser } from '@/lib/portal-session';
 import PortalView from '@/modules/portal/views/index';
-export const metadata = { title: 'Customer portal · Worktello' };
+export const metadata = { title: 'Client portal · Worktello' };
 export default async function Page({
   params,
   searchParams,

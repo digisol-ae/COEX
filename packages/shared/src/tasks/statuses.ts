@@ -1,3 +1,10 @@
+export const DEFAULT_STATUSES = [
+  { name: 'To do', isClosed: false, sortOrder: 0 },
+  { name: 'In progress', isClosed: false, sortOrder: 1 },
+  { name: 'Blocked', isClosed: false, sortOrder: 2 },
+  { name: 'Done', isClosed: true, sortOrder: 3 },
+];
+
 export type SpaceStatus = { name: string; isClosed: boolean };
 export function validateSpaceStatuses(input: unknown): SpaceStatus[] {
   if (!Array.isArray(input) || input.length < 2 || input.length > 20)

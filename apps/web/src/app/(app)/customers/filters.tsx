@@ -31,14 +31,14 @@ export function CustomerFilters({ search, kind }: { search: string; kind: string
         name="search"
         defaultValue={search}
         placeholder="Search by name"
-        aria-label="Search customers by name"
+        aria-label="Search clients by name"
         className="!w-full min-w-0"
       />
 
       <Select
         defaultValue={kind}
         onChange={(event) => apply({ kind: event.currentTarget.value })}
-        aria-label="Customer type"
+        aria-label="Client type"
         className="!w-full min-w-0"
       >
         <option value="">All types</option>
@@ -47,7 +47,7 @@ export function CustomerFilters({ search, kind }: { search: string; kind: string
         <option value="supplier">Suppliers</option>
         <option value="partner">Partners</option>
       </Select>
-      <IconButton type="submit" icon="search" label="Search customers" />
+      <IconButton type="submit" icon="search" label="Search clients" />
     </form>
   );
 }

@@ -166,7 +166,7 @@ export function ServiceTermsFields({
         </>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Setup charge" hint="One-time upfront charge">
+        <Field label="Workspace Settings charge" hint="One-time upfront charge">
           <Input name="setupFee" inputMode="decimal" defaultValue={seed?.setupFee} />
         </Field>
         <Field label="Training charge" hint="One-time upfront charge">

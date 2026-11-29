@@ -19,7 +19,7 @@ export function StatusEditor({ initial }: { initial: SpaceStatus[] }) {
     <fieldset className="space-y-2 border-t border-[var(--color-line)] pt-4">
       <legend className="text-sm font-semibold">Task statuses</legend>
       <p className="text-xs text-[var(--color-ink-muted)]">
-        Shared by all views in this Space. Move tasks out of a status before renaming or removing
+        Shared by all views in this Project. Move tasks out of a status before renaming or removing
         it. Choose one completed status.
       </p>
       <input type="hidden" name="statuses" value={JSON.stringify(statuses)} />

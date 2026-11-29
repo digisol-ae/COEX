@@ -32,7 +32,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         Back to {contract.number}
       </Link>
       <PageHeader
-        title="Draft customer agreement"
+        title="Draft client agreement"
         description={`${contract.organisationName} · ${contract.title}`}
       />
       <AgreementEditor

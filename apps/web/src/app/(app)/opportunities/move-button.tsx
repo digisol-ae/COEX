@@ -62,7 +62,7 @@ export function MoveDialog({
                 <Link className="underline" href={`/opportunities/${opportunityId}?contract=1`}>
                   Create the contract for this sale
                 </Link>{' '}
-                (optional, prefilled with the customer, products and value).
+                (optional, prefilled with the client, products and value).
               </p>
             ) : null}
             <Button variant="secondary" onClick={onClose}>

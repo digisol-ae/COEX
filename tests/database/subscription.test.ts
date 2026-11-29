@@ -32,6 +32,8 @@ afterAll(disconnectFromTests);
 const owner = <T>(fn: () => T) => runWithContext(context, fn);
 const company = <T>(fn: () => T) =>
   runWithContext({ ...context, tenantId: target, isPlatformAdmin: false }, fn);
+const companyAdmin = <T>(fn: () => T) =>
+  runWithContext({ ...context, tenantId: target, isPlatformAdmin: true }, fn);
 const save = (seats: number, status: 'active' | 'past_due' | 'canceled' = 'active') =>
   owner(() =>
     setTenantSubscription({
@@ -43,7 +45,8 @@ const save = (seats: number, status: 'active' | 'past_due' | 'canceled' = 'activ
       reason: 'Manual agreement',
     }),
   );
-const staff = (email: string) => company(() => createUser({ name: 'Staff', email, role: 'agent' }));
+const staff = (email: string) =>
+  companyAdmin(() => createUser({ name: 'Staff', email, role: 'agent' }));
 it('serialises concurrent staff creation at the last available seat', async () => {
   await save(1);
   const results = await Promise.allSettled([staff('one@example.test'), staff('two@example.test')]);
@@ -53,14 +56,14 @@ it('serialises concurrent staff creation at the last available seat', async () =
 it('separates customer memberships and frees capacity on suspension', async () => {
   await save(1);
   await staff('one@example.test');
-  await company(() =>
+  await companyAdmin(() =>
     createUser({ name: 'Customer', email: 'customer@example.test', role: 'client_contact' }),
   );
   await expect(staff('two@example.test')).rejects.toThrow(/staff seats/);
   const first = await UserModel.findOne({ tenantId: target, role: 'agent' });
-  await company(() => setUserStatus(String(first!._id), 'suspended'));
+  await companyAdmin(() => setUserStatus(String(first!._id), 'suspended'));
   await staff('two@example.test');
-  await expect(company(() => setUserStatus(String(first!._id), 'active'))).rejects.toThrow(
+  await expect(companyAdmin(() => setUserStatus(String(first!._id), 'active'))).rejects.toThrow(
     /staff seats/,
   );
   expect(await company(subscriptionUsage)).toEqual({ staff: 1, portal: 1 });

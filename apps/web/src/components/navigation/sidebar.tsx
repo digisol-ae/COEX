@@ -24,7 +24,7 @@ export function Sidebar({
 }) {
   return (
     <SidebarFrame>
-      <aside className="sidebar-glow hidden w-60 shrink-0 flex-col border-r border-[var(--color-line)] md:flex">
+      <aside className="sidebar-glow sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-[var(--color-line)] md:flex">
         <div className="flex items-center justify-between px-4 py-3">
           <Link
             prefetch={false}

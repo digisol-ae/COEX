@@ -31,14 +31,14 @@ export default async function LoginPage({
   if (tenant)
     return (
       <AuthShell
-        title={`${tenant.name} · Customer portal`}
-        intro="Sign in to submit requests and follow your own support tickets with this company."
+        title={`${tenant.name} · Client Portal`}
+        intro="Sign in to submit requests and follow your own support requests with this company."
       >
         {user ? (
           <div className="mt-7 space-y-4">
             <Notice>
-              You are signed in to {user.tenantName}. Sign out before entering this company’s
-              customer portal.
+              You are signed in to {user.tenantName}. Sign out before entering this company’s client
+              portal.
             </Notice>
             <form action={logoutAction}>
               <input type="hidden" name="tenant" value={tenant.slug} />

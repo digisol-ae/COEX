@@ -12,7 +12,7 @@ import { Card, CardSection, EmptyState, PageHeader } from '@/components/ui';
 import { Avatar } from '@/components/ui/avatar';
 import { MetricsFilters } from './filters';
 
-export const metadata = { title: 'Desk report · Worktello' };
+export const metadata = { title: 'Support Report · Worktello' };
 
 /**
  * How the desk is doing.
@@ -47,8 +47,8 @@ export default async function DeskMetricsPage({
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Desk report"
-        description="Tickets raised in the window, and what happened to them. Times are working hours on the tenant calendar, the same clock the targets use."
+        title="Support Report"
+        description="Support Requests raised in the window, and what happened to them. Times are working hours on the workspace calendar, the same clock the targets use."
       />
 
       <div className="mt-3">
@@ -85,7 +85,7 @@ export default async function DeskMetricsPage({
       <Card className="mt-4">
         <CardSection title="By person">
           {metrics.byAgent.length === 0 ? (
-            <EmptyState message="No tickets were raised in this window." />
+            <EmptyState message="No support requests were raised in this window." />
           ) : (
             <RowTable rows={metrics.byAgent} withAvatar />
           )}
@@ -95,7 +95,7 @@ export default async function DeskMetricsPage({
       <Card className="mt-4">
         <CardSection title="By queue">
           {metrics.byQueue.length === 0 ? (
-            <EmptyState message="No tickets were raised in this window." />
+            <EmptyState message="No support requests were raised in this window." />
           ) : (
             <RowTable rows={metrics.byQueue} />
           )}

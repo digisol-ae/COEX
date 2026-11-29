@@ -38,13 +38,13 @@ export function ArchiveSpace({ spaceId, spaceName }: { spaceId: string; spaceNam
 
   return (
     <div className="mt-5 border-t border-[var(--color-line)] pt-4">
-      <h3 className="text-sm font-semibold text-[var(--color-ink)]">Archive this space</h3>
+      <h3 className="text-sm font-semibold text-[var(--color-ink)]">Archive this project</h3>
       {impact ? (
         <div className="mt-2 space-y-3">
           <p className="text-sm text-[var(--color-ink-muted)]">
             {spaceName}, its {plural(impact.folders, 'folder')} and {plural(impact.tasks, 'task')}{' '}
             with their subtasks will disappear from lists, boards, the menu and everyone&apos;s
-            tasks. Logged time stays in timesheets. You can restore it all from Spaces, Archived.
+            tasks. Logged time stays in timesheets. You can restore it all from Projects, Archived.
           </p>
           {error ? <Notice tone="alert">{error}</Notice> : null}
           <div className="flex gap-2">
@@ -59,11 +59,11 @@ export function ArchiveSpace({ spaceId, spaceName }: { spaceId: string; spaceNam
       ) : (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-[var(--color-ink-subtle)]">
-            Hides the space with all its folders, tasks and subtasks. Nothing is deleted.
+            Hides the project with all its folders, tasks and subtasks. Nothing is deleted.
           </p>
           {error ? <Notice tone="alert">{error}</Notice> : null}
           <Button type="button" variant="secondary" disabled={pending} onClick={check}>
-            Archive space…
+            Archive project…
           </Button>
         </div>
       )}

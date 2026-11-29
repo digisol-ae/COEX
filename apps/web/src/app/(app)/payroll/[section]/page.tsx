@@ -5,11 +5,12 @@ import { Card, CardSection, PageHeader, Notice, Table, Th, Td, Badge } from '@/c
 import * as Service from '@/modules/payroll/services/payroll.service';
 import { payrollAttachments } from '@/modules/payroll/services/files.service';
 import type { RecordKind } from '@coex/shared/payroll/models/record.model';
+import { leaveCoverLabel } from '@/modules/payroll/leave-cover-labels';
 import { PayrollForm } from '../action-form';
 import { FIELDS } from '../fields';
 const SECTIONS: Record<string, { kind: RecordKind; title: string }> = {
   recurring: { kind: 'recurringItem', title: 'Recurring pay items' },
-  employees: { kind: 'employee', title: 'Employees' },
+  employees: { kind: 'employee', title: 'Payroll Team Members' },
   assignments: { kind: 'assignment', title: 'Salary history' },
   structures: { kind: 'structure', title: 'Salary structures' },
   leave: { kind: 'leave', title: 'Leave requests' },
@@ -262,7 +263,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
               .filter((s) => s.status === 'published')
               .map((s) => ({ value: String(s.id), label: String(s.name) })),
           }
-        : field.key === 'userId' || field.key === 'approverUserIds'
+        : field.key === 'userId' || field.key === 'approverUserIds' || field.key === 'coverUserId'
           ? { options: staff }
           : field.key === 'categoryCode'
             ? {
@@ -436,6 +437,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
               <div
                 className="rounded-lg border border-[var(--color-line)] p-3"
                 key={String(row.id)}
+                id={`leave-${row.id}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong>{String(row.name ?? employeeName(row) ?? row.code)}</strong>
@@ -458,7 +460,62 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
+                {info.kind === 'leave' && (
+                  <div className="my-3 space-y-2 text-sm">
+                    <p>
+                      Covering Person: {String(row.coverName ?? 'Not selected')} ·{' '}
+                      {leaveCoverLabel(row.coverStatus)}
+                    </p>
+                    <p className="whitespace-pre-wrap break-words">
+                      Handover: {String(row.handoverNotes ?? 'No handover recorded.')}
+                    </p>
+                    {row.emergencyRequested === true && (
+                      <Notice tone="warn">
+                        Emergency cover exception requested. Record a reason if approving without
+                        accepted cover.
+                      </Notice>
+                    )}
+                  </div>
+                )}
                 {row.reason != null && <p className="text-sm">{String(row.reason)}</p>}
+                {canEdit &&
+                  info.kind === 'leave' &&
+                  ['pending', 'approved'].includes(String(row.status)) && (
+                    <details className="my-3">
+                      <summary className="cursor-pointer text-sm font-medium underline">
+                        Arrange or replace cover
+                      </summary>
+                      <div className="mt-3">
+                        <PayrollForm
+                          intent="replaceCover"
+                          hidden={{ id: String(row.id), version: String(row.version) }}
+                          values={{ handoverNotes: row.handoverNotes }}
+                          label="Assign cover"
+                          fields={[
+                            {
+                              key: 'coverUserId',
+                              label: 'Covering Person',
+                              type: 'select',
+                              options: staff,
+                              required: true,
+                            },
+                            {
+                              key: 'handoverNotes',
+                              label: 'Handover Notes',
+                              type: 'textarea',
+                              required: true,
+                            },
+                            {
+                              key: 'changeReason',
+                              label: 'Reason for arranging or replacing cover',
+                              type: 'textarea',
+                              required: true,
+                            },
+                          ]}
+                        />
+                      </div>
+                    </details>
+                  )}
                 {info.kind === 'reimbursement' && (
                   <div className="my-3">
                     {fileRows[rowIndex]?.map((file) => (
@@ -517,14 +574,30 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                       <PayrollForm intent="save" kind={info.kind} fields={fields} values={row} />
                     </details>
                   )}
+                {Boolean(row.approvalRouting) &&
+                  ['leave', 'loan', 'reimbursement'].includes(info.kind) && (
+                    <Link
+                      className="mt-3 block text-sm underline"
+                      href={`/approvals/payroll/${info.kind}/${row.id}`}
+                    >
+                      View approval routing
+                    </Link>
+                  )}
                 {canEdit &&
+                  (!row.approvalRouting ||
+                    (row.approvalRouting as { assignedUserId?: string }).assignedUserId ===
+                      actor.id) &&
                   ['leave', 'loan', 'reimbursement'].includes(info.kind) &&
                   ['pending', 'requested', 'submitted'].includes(String(row.status)) && (
                     <div className="mt-3 flex flex-wrap gap-3">
                       <PayrollForm
                         intent="decide"
                         kind={info.kind}
-                        hidden={{ id: String(row.id), approve: 'yes' }}
+                        hidden={{
+                          id: String(row.id),
+                          version: String(row.version),
+                          approve: 'yes',
+                        }}
                         label="Approve"
                         fields={
                           info.kind === 'reimbursement'
@@ -536,13 +609,22 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                                   required: true,
                                 },
                               ]
-                            : []
+                            : info.kind === 'leave' && row.emergencyRequested === true
+                              ? [
+                                  {
+                                    key: 'coverExceptionReason',
+                                    label:
+                                      'Emergency cover exception reason (needed without accepted cover)',
+                                    type: 'textarea',
+                                  },
+                                ]
+                              : []
                         }
                       />
                       <PayrollForm
                         intent="decide"
                         kind={info.kind}
-                        hidden={{ id: String(row.id), approve: 'no' }}
+                        hidden={{ id: String(row.id), version: String(row.version), approve: 'no' }}
                         label="Reject"
                       />
                     </div>

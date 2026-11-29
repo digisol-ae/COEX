@@ -102,6 +102,10 @@ export async function createSpaceAction(
         organisationId: text(formData, 'organisationId') || null,
         dueDate: text(formData, 'dueDate') || null,
         memberIds: formData.getAll('memberIds').map(String).filter(Boolean),
+        teamIds: formData.getAll('teamIds').map(String).filter(Boolean),
+        statuses: formData.has('statuses')
+          ? validateSpaceStatuses(JSON.parse(text(formData, 'statuses')))
+          : undefined,
       }),
     );
 

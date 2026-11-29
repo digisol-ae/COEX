@@ -32,7 +32,7 @@ export function PortalTicketForm({ ticketId, tenantId }: { ticketId?: string; te
         <Notice tone="ok">Reply sent.</Notice>
       ) : null}
       <Button type="submit" disabled={pending}>
-        {pending ? 'Sending' : ticketId ? 'Send reply' : 'Raise ticket'}
+        {pending ? 'Sending' : ticketId ? 'Send reply' : 'Raise support request'}
       </Button>
     </form>
   );

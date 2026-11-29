@@ -26,7 +26,7 @@ export default async function QueuesPage() {
     <div className="mx-auto max-w-4xl">
       <PageHeader
         title="Queues"
-        description="Where tickets land, who is expected to answer, and how quickly we promised to. Targets are working hours, so a promise made on Friday evening lands on Monday morning."
+        description="Where support requests land, who is expected to answer, and how quickly we promised to. Targets are working hours, so a promise made on Friday evening lands on Monday morning."
       />
 
       <div className="mt-4">

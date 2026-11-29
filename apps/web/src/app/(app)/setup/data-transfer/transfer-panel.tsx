@@ -39,9 +39,9 @@ export function TransferPanel() {
   return (
     <div className="space-y-5 text-sm">
       <p>
-        Import core records using CSV files. Review every match before importing. Customers and
-        contacts can be updated or created separately after review. Import customers before
-        contacts, and customers and products before linked contracts, tasks or tickets.
+        Import core records using CSV files. Review every match before importing. Clients and
+        contacts can be updated or created separately after review. Import clients before contacts,
+        and clients and products before linked contracts, tasks or support requests.
       </p>
       <label className="block font-medium">
         Record type{' '}
@@ -93,12 +93,12 @@ export function TransferPanel() {
           <summary className="cursor-pointer">Columns and matching rules</summary>
           <p className="mt-2 break-words">{columns(entity).join(', ')}</p>
           <p className="mt-2">
-            Customer, Space and queue names must match exactly one existing record. Separate
+            Client, Project and queue names must match exactly one existing record. Separate
             contract product codes with |. Dates use YYYY-MM-DD; task times need an ISO timezone.
             Amounts use a decimal point without thousands separators.
           </p>
           <p className="mt-2">
-            Matches require an explicit decision. Choose skip, or for customers and contacts choose
+            Matches require an explicit decision. Choose skip, or for clients and contacts choose
             create separately or update a specific existing match. Update replaces only non-empty
             CSV fields; blank fields preserve existing values. A shared email is a possible match,
             not proof that two businesses are the same. Other record types support skip; correct
@@ -110,9 +110,9 @@ export function TransferPanel() {
         <p className="text-[var(--color-ink-muted)]">
           Exports contain core fields and current status for reference, up to 10,000 records.
           Attachments, conversation history and custom fields are excluded. Columns starting with _
-          are read-only and ignored on import. Imported tasks start unassigned in the first Space
-          column, tickets start New and contracts start Draft. Lead ownership defaults to you.
-          Existing assignment and alert rules still apply.
+          are read-only and ignored on import. Imported tasks start unassigned in the first Project
+          column, support requests start New and contracts start Draft. Lead ownership defaults to
+          you. Existing assignment and alert rules still apply.
         </p>
       </section>
       <section className="rounded-xl border border-[var(--color-line)] p-4 space-y-3">

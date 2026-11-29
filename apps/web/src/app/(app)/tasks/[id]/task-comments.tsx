@@ -195,14 +195,14 @@ export function TaskComments({
           <p className="text-sm text-[var(--color-ink-subtle)]">
             {ticket ? (
               <>
-                Internal notes, shared with ticket{' '}
+                Internal notes, shared with support request{' '}
                 <Link
                   href={`/support/tickets/${ticket.id}`}
                   className="font-medium text-[var(--color-ink-muted)] underline underline-offset-4"
                 >
                   {ticket.number}
                 </Link>
-                : a note on either one shows on both. The customer never sees them.
+                : a note on either one shows on both. The client never sees them.
               </>
             ) : (
               'Internal notes. The customer never sees them.'

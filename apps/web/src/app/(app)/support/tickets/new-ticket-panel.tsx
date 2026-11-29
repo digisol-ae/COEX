@@ -104,7 +104,7 @@ export function NewTicketPanel({
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [open]);
 
-  const button = <Button onClick={() => setOpen(true)}>Raise ticket</Button>;
+  const button = <Button onClick={() => setOpen(true)}>Raise support request</Button>;
   if (!open || !mounted) return button;
 
   // A popup over the list rather than a card inside it, so the page never jumps (John, 28 Sep).
@@ -119,12 +119,12 @@ export function NewTicketPanel({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="New ticket"
+            aria-label="New support request"
             className="popup-glass-gradient my-auto w-full max-w-lg p-5"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[var(--color-ink)]">New ticket</h2>
+              <h2 className="text-lg font-semibold text-[var(--color-ink)]">New support request</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -149,7 +149,7 @@ export function NewTicketPanel({
                       checked={onBehalf}
                       onChange={() => setOnBehalf(true)}
                     />
-                    The customer&rsquo;s, recorded by me
+                    The client&rsquo;s, recorded by me
                   </label>
 
                   <label className="flex items-center gap-1.5 text-[var(--color-ink-muted)]">
@@ -166,7 +166,7 @@ export function NewTicketPanel({
 
                 <p className="mt-1.5 text-[11px] text-[var(--color-ink-subtle)]">
                   {onBehalf
-                    ? 'Recorded as a message from the customer, so the first reply clock keeps running until someone answers.'
+                    ? 'Recorded as a message from the client, so the first reply clock keeps running until someone answers.'
                     : 'Recorded as our own message, which counts as the first reply.'}
                 </p>
               </fieldset>
@@ -176,7 +176,7 @@ export function NewTicketPanel({
               </Field>
 
               <Field
-                label={onBehalf ? 'What the customer told you' : 'What happened'}
+                label={onBehalf ? 'What the client told you' : 'What happened'}
                 hint="The first message on the ticket"
               >
                 <textarea
@@ -209,7 +209,7 @@ export function NewTicketPanel({
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Customer" hint="Puts the ticket on their timeline">
+                <Field label="Client" hint="Puts the ticket on their timeline">
                   <Select
                     name="organisationId"
                     value={organisationId}
@@ -221,8 +221,8 @@ export function NewTicketPanel({
                       }
                     }}
                   >
-                    <option value="">No customer</option>
-                    <option value="__create__">Create customer…</option>
+                    <option value="">No client</option>
+                    <option value="__create__">Create client…</option>
                     {[
                       ...organisations,
                       ...addedCustomers.filter(
@@ -238,7 +238,7 @@ export function NewTicketPanel({
 
                 <Field
                   label="Contact"
-                  hint={organisationId ? 'Who reported it' : 'Choose a customer first'}
+                  hint={organisationId ? 'Who reported it' : 'Choose a client first'}
                 >
                   <Select name="contactId" defaultValue="" disabled={contacts.length === 0}>
                     <option value="">Not recorded</option>
@@ -257,8 +257,8 @@ export function NewTicketPanel({
                   disabled={savingCustomer}
                   className="space-y-2 rounded-[var(--radius-control)] border border-[var(--color-line)] p-3"
                 >
-                  <legend className="px-1 text-xs font-medium">Create customer</legend>
-                  <Field label="Customer name">
+                  <legend className="px-1 text-xs font-medium">Create client</legend>
+                  <Field label="Client name">
                     <Input
                       value={customerName}
                       onChange={(event) => setCustomerName(event.target.value)}
@@ -272,7 +272,7 @@ export function NewTicketPanel({
                     />
                   </Field>
                   <p className="text-[11px] text-[var(--color-ink-subtle)]">
-                    You can edit these details later in Customers.
+                    You can edit these details later in Clients.
                   </p>
                   {customerError ? <Notice tone="alert">{customerError}</Notice> : null}
                   <div className="flex gap-2">
@@ -318,7 +318,7 @@ export function NewTicketPanel({
 
               <div className="flex gap-2 pt-1">
                 <Button type="submit" disabled={pending || savingCustomer || creatingCustomer}>
-                  {pending ? 'Raising' : 'Raise ticket'}
+                  {pending ? 'Raising' : 'Raise support request'}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                   Cancel

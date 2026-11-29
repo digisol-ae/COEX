@@ -4,7 +4,7 @@ import { getContext } from '@/lib/tenant-context';
 import { AuditLogModel } from '@coex/shared/core/models/audit-log.model';
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from '@/components/ui';
 
-export const metadata = { title: 'Audit log · Worktello' };
+export const metadata = { title: 'Audit History · Worktello' };
 
 /** Alarming actions are the only ones that carry colour, so the page reads calmly at a glance. */
 const ALERT_ACTIONS = new Set(['auth.sign_in_failed', 'user.suspended', 'user.password_reset']);
@@ -33,7 +33,7 @@ export default async function AuditPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Audit log"
+        title="Audit History"
         description="Append only. Nothing in the product edits or deletes an entry, which is what makes it usable as evidence. The hundred most recent entries are shown."
       />
 

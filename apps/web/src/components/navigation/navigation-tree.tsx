@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 import { clsx } from 'clsx';
-import { DESK, HOME, type NavigationGroup } from './navigation';
+import { HOME, primaryNavigationGroup, type NavigationGroup } from './navigation';
 import {
   getCollapsedSnapshot,
   getServerSnapshot,
@@ -37,16 +37,22 @@ export function NavigationTree({
   const collapsed = useSyncExternalStore(subscribe, getCollapsedSnapshot, getServerSnapshot);
 
   // The most specific link wins, so /time/all does not also light up /time (My timesheet).
-  const allHrefs = [
-    HOME.href,
-    DESK.href,
-    ...groups.flatMap((group) => group.items.map((i) => i.href)),
-  ];
-  const isActive = (href: string) => {
-    const matches = (candidate: string) =>
-      pathname === candidate || pathname.startsWith(`${candidate}/`);
-    return matches(href) && !allHrefs.some((other) => other.length > href.length && matches(other));
-  };
+  const destinations = [HOME, ...groups.flatMap((group) => group.items)];
+  const activeHref =
+    pathname === '/time/activity'
+      ? '/team/overview'
+      : destinations
+          .map((item) => item.href)
+          .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+          .sort((a, b) => b.length - a.length)[0];
+  const preferredGroup = primaryNavigationGroup(pathname);
+  const activeGroup =
+    groups.find(
+      (group) =>
+        group.id === preferredGroup && group.items.some((item) => item.href === activeHref),
+    )?.id ?? groups.find((group) => group.items.some((item) => item.href === activeHref))?.id;
+  const isActive = (href: string, group?: string) =>
+    href === activeHref && (!group || group === activeGroup);
 
   return (
     <nav className="space-y-4">
@@ -58,32 +64,55 @@ export function NavigationTree({
           onNavigate={onNavigate}
           heading
         />
-        {groups.some((group) => group.id === 'tasks') && (
-          <NavigationLink
-            href={DESK.href}
-            label={DESK.label}
-            active={isActive(DESK.href)}
-            onNavigate={onNavigate}
-            heading
-          />
-        )}
       </div>
 
       {groups.map((group) => {
-        if (group.id === 'setup')
+        if (group.id === 'approvals') {
+          const item = group.items[0];
           return (
             <NavigationLink
               key={group.id}
-              href={`/setup?${new URLSearchParams({ returnTo })}`}
-              label={group.label}
-              active={pathname === '/setup' || pathname.startsWith('/setup/')}
+              href={item.href}
+              label={item.label}
+              active={pathname === item.href}
               onNavigate={onNavigate}
+              count={counts?.[item.href]}
               heading
             />
           );
+        }
+        if (group.id === 'setup') {
+          const settings = group.items.filter((item) => item.href.startsWith('/setup/'));
+          const extras = group.items.filter((item) => !item.href.startsWith('/setup/'));
+          return (
+            <div key={group.id}>
+              {settings.length > 0 && (
+                <NavigationLink
+                  href={`/setup?${new URLSearchParams({ returnTo })}`}
+                  label={group.label}
+                  active={
+                    pathname === '/setup' ||
+                    (pathname.startsWith('/setup/') && pathname !== '/setup/tenants')
+                  }
+                  onNavigate={onNavigate}
+                  heading
+                />
+              )}
+              {extras.map((item) => (
+                <NavigationLink
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  active={isActive(item.href, group.id)}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          );
+        }
         // The group holding the current page stays open whatever was collapsed before, so nobody
         // can lose the page they are looking at.
-        const holdsCurrentPage = group.items.some((item) => isActive(item.href));
+        const holdsCurrentPage = group.items.some((item) => isActive(item.href, group.id));
         const open = holdsCurrentPage || !collapsed.includes(group.id);
 
         return (
@@ -118,7 +147,7 @@ export function NavigationTree({
                           : item.href
                       }
                       label={item.label}
-                      active={isActive(item.href)}
+                      active={isActive(item.href, group.id)}
                       onNavigate={onNavigate}
                       count={counts?.[item.href]}
                     />
