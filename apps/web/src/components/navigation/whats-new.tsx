@@ -202,14 +202,14 @@ export function WhatsNew({
                   I understand what&apos;s new
                 </span>
                 <span className="block text-xs text-[var(--color-ink-subtle)]">
-                  Then this will not open by itself again until the next update. It is always in
-                  your menu under What&apos;s new.
+                  Marks this update as read. You can always reopen What&apos;s new from your account
+                  menu.
                 </span>
               </span>
             </label>
           ) : (
             <p className="mb-3 text-xs text-[var(--color-ink-subtle)]">
-              You are up to date. This opens by itself again when something new arrives.
+              You are up to date. New updates are available here from your account menu.
             </p>
           )}
           {error && (
