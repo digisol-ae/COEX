@@ -1,3 +1,7 @@
+## Major release journey — owner instruction, 29 November 2026
+
+What's New must announce the major release and summarize the user-facing changes. It remains manually opened. This release separately introduces a five-step first-visit journey for internal staff, using permitted destinations, with Skip/Finish persisted on the current account and a replay action in the account menu. Do not show the internal journey to client portal users or automatically open What's New alongside it.
+
 ## Compact summaries and progressive detail — owner instruction, 29 November 2026
 
 Apply throughout the website wherever applicable. A useful metric does not automatically need a separate card. Prefer compact unboxed summary rows with clear labels, a thin progress bar when useful, and an adjacent period selector. Keep explanations/calculation details in accessible tooltips rather than permanent paragraphs. Show a short plain-text message for an empty period instead of an empty progress card. In member drawers, Monthly task completion belongs immediately after assigned-task counts and before the project breakdown. Its ratio is currently completed tasks due in the selected month divided by all assigned tasks due that month; exclude undated tasks and never label this overall employee performance. Keep actionable counts, forms, necessary content boundaries and semantic warning/error treatments recognizable. Use shared components so this pattern stays consistent across future screens.

@@ -1,3 +1,6 @@
+import { ReleaseJourney } from '@/components/navigation/release-journey';
+import { releaseJourneySteps } from '@/modules/core/release-journey';
+import { hasSeenReleaseJourney } from '@/modules/core/services/release-journey.service';
 import { FocusProvider } from '@/components/tasks/desk-focus-button';
 import { listMyFocusKeys } from '@/modules/tasks/services/desk-focus.service';
 import { hasTeamLeadership } from '@/modules/tasks/services/team-scope.service';
@@ -81,11 +84,10 @@ export default async function AppLayout({
   );
 
   const news = await asUser(user, getPublishedReleases);
+  const journeySeen = await asUser(user, hasSeenReleaseJourney);
+  const leadership = await asUser(user, hasTeamLeadership);
 
-  const groups = orderGroups(
-    visibleGroups(user.permissions, user.role, await asUser(user, hasTeamLeadership)),
-    order,
-  );
+  const groups = orderGroups(visibleGroups(user.permissions, user.role, leadership), order);
 
   return (
     <ToastProvider>
@@ -152,6 +154,10 @@ export default async function AppLayout({
               </main>
 
               {setupModal}
+              <ReleaseJourney
+                seen={journeySeen}
+                steps={releaseJourneySteps(user.permissions, leadership)}
+              />
               <WhatsNew
                 key={news.latestId}
                 seen={user.releaseNotesSeen}

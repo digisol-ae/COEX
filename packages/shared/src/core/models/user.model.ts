@@ -56,6 +56,8 @@ const userSchema = new Schema(
 
     /** The newest What's new release this person ticked "I understand" on. */
     releaseNotesSeen: { type: String, default: null },
+    releaseJourneySeen: { type: String, default: null },
+    releaseJourneyOutcome: { type: String, enum: ['completed', 'skipped'], default: null },
 
     /** Optional link to the customer record, used by the client contact role. */
     organisationId: { type: Schema.Types.ObjectId, ref: 'Organisation', default: null },

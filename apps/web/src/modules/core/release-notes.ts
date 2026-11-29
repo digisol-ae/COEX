@@ -15,7 +15,32 @@ export interface ReleaseNote {
   sections: { heading: string; items: string[] }[];
 }
 
+export const MAJOR_RELEASE: ReleaseNote = {
+  id: '2026-11-29-team-work',
+  date: '29 November 2026',
+  title: 'Major release announced: a more focused Worktello',
+  sections: [
+    {
+      heading: 'What changed',
+      items: [
+        'Overview now highlights your work, pending actions and the responsibilities relevant to you.',
+        'My Desk brings together My Tasks and the tasks or projects you choose for My Focus.',
+        'Teams and member drawers make leadership, workload and monthly task completion easier to understand.',
+        'Approvals brings reviews, signatures, employee requests and cover responses into one inbox.',
+        'Project assignment, clearer navigation and a consistent, gentle card design help you move between screens.',
+      ],
+    },
+    {
+      heading: 'Take a quick look around',
+      items: [
+        'A five-step journey introduces the screens available to you on your first visit after this release. Skip it anytime or replay it from your account menu.',
+      ],
+    },
+  ],
+};
+
 export const RELEASE_NOTES: ReleaseNote[] = [
+  MAJOR_RELEASE,
   {
     id: '2026-11-28-payroll',
     date: '28 November 2026',

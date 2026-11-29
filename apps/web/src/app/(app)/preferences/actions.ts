@@ -15,7 +15,7 @@ export async function saveThemeAction(theme: string): Promise<{ error?: string }
   return {};
 }
 
-/** "I understand": the drawer stops opening by itself until a newer release is added. */
+/** Acknowledges the latest update; What’s new remains manual-only. */
 export async function acknowledgeReleaseNotesAction(
   releaseId: string,
 ): Promise<{ error?: string }> {
@@ -31,4 +31,20 @@ export async function acknowledgeReleaseNotesAction(
     return { error: error instanceof Error ? error.message : 'Could not save that.' };
   }
   return {};
+}
+
+export async function acknowledgeReleaseJourneyAction(
+  outcome: 'completed' | 'skipped',
+): Promise<{ error?: string }> {
+  const user = await requireUser();
+  try {
+    const { acknowledgeReleaseJourney } =
+      await import('@/modules/core/services/release-journey.service');
+    await asUser(user, () => acknowledgeReleaseJourney(outcome));
+    return {};
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : 'Could not save the journey preference.',
+    };
+  }
 }

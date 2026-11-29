@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { groupReleaseTopicsByDate } from '@/modules/core/release-groups';
+import { RELEASE_JOURNEY_ID } from '@/modules/core/release-journey';
 import type { ReleaseNote } from '@/modules/core/release-notes';
 import { acknowledgeReleaseNotesAction } from '@/app/(app)/preferences/actions';
 
@@ -144,7 +145,11 @@ export function WhatsNew({
               </summary>
               <div className="pb-3 pl-4">
                 {day.topics.map((release) => (
-                  <details key={release.id} className="group/topic">
+                  <details
+                    key={release.id}
+                    open={release.id === RELEASE_JOURNEY_ID}
+                    className="group/topic"
+                  >
                     <summary className="flex cursor-pointer list-none items-start gap-2 py-2 text-sm font-semibold leading-relaxed text-[var(--color-ink)] [&::-webkit-details-marker]:hidden">
                       <span
                         aria-hidden="true"

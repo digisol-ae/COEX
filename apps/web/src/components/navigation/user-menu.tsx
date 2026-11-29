@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { logoutAction } from '@/app/login/actions';
 import { Avatar } from '@/components/ui/avatar';
 import { openWhatsNew } from './whats-new';
+import { openReleaseJourney } from './release-journey';
 import { useNotificationSwitch } from './browser-notifications';
 import { portalPath, portalAuthPath } from '@coex/shared/core/portal-links';
 
@@ -214,6 +215,20 @@ export function UserMenu({
               </button>
             ) : null}
           </div>
+
+          {!portal ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                openReleaseJourney();
+              }}
+              className="flex min-h-10 w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-left text-sm text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
+            >
+              <span aria-hidden="true">↗</span>Take the 5-step tour
+            </button>
+          ) : null}
 
           <form action={logoutAction} className="border-t border-[var(--color-line)] pt-1">
             {portal && portalTenantSlug && (
