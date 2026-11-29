@@ -1,12 +1,8 @@
-import { GROUPS } from './navigation';
+import { primaryNavigationGroup } from './navigation';
 
-/** Group destinations keep their parent active; Tasks and Spaces retain separate rail entries. */
+/** A destination has one primary module even when it is also linked from My Work or Reports. */
 export function isRailActive(pathname: string, href: string, group?: string): boolean {
-  const routes =
-    group && group !== 'tasks'
-      ? [href, ...(GROUPS.find((item) => item.id === group)?.items.map((item) => item.href) ?? [])]
-      : href === '/tasks'
-        ? [href, '/personal']
-        : [href];
-  return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  if (group === 'tasks') return pathname === href || pathname.startsWith(`${href}/`);
+  if (group) return primaryNavigationGroup(pathname) === group;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

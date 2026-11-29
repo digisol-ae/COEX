@@ -11,7 +11,7 @@ import { revokeAllSessionsForUser } from './session.service';
 import { notifyPasswordSetByAdmin } from './password-reset.service';
 import { requirePlatformAdministrator } from './platform-access.service';
 import type { Role, Permission } from '@coex/shared/core/permissions';
-import { PERMISSIONS, STAFF_ROLES } from '@coex/shared/core/permissions';
+import { permissionsFor, PERMISSIONS, STAFF_ROLES } from '@coex/shared/core/permissions';
 
 /**
  * User administration inside one tenant.
@@ -22,6 +22,23 @@ import { PERMISSIONS, STAFF_ROLES } from '@coex/shared/core/permissions';
  */
 
 const users = () => repository(UserModel);
+
+/** Recheck the stored actor, including suspensions and revoked permissions, at the service boundary. */
+async function requireUserAdministrator() {
+  await connectToDatabase();
+  const context = getContext();
+  const actor = await UserModel.findOne({ _id: context.userId, deletedAt: null, status: 'active' });
+  if (
+    !actor ||
+    actor.mustChangePassword ||
+    !['platform_admin', 'tenant_admin'].includes(actor.role) ||
+    !permissionsFor(actor).has('user.manage') ||
+    (actor.role === 'platform_admin'
+      ? !context.isPlatformAdmin
+      : String(actor.tenantId) !== String(context.tenantId))
+  )
+    throw new Error('A workspace administrator must manage accounts and access.');
+}
 
 export interface UserSummary {
   id: string;
@@ -38,7 +55,7 @@ export interface UserSummary {
 export async function listUsers(
   options: { kind?: 'staff' | 'customers' } = {},
 ): Promise<UserSummary[]> {
-  await connectToDatabase();
+  await requireUserAdministrator();
 
   const found = await users()
     .find({ role: options.kind === 'customers' ? 'client_contact' : { $in: [...STAFF_ROLES] } })
@@ -67,6 +84,7 @@ export interface CreateUserInput {
 
 /** Returns the generated password once, for the administrator to pass on. */
 export async function createUser(input: CreateUserInput): Promise<{ password: string }> {
+  await requireUserAdministrator();
   if (input.role === 'platform_admin') await requirePlatformAdministrator();
   await connectToDatabase();
 
@@ -113,6 +131,7 @@ export async function createUser(input: CreateUserInput): Promise<{ password: st
 }
 
 export async function updateUserRole(userId: string, role: Role): Promise<void> {
+  await requireUserAdministrator();
   await connectToDatabase();
 
   const before = await users().findById(userId);
@@ -150,6 +169,7 @@ export async function updateUserAccess(
   userId: string,
   input: { grants: Permission[]; denials: Permission[] },
 ): Promise<void> {
+  await requireUserAdministrator();
   await connectToDatabase();
 
   const before = await users().findById(userId);
@@ -189,6 +209,7 @@ export async function updateUserAccess(
 }
 
 export async function setUserStatus(userId: string, status: 'active' | 'suspended'): Promise<void> {
+  await requireUserAdministrator();
   await connectToDatabase();
 
   const database = await connectToDatabase();
@@ -224,6 +245,7 @@ export async function resetPassword(
   userId: string,
   options: { notify?: boolean } = {},
 ): Promise<{ password: string; notified: boolean }> {
+  await requireUserAdministrator();
   await connectToDatabase();
 
   const user = await users().findById(userId);

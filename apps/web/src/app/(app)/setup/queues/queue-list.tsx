@@ -273,7 +273,7 @@ function QueueForm({
               defaultChecked={queue?.isDefault || isOnlyQueue}
               className="h-3.5 w-3.5"
             />
-            Tickets with no queue land here
+            Support Requests with no queue land here
           </label>
 
           {state.error ? <Notice tone="alert">{state.error}</Notice> : null}

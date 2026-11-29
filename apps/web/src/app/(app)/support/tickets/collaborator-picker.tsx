@@ -44,7 +44,7 @@ export function CollaboratorPicker({
     >
       <legend className="px-1 text-xs font-medium">CC collaborators</legend>
       <p className="text-[11px] text-[var(--color-ink-subtle)]">
-        Search team, customer or branch contacts, or enter an email. Public replies include these
+        Search team, client or branch contacts, or enter an email. Public replies include these
         addresses in CC. Internal notes stay private.
       </p>
       <div className="flex gap-2">

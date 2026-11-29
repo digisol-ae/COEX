@@ -65,7 +65,9 @@ export function MobileNavigation({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={unread ? `Open menu, ${unread} tickets with something new` : 'Open menu'}
+        aria-label={
+          unread ? `Open menu, ${unread} support requests with something new` : 'Open menu'
+        }
         aria-expanded={open}
         className="relative flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] border border-[var(--color-line-strong)] text-[var(--color-ink-muted)]"
       >
@@ -114,7 +116,7 @@ export function MobileNavigation({
                   <RailLinks
                     permissions={permissions}
                     counts={counts}
-                    groupOrder={groups.map((group) => group.id)}
+                    groups={groups}
                     onNavigate={() => setOpen(false)}
                   />
                 </nav>

@@ -34,10 +34,10 @@ export function MessageTask({
               defaultValue={text?.slice(0, 240) || 'WhatsApp follow-up'}
             />
           </Field>
-          <Field label="Space">
+          <Field label="Project">
             <Select name="spaceId" required defaultValue="">
               <option value="" disabled>
-                Choose a space
+                Choose a project
               </option>
               {spaces.map((space) => (
                 <option key={space.id} value={space.id}>

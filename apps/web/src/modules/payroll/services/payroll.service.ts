@@ -1,3 +1,8 @@
+import {
+  resolveApprovalRouting,
+  assertRoutedDecision,
+  routedRequestDetails,
+} from './approval-policy.service';
 import { readPayrollWorkbook } from '../workbook';
 import { billingSchedule } from '@coex/shared/crm/contract-status';
 import { TimeEntryModel } from '@coex/shared/time/models/time-entry.model';
@@ -10,7 +15,7 @@ import { PAYROLL_MODELS, type RecordKind } from '@coex/shared/payroll/models/rec
 import { encodeMoney, decodeMoney } from '@coex/shared/payroll/persistence';
 import { SCHEMAS, Settings, PaymentSchema } from '@coex/shared/payroll/records';
 import * as Engine from '@coex/shared/payroll/index';
-import { permissionsFor, type Permission } from '@coex/shared/core/permissions';
+import { permissionsFor, STAFF_ROLES, type Permission } from '@coex/shared/core/permissions';
 import { UserModel } from '@coex/shared/core/models/user.model';
 import { TenantModel } from '@coex/shared/core/models/tenant.model';
 import { AgreementSignatureModel } from '@coex/shared/crm/models/agreement-signature.model';
@@ -366,6 +371,79 @@ export async function savePayroll(
     }
     if (kind === 'employee' && data.exitDate && String(data.exitDate) < String(data.joinDate))
       throw new Error('Exit date cannot precede join date.');
+    if (kind === 'leave') {
+      const employee = await payrollRepo('employee').findById(String(data.employeeId), { session });
+      if (!employee) throw new Error('Employee not found.');
+      const employeeUser = employee.userId;
+      const coverUserId =
+        typeof data.coverUserId === 'string' && data.coverUserId.trim()
+          ? new Types.ObjectId(id.parse(data.coverUserId)).toHexString()
+          : undefined;
+      const emergencyRequested = data.emergencyRequested === true;
+      if (!coverUserId && !emergencyRequested)
+        throw new Error('Choose a covering person, or flag an emergency for HR review.');
+      const notes = z
+        .string()
+        .trim()
+        .min(1, 'Add handover notes, or state that no work needs handover.')
+        .max(4000)
+        .parse(data.handoverNotes);
+      let coverName: string | undefined;
+      if (coverUserId) {
+        if (coverUserId === employeeUser)
+          throw new Error('Choose someone other than the employee taking leave.');
+        coverName = (
+          await assertLeaveCoverAvailable(coverUserId, String(data.from), String(data.to), session)
+        ).name;
+      }
+      const changed =
+        !previous ||
+        [
+          'from',
+          'to',
+          'halfDay',
+          'typeCode',
+          'coverUserId',
+          'handoverNotes',
+          'emergencyRequested',
+        ].some(
+          (key) =>
+            JSON.stringify(old[key]) !==
+            JSON.stringify({ ...data, coverUserId, handoverNotes: notes, emergencyRequested }[key]),
+        );
+      Object.assign(data, {
+        createdBy: old.createdBy ?? contextIds().actorId,
+        coverRequired: true,
+        coverUserId,
+        coverName,
+        handoverNotes: notes,
+        emergencyRequested,
+        coverStatus: changed ? (coverUserId ? 'pending' : 'unassigned') : old.coverStatus,
+        coverRespondedAt: changed ? undefined : old.coverRespondedAt,
+        coverResponseNote: changed ? undefined : old.coverResponseNote,
+        coverExceptionReason: undefined,
+        coverExceptionBy: undefined,
+        coverExceptionAt: undefined,
+        approverId: undefined,
+        cancelledBy: undefined,
+        cancelledAt: undefined,
+      });
+    }
+    if (SELF_KINDS.includes(kind)) {
+      const employee = await payrollRepo('employee').findById(String(data.employeeId), { session });
+      const subjectId = employee?.userId || undefined;
+      const route = await resolveApprovalRouting(
+        kind as 'leave' | 'loan' | 'reimbursement',
+        subjectId,
+        [
+          ...new Set(
+            [subjectId, contextIds().actorId].filter((value): value is string => Boolean(value)),
+          ),
+        ],
+        session,
+      );
+      data.approvalRouting = route?.snapshot;
+    }
     const parsed = SCHEMAS[kind].parse(data) as Record<string, unknown>;
     if (kind === 'structure') {
       if (previous && previous.status === 'published')
@@ -418,13 +496,53 @@ export async function decideRequest(
   recordId: string,
   approve: boolean,
   payPeriod?: string,
+  options: { coverExceptionReason?: string; version?: number } = {},
 ) {
-  await requirePayroll('payroll.manage');
+  await requirePayroll('payroll.read.own');
   return atomic(async (session) => {
     const row = await payrollRepo(kind).findById(id.parse(recordId), { session });
     if (!row || !['pending', 'requested', 'submitted'].includes(row.status))
       throw new Error('Pending request not found.');
     const data = recordData(row);
+    const subject = await payrollRepo('employee').findById(String(row.employeeId), { session });
+    if (subject?.userId === contextIds().actorId)
+      throw new Error(
+        kind === 'leave'
+          ? 'You cannot decide your own leave request.'
+          : 'You cannot decide your own request.',
+      );
+    if (data.approvalRouting && options.version !== row.version)
+      throw new Error('This request changed. Reload before deciding.');
+    await assertRoutedDecision(kind, data, subject?.userId || undefined, session);
+    if (kind === 'leave') {
+      if ((data.coverRequired || options.version !== undefined) && options.version !== row.version)
+        throw new Error('This leave request changed. Reload before deciding.');
+      const employee = await payrollRepo('employee').findById(String(row.employeeId), { session });
+      if (!employee || employee.userId === contextIds().actorId)
+        throw new Error('You cannot decide your own leave request.');
+      if (approve && data.coverRequired) {
+        if (data.coverStatus === 'accepted' && data.coverUserId) {
+          await assertLeaveCoverAvailable(
+            String(data.coverUserId),
+            String(data.from),
+            String(data.to),
+            session,
+          );
+        } else {
+          if (!data.emergencyRequested)
+            throw new Error('The covering person must accept before leave can be approved.');
+          const reason = z
+            .string()
+            .trim()
+            .min(5, 'Record the emergency cover exception reason.')
+            .max(2000)
+            .parse(options.coverExceptionReason ?? '');
+          data.coverExceptionReason = reason;
+          data.coverExceptionBy = contextIds().actorId;
+          data.coverExceptionAt = new Date().toISOString();
+        }
+      }
+    }
     data.status = approve
       ? kind === 'leave'
         ? 'approved'
@@ -444,6 +562,7 @@ export type RunData = Engine.PayrollRun & {
   summaries?: Record<string, Engine.MonthSummary>;
   yearToDate?: Record<string, Record<string, number>>;
   mutationRevision?: number;
+  approvalRouting?: import('./approval-policy.service').Routing;
 };
 function readRun(row: { data: Record<string, unknown> }): RunData {
   return recordData(row) as RunData;
@@ -647,6 +766,19 @@ export async function changeRun(
       throw new Error('Preparer cannot approve their own payroll.');
     if (['approve', 'reopen'].includes(action) && !config.approverUserIds.includes(actor))
       throw new Error('You are not a named payroll approver.');
+    if (action === 'approve') {
+      const routing = await resolveApprovalRouting(
+        'payroll_run',
+        undefined,
+        [run.calculatedBy ?? ''],
+        session,
+      );
+      if (routing && !routing.allowedIds.includes(actor))
+        throw new Error(
+          'You are not the currently assigned independent payroll approver. Ask HR to refresh or recalculate the run.',
+        );
+      if (routing) run.approvalRouting = routing.snapshot;
+    }
     if (action === 'mark_paid' && !opts.paymentRef?.trim())
       throw new Error('A payment reference is required.');
     let payslips = run.payslips;
@@ -1614,4 +1746,349 @@ export async function costReport() {
         });
     }
   return { costs: [...costs.values()], balances };
+}
+
+/** Cover acceptance grants no new role, payroll capability or record access. */
+async function assertLeaveCoverAvailable(
+  userId: string,
+  from: string,
+  to: string,
+  session?: ClientSession,
+) {
+  const user = await repository(UserModel).findOne(
+    {
+      _id: id.parse(userId),
+      role: { $in: [...STAFF_ROLES] },
+      status: 'active',
+      mustChangePassword: false,
+    },
+    { session },
+  );
+  if (!user || !permissionsFor(user).has('payroll.read.own'))
+    throw new Error('Choose an active covering colleague from this workspace.');
+  const employee = await payrollRepo('employee').findOne({ userId }, { session });
+  if (
+    employee &&
+    (await payrollRepo('leave').findOne(
+      {
+        employeeId: String(employee._id),
+        status: 'approved',
+        'data.from': { $lte: to },
+        'data.to': { $gte: from },
+      },
+      { session },
+    ))
+  )
+    throw new Error(
+      'The covering person has approved leave during these dates. Choose another colleague.',
+    );
+  return user;
+}
+export async function leaveCoverChoices() {
+  await requirePayroll('payroll.read.own');
+  const users = await repository(UserModel)
+    .find({ role: { $in: [...STAFF_ROLES] }, status: 'active', mustChangePassword: false })
+    .sort({ name: 1 });
+  return users
+    .filter((user) => permissionsFor(user).has('payroll.read.own'))
+    .map((user) => ({ value: String(user._id), label: user.name }));
+}
+export interface LeaveCoverAssignment {
+  id: string;
+  version: number;
+  employeeName: string;
+  from: string;
+  to: string;
+  handoverNotes: string;
+  leaveStatus: string;
+  coverStatus: string;
+  responseNote: string;
+  overlappingCommitments: number;
+  canRespond: boolean;
+}
+export async function myLeaveCoverAssignments(): Promise<LeaveCoverAssignment[]> {
+  await requirePayroll('payroll.read.own');
+  // Inclusion projection intentionally omits private leave reasons and all payroll data.
+  const rows = await payrollRepo('leave')
+    .find({ 'data.coverUserId': contextIds().actorId })
+    .select(
+      'employeeId version status data.from data.to data.handoverNotes data.coverStatus data.coverResponseNote data.coverExceptionBy',
+    )
+    .sort({ createdAt: -1 });
+  const employeeIds = [...new Set(rows.map((row) => row.employeeId).filter(Boolean))];
+  const employees = await payrollRepo('employee')
+    .find({ _id: { $in: employeeIds } })
+    .select('data.name');
+  const names = new Map(
+    employees.map((employee) => [String(employee._id), String(employee.data.name)]),
+  );
+  const today = await leaveToday();
+  return rows.map((row) => ({
+    canRespond:
+      row.data.coverStatus === 'pending' &&
+      String(row.data.to) >= today &&
+      (row.status === 'pending' ||
+        (row.status === 'approved' && Boolean(row.data.coverExceptionBy))),
+    id: String(row._id),
+    version: row.version,
+    employeeName: names.get(String(row.employeeId)) ?? 'Team member',
+    from: String(row.data.from),
+    to: String(row.data.to),
+    handoverNotes: String(row.data.handoverNotes ?? ''),
+    leaveStatus: row.status,
+    coverStatus: String(row.data.coverStatus ?? 'pending'),
+    responseNote: String(row.data.coverResponseNote ?? ''),
+    overlappingCommitments: rows.filter(
+      (other) =>
+        String(other._id) !== String(row._id) &&
+        ['pending', 'approved'].includes(other.status) &&
+        other.data.coverStatus === 'accepted' &&
+        String(other.data.from) <= String(row.data.to) &&
+        String(other.data.to) >= String(row.data.from),
+    ).length,
+  }));
+}
+export async function respondToLeaveCover(
+  recordId: string,
+  version: number,
+  accept: boolean,
+  note = '',
+) {
+  await requirePayroll('payroll.read.own');
+  z.number().int().nonnegative().parse(version);
+  const responseNote = z.string().trim().max(1000).parse(note);
+  return atomic(async (session) => {
+    const row = await payrollRepo('leave').findOne(
+      {
+        _id: id.parse(recordId),
+        'data.coverUserId': contextIds().actorId,
+        status: { $in: ['pending', 'approved'] },
+        version,
+      },
+      { session },
+    );
+    if (
+      !row ||
+      row.data.coverStatus !== 'pending' ||
+      (row.status === 'approved' && !row.data.coverExceptionBy)
+    )
+      throw new Error(
+        'This cover request changed or is no longer awaiting your response. Reload it.',
+      );
+    const data = recordData(row);
+    if (String(data.to) < (await leaveToday(session)))
+      throw new Error('This cover period has ended.');
+    if (accept)
+      await assertLeaveCoverAvailable(
+        contextIds().actorId,
+        String(data.from),
+        String(data.to),
+        session,
+      );
+    data.coverStatus = accept ? 'accepted' : 'declined';
+    data.coverRespondedAt = new Date().toISOString();
+    data.coverResponseNote = responseNote;
+    await write('leave', data, row.key, session, row.version);
+  });
+}
+export async function cancelLeaveRequest(recordId: string, version: number, own = true) {
+  await requirePayroll(own ? 'payroll.read.own' : 'payroll.manage');
+  z.number().int().nonnegative().parse(version);
+  return atomic(async (session) => {
+    const row = await payrollRepo('leave').findById(id.parse(recordId), { session });
+    if (!row || row.version !== version || !['pending', 'approved'].includes(row.status))
+      throw new Error('This leave request changed or cannot be cancelled.');
+    if (own) {
+      const employee = await ownEmployee(session);
+      if (!employee || String(employee._id) !== row.employeeId)
+        throw new Error('Leave request not found.');
+    }
+    const data = recordData(row);
+    if (row.status === 'approved') {
+      const today = await leaveToday(session);
+      if (
+        String(data.from) <= today ||
+        (await payrollRepo('run').findOne(
+          {
+            status: { $in: ['paid', 'locked'] },
+            period: { $gte: String(data.from).slice(0, 7), $lte: String(data.to).slice(0, 7) },
+          },
+          { session },
+        ))
+      )
+        throw new Error(
+          'Started or paid leave needs an HR payroll adjustment before cancellation.',
+        );
+    }
+    data.status = 'cancelled';
+    data.cancelledBy = contextIds().actorId;
+    data.cancelledAt = new Date().toISOString();
+    await write('leave', data, row.key, session, row.version);
+  });
+}
+
+/** HR's existing management authority is kept separate from a colleague's cover acceptance. */
+export async function pendingLeaveApprovals() {
+  await requirePayroll('payroll.manage');
+  const rows = await payrollRepo('leave')
+    .find({
+      $or: [
+        { status: 'pending', 'data.approvalRouting': { $exists: false } },
+        {
+          status: 'approved',
+          'data.coverExceptionBy': { $exists: true },
+          'data.coverStatus': { $in: ['pending', 'declined', 'unassigned'] },
+        },
+      ],
+    })
+    .select('employeeId status data.from data.to data.coverStatus data.emergencyRequested')
+    .sort({ createdAt: 1 });
+  const employees = await payrollRepo('employee')
+    .find({ _id: { $in: rows.map((row) => row.employeeId).filter(Boolean) } })
+    .select('userId data.name');
+  const people = new Map(employees.map((employee) => [String(employee._id), employee]));
+  return rows
+    .filter((row) => people.get(String(row.employeeId))?.userId !== contextIds().actorId)
+    .map((row) => ({
+      id: String(row._id),
+      leaveStatus: row.status,
+      name: String(people.get(String(row.employeeId))?.data.name ?? 'Team member'),
+      from: String(row.data.from),
+      to: String(row.data.to),
+      coverStatus: String(row.data.coverStatus ?? ''),
+      emergencyRequested: Boolean(row.data.emergencyRequested),
+    }));
+}
+
+/** Legacy employee finance requests still need HR decisions; expose only inbox fields. */
+export async function pendingLegacyFinanceApprovals() {
+  await requirePayroll('payroll.manage');
+  const result: { id: string; kind: 'loan' | 'reimbursement'; name: string }[] = [];
+  for (const kind of ['loan', 'reimbursement'] as const) {
+    const rows = await payrollRepo(kind)
+      .find({
+        status: { $in: ['pending', 'requested', 'submitted'] },
+        'data.approvalRouting': { $exists: false },
+      })
+      .select('employeeId');
+    const employees = await payrollRepo('employee')
+      .find({ _id: { $in: rows.map((row) => row.employeeId).filter(Boolean) } })
+      .select('userId data.name');
+    const people = new Map(employees.map((employee) => [String(employee._id), employee]));
+    for (const row of rows) {
+      const person = people.get(String(row.employeeId));
+      if (person?.userId !== contextIds().actorId)
+        result.push({
+          id: String(row._id),
+          kind,
+          name: String(person?.data.name ?? 'Team member'),
+        });
+    }
+  }
+  return result;
+}
+
+async function leaveToday(session?: ClientSession) {
+  const tenant = await TenantModel.findOne({ _id: getContext().tenantId, deletedAt: null })
+    .select('timezone')
+    .session(session ?? null);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: tenant?.timezone ?? 'UTC',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+export async function replaceLeaveCover(
+  recordId: string,
+  version: number,
+  coverUserId: string,
+  notes: string,
+  reason: string,
+) {
+  await requirePayroll('payroll.manage');
+  coverUserId = new Types.ObjectId(id.parse(coverUserId)).toHexString();
+  z.number().int().nonnegative().parse(version);
+  const handoverNotes = z.string().trim().min(1).max(4000).parse(notes);
+  const changeReason = z.string().trim().min(5).max(2000).parse(reason);
+  return atomic(async (session) => {
+    const row = await payrollRepo('leave').findById(id.parse(recordId), { session });
+    if (!row || row.version !== version || !['pending', 'approved'].includes(row.status))
+      throw new Error('This leave request changed. Reload it.');
+    const employee = await payrollRepo('employee').findById(String(row.employeeId), { session });
+    if (!employee || employee.userId === contextIds().actorId)
+      throw new Error('Ask another authorized HR user to arrange cover for your own leave.');
+    if (employee.userId === coverUserId)
+      throw new Error('The employee cannot cover their own leave.');
+    const data = recordData(row);
+    if (String(data.to) < (await leaveToday(session)))
+      throw new Error('This leave period has ended.');
+    const cover = await assertLeaveCoverAvailable(
+      coverUserId,
+      String(data.from),
+      String(data.to),
+      session,
+    );
+    Object.assign(data, {
+      coverRequired: true,
+      coverUserId,
+      coverName: cover.name,
+      handoverNotes,
+      coverStatus: 'pending',
+      coverRespondedAt: undefined,
+      coverResponseNote: undefined,
+      coverChangeReason: changeReason,
+    });
+    if (row.status === 'approved')
+      Object.assign(data, {
+        coverExceptionReason: changeReason,
+        coverExceptionBy: contextIds().actorId,
+        coverExceptionAt: new Date().toISOString(),
+      });
+    await write('leave', data, row.key, session, row.version);
+  });
+}
+
+export async function refreshRequestRouting(
+  kind: 'leave' | 'loan' | 'reimbursement',
+  recordId: string,
+  version: number,
+) {
+  await requirePayroll('payroll.read.own');
+  const detail = await routedRequestDetails(kind, recordId);
+  if (!detail?.canRefresh) throw new Error('Only the requester or HR can refresh this route.');
+  return atomic(async (session) => {
+    const row = await payrollRepo(kind).findById(id.parse(recordId), { session });
+    if (
+      !row ||
+      row.version !== version ||
+      !['pending', 'requested', 'submitted'].includes(row.status)
+    )
+      throw new Error('This request changed or was already decided.');
+    const employee = await payrollRepo('employee').findById(String(row.employeeId), { session });
+    const data = recordData(row);
+    const prior = data.approvalRouting as import('./approval-policy.service').Routing | undefined;
+    const excluded = prior?.excludedUserIds ?? [employee?.userId ?? ''];
+    data.approvalRouting = (
+      await resolveApprovalRouting(kind, employee?.userId || undefined, excluded, session)
+    )?.snapshot;
+    await write(kind, data, row.key, session, row.version);
+  });
+}
+export async function runApprovalRoute(runId: string) {
+  await requirePayroll('payroll.read.all');
+  const row = await payrollRepo('run').findById(id.parse(runId));
+  if (!row) return null;
+  const run = readRun(row);
+  const route = await resolveApprovalRouting('payroll_run', undefined, [run.calculatedBy ?? '']);
+  if (!route) return null;
+  const users = await repository(UserModel)
+    .find({ _id: { $in: route.allowedIds } })
+    .select('name');
+  return {
+    canApprove: route.allowedIds.includes(contextIds().actorId),
+    route: route.snapshot.route,
+    names: users.map((user) => user.name),
+    blocked: route.allowedIds.length === 0,
+  };
 }

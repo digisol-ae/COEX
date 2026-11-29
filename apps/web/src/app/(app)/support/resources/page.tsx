@@ -2,7 +2,7 @@ import { asUser, requirePermission } from '@/lib/session';
 import { PageHeader, Card, CardSection, Input, Button } from '@/components/ui';
 import { listResources, shareHistory } from '@/modules/resources/service';
 import { ResourceLibrary, ResourceShareHistory } from './resource-manager';
-export const metadata = { title: 'Customer resources · Worktello' };
+export const metadata = { title: 'Client Resources · Worktello' };
 export default async function CustomerResourcesPage({
   searchParams,
 }: {
@@ -17,8 +17,8 @@ export default async function CustomerResourcesPage({
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <PageHeader
-        title="Customer resources"
-        description="Documents and video tutorials to share with customers by email or ticket. No customer account is needed; access uses a one-time email code."
+        title="Client Resources"
+        description="Documents and video tutorials to share with clients by email or support request. No client account is needed; access uses a one-time email code."
       />
       <Card>
         <CardSection title="Resource library">

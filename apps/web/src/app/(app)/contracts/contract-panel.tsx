@@ -124,7 +124,7 @@ export function ContractPanel({
           {contract ? <input type="hidden" name="id" value={contract.id} /> : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Customer">
+            <Field label="Client">
               <Select
                 key={`organisationId-${text('organisationId')}`}
                 name="organisationId"
@@ -133,7 +133,7 @@ export function ContractPanel({
                 onChange={(event) => setOrganisationId(event.target.value)}
               >
                 <option value="" disabled>
-                  Choose a customer
+                  Choose a client
                 </option>
                 {organisations.map((organisation) => (
                   <option key={organisation.id} value={organisation.id}>
@@ -278,7 +278,7 @@ export function ContractPanel({
             {organisationId ? (
               contactChoices.length === 0 ? (
                 <p className="text-sm text-[var(--color-ink-muted)]">
-                  This customer has no contacts yet. Add them on the customer page first.
+                  This client has no contacts yet. Add them on the client page first.
                 </p>
               ) : (
                 <div className="grid gap-1 sm:grid-cols-2">
@@ -303,7 +303,7 @@ export function ContractPanel({
                 </div>
               )
             ) : (
-              <p className="text-sm text-[var(--color-ink-muted)]">Choose the customer first.</p>
+              <p className="text-sm text-[var(--color-ink-muted)]">Choose the client first.</p>
             )}
           </fieldset>
 

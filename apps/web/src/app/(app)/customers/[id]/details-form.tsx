@@ -114,10 +114,10 @@ export function DetailsForm({
       <form action={archiveOrganisationAction} className="border-t border-[var(--color-line)] pt-4">
         <input type="hidden" name="id" value={organisation.id} />
         <Button variant="danger" type="submit">
-          Archive customer
+          Archive client
         </Button>
         <p className="mt-2 text-xs text-[var(--color-ink-subtle)]">
-          Archiving hides the customer from lists. Nothing is deleted, so the history survives.
+          Archiving hides the client from lists. Nothing is deleted, so the history survives.
         </p>
       </form>
     </div>

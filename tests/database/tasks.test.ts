@@ -305,6 +305,38 @@ describe('dashboard counts', () => {
     expect(data.tiles.unassigned).toBe(1);
   });
 
+  it('keeps project and person drilldown counts aligned with open task filters, including delegated subtasks', async () => {
+    const spaceId = await aSpace();
+    await runWithContext(context, async () => {
+      const direct = await createTask({ spaceId, title: 'Direct', assigneeIds: [String(userId)] });
+      const delegated = await createTask({ spaceId, title: 'Delegated' });
+      const closed = await createTask({ spaceId, title: 'Closed', assigneeIds: [String(userId)] });
+      await moveTask(closed, 'Done');
+      // A person may be assigned the task and multiple subtasks without counting it twice.
+      for (const id of [direct, delegated]) {
+        await TaskModel.updateOne(
+          { _id: id },
+          {
+            $set: {
+              subtasks: [
+                { title: 'Review', done: false, assigneeId: userId },
+                { title: 'Check', done: false, assigneeId: userId },
+              ],
+            },
+          },
+        );
+      }
+      const data = await loadDashboard({});
+      const projectTasks = await listTasks({ spaceIds: [spaceId] });
+      const personTasks = await listTasks({ assigneeIds: [String(userId)] });
+      expect(data.bySpace.find((row) => row.id === spaceId)?.count).toBe(projectTasks.length);
+      expect(data.byAssignee.find((row) => row.id === String(userId))?.count).toBe(
+        personTasks.length,
+      );
+      expect(personTasks.map((row) => row.id).sort()).toEqual([direct, delegated].sort());
+    });
+  });
+
   it('shows an agent only their own work', async () => {
     const spaceId = await aSpace();
 

@@ -23,12 +23,12 @@ export function NewCustomerPanel() {
   );
 
   if (!open) {
-    return <Button onClick={() => setOpen(true)}>Add customer</Button>;
+    return <Button onClick={() => setOpen(true)}>Add client</Button>;
   }
 
   return (
     <Card className="w-full sm:w-96">
-      <CardSection title="New customer">
+      <CardSection title="New client">
         <form action={formAction} className="space-y-3">
           <Field label="Company name">
             <Input name="name" required autoFocus />
@@ -59,7 +59,7 @@ export function NewCustomerPanel() {
 
           <div className="flex gap-2 pt-1">
             <Button type="submit" disabled={pending}>
-              {pending ? 'Creating' : 'Create customer'}
+              {pending ? 'Creating' : 'Create client'}
             </Button>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
               Cancel

@@ -56,7 +56,7 @@ export function TenantSettingsForm({
   const { showToast } = useToast();
 
   useEffect(() => {
-    if (state.saved) showToast('Tenant settings saved.');
+    if (state.saved) showToast('Workspace settings saved.');
   }, [state, showToast]);
 
   return (
@@ -67,7 +67,7 @@ export function TenantSettingsForm({
       <Card>
         <CardSection title="Identity">
           <div className="space-y-4">
-            <Field label="Tenant name">
+            <Field label="Workspace name">
               <Input name="name" defaultValue={defaults.name} required />
             </Field>
 
@@ -127,7 +127,7 @@ export function TenantSettingsForm({
         </CardSection>
         <CardSection title="Contract letterhead">
           <p className="mb-4 text-sm">
-            Customer contracts use this tenant’s name, logo, address and footer. Configure the logo
+            Client contracts use this workspace’s name, logo, address and footer. Configure the logo
             and address before sending for signature.
           </p>
           <div className="space-y-4">
@@ -203,7 +203,7 @@ export function TenantSettingsForm({
               <Input name="taskPrefix" defaultValue={defaults.taskPrefix} required />
             </Field>
 
-            <Field label="Ticket prefix">
+            <Field label="Support Request prefix">
               <Input name="ticketPrefix" defaultValue={defaults.ticketPrefix} required />
             </Field>
 

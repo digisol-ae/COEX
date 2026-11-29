@@ -1,3 +1,5 @@
+import { DEFAULT_STATUSES } from '../statuses';
+export { DEFAULT_STATUSES } from '../statuses';
 import { Schema, model, models, type InferSchemaType, type Model } from 'mongoose';
 
 /**
@@ -21,13 +23,6 @@ const statusSchema = new Schema(
   { _id: false },
 );
 
-export const DEFAULT_STATUSES = [
-  { name: 'To do', isClosed: false, sortOrder: 0 },
-  { name: 'In progress', isClosed: false, sortOrder: 1 },
-  { name: 'Blocked', isClosed: false, sortOrder: 2 },
-  { name: 'Done', isClosed: true, sortOrder: 3 },
-];
-
 const spaceSchema = new Schema(
   {
     tenantId: { type: Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
@@ -47,6 +42,10 @@ const spaceSchema = new Schema(
     /** Invisible backing area for one person's Personal tasks; never visible to administrators. */
     isPersonal: { type: Boolean, default: false, index: true },
     memberIds: { type: [Schema.Types.ObjectId], ref: 'User', default: [] },
+    /** Explicit organisational scope, intersected with private member/folder visibility. */
+    teamIds: { type: [Schema.Types.ObjectId], ref: 'Team', default: [], index: true },
+    teamScopeRevision: { type: Number, default: 0 },
+    reviewMutex: { type: Number, default: 0 },
 
     startDate: { type: Date, default: null },
     dueDate: { type: Date, default: null },

@@ -54,9 +54,7 @@ export function SignatureEditor({
         </Field>
 
         <div>
-          <p className="mb-1.5 text-sm font-medium text-[var(--color-ink)]">
-            As a customer sees it
-          </p>
+          <p className="mb-1.5 text-sm font-medium text-[var(--color-ink)]">As a client sees it</p>
           <div className="min-h-[9.5rem] rounded-[var(--radius-control)] border border-dashed border-[var(--color-line)] bg-[var(--color-surface-sunken)] px-3 py-2 text-[13px] whitespace-pre-line text-[var(--color-ink-muted)]">
             {sample || 'No signature.'}
           </div>
@@ -97,7 +95,7 @@ export function SignatureEditor({
         />
         <span>
           <span className="font-medium text-[var(--color-ink)]">
-            Sign every email to a customer automatically
+            Sign every email to a client automatically
           </span>
           <span className="block text-xs text-[var(--color-ink-subtle)]">
             Replies and the acknowledgement. Off: only saved replies with {'{{signature}}'} add it.

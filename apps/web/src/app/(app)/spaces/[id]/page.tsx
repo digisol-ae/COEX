@@ -1,3 +1,5 @@
+import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
+import { ledProjectIds } from '@/modules/tasks/services/team-scope.service';
 import { listArchivedFolders } from '@/modules/tasks/services/folder-archive.service';
 import { ArchivedFolders } from '../archived-folders';
 import { parallel } from '@/lib/parallel';
@@ -16,6 +18,7 @@ import { PageHeader } from '@/components/ui';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Board } from './board';
 import { SpaceSettings } from './space-settings';
+import { projectTeamChoices } from '@/modules/tasks/services/project-team.service';
 
 export default async function SpacePage({
   params,
@@ -24,12 +27,23 @@ export default async function SpacePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ view?: string; folder?: string }>;
 }) {
-  const actor = await requirePermission('task.read.all');
+  const actor = await requirePermission('task.read.own');
   const { id } = await params;
   const { view, folder } = await searchParams;
 
+  if (
+    !actor.permissions.includes('task.read.all') &&
+    !(await asUser(actor, ledProjectIds)).some((projectId) => String(projectId) === id)
+  )
+    notFound();
   const space = await asUser(actor, () => getSpace(id));
   if (!space) notFound();
+  const canAssignTeams =
+    !space.isPersonal &&
+    ['platform_admin', 'tenant_admin'].includes(actor.role) &&
+    actor.permissions.includes('user.manage') &&
+    actor.permissions.includes('task.read.all');
+  const teamChoices = canAssignTeams ? await asUser(actor, () => projectTeamChoices(id)) : [];
 
   const { tasks, users, folders, customers, runningTimer, archivedFolders } = await asUser(
     actor,
@@ -52,8 +66,8 @@ export default async function SpacePage({
     <div className="mx-auto max-w-7xl">
       <Breadcrumb
         trail={[
-          { label: 'Tasks and planning', href: '/tasks' },
-          { label: 'Spaces', href: '/spaces' },
+          { label: 'Projects', href: '/tasks' },
+          { label: 'Projects', href: '/spaces' },
           { label: space.name },
         ]}
       />
@@ -64,7 +78,8 @@ export default async function SpacePage({
           icon={<Monogram name={space.name} />}
           title={space.name}
           titleExtra={
-            <span className="flex -space-x-1.5">
+            <span className="flex items-center gap-2">
+              <DeskFocusButton kind="project" itemId={id} />
               {space.memberIds.map((memberId) => (
                 <Avatar
                   key={String(memberId)}
@@ -72,13 +87,28 @@ export default async function SpacePage({
                   size="small"
                 />
               ))}
-              {actor.permissions.includes('task.manage') ? (
+              {actor.permissions.includes('task.manage') &&
+              actor.permissions.includes('task.read.all') ? (
                 <SpaceSettings
+                  teamAssignment={
+                    canAssignTeams
+                      ? {
+                          id,
+                          name: space.name,
+                          teamIds: space.teamIds.map(String),
+                          revision: space.teamScopeRevision ?? 0,
+                          private: space.memberIds.length > 0,
+                        }
+                      : undefined
+                  }
+                  teams={teamChoices}
                   space={{
                     id,
                     name: space.name,
                     description: space.description ?? null,
+                    dueDate: space.dueDate?.toISOString() ?? null,
                     memberIds: space.memberIds.map(String),
+                    teamScoped: Boolean(space.teamIds?.length),
                     statuses: space.statuses.map((status) => ({
                       name: status.name,
                       isClosed: status.isClosed,

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ReleaseContentModel } from '@coex/shared/core/models/release-content.model';
 import { connectToDatabase } from '@/lib/db';
 import { getContext } from '@/lib/tenant-context';
-import { RELEASE_NOTES } from '../release-notes';
+import { RELEASE_NOTES, MAJOR_RELEASE } from '../release-notes';
 import {
   applyReleaseCommand,
   publishedContent,
@@ -28,7 +28,10 @@ export async function getReleaseContent(): Promise<ReleaseContentState> {
 }
 
 export async function getPublishedReleases() {
-  return publishedContent(await getReleaseContent());
+  const content = publishedContent(await getReleaseContent());
+  if (content.releases.some((release) => release.id === MAJOR_RELEASE.id)) return content;
+  // The owner-requested platform release announcement also reaches workspaces with custom notes.
+  return { releases: [MAJOR_RELEASE, ...content.releases], latestId: MAJOR_RELEASE.id };
 }
 
 export async function changeReleaseContent(version: number, command: ReleaseCommand) {

@@ -100,13 +100,13 @@ export function EmailSettingsForm({
         <CardSection title="Support mailbox (incoming)">
           <div className="space-y-4">
             <p className="text-sm text-[var(--color-ink-muted)]">
-              Every new email to this mailbox becomes a ticket, and replies join their ticket.
-              Worktello is told of new mail the moment it arrives. Mail already in the inbox when
-              intake starts is left alone.
+              Every new email to this mailbox becomes a support request, and replies join their
+              support request. Worktello is told of new mail the moment it arrives. Mail already in
+              the inbox when intake starts is left alone.
             </p>
             <Toggle
               name="inboundEnabled"
-              label="Turn email into tickets"
+              label="Turn email into support requests"
               defaultChecked={inbound.enabled}
             />
             <div className="grid gap-4 sm:grid-cols-3">
@@ -142,7 +142,7 @@ export function EmailSettingsForm({
                 <Input name="inboundPassword" type="password" autoComplete="new-password" />
               </Field>
             </div>
-            <Field label="New email tickets go to">
+            <Field label="New email support requests go to">
               <Select
                 name="inboundQueueId"
                 value={intakeQueueId}
@@ -177,7 +177,7 @@ export function EmailSettingsForm({
         <CardSection title="Standard sender (outgoing)">
           <div className="space-y-4">
             <p className="text-sm text-[var(--color-ink-muted)]">
-              Customer replies and the automatic acknowledgement come from here, usually the same
+              Client replies and the automatic acknowledgement come from here, usually the same
               mailbox as above. Staff alerts and account emails come from here too until their own
               senders below are set up.
             </p>
@@ -296,17 +296,17 @@ export function EmailSettingsForm({
           <ContractTemplates templates={settings.contractTemplates} />
         </CardSection>
 
-        <CardSection title="Customer emails">
+        <CardSection title="Client emails">
           <div className="space-y-4">
             <Toggle
               name="emailPublicReplies"
-              label="Email public replies to the customer"
+              label="Email public replies to the client"
               hint="Internal notes are never emailed. Each email carries the ticket number so the answer threads back."
               defaultChecked={customer.emailPublicReplies}
             />
             <Toggle
               name="autoReplyEnabled"
-              label="Send an automatic acknowledgement for new email tickets"
+              label="Send an automatic acknowledgement for new email support requests"
               hint="Never sent to automatic mail (out of office, bounces, lists), and at most once an hour per sender."
               defaultChecked={customer.autoReplyEnabled}
             />
@@ -347,7 +347,7 @@ export function EmailSettingsForm({
               alerted about their own action.
             </p>
             <Field
-              label="When a new ticket arrives, tell"
+              label="When a new support request arrives, tell"
               hint="Whoever it is assigned to hears anyway, in their own assignment email."
             >
               <Select name="ticketCreated" defaultValue={staff.ticketCreated}>
@@ -358,12 +358,12 @@ export function EmailSettingsForm({
             </Field>
             <Toggle
               name="ticketAssigned"
-              label="A ticket is assigned to me"
+              label="A support request is assigned to me"
               defaultChecked={staff.ticketAssigned}
             />
             <Toggle
               name="customerReplied"
-              label="A customer replies on my ticket"
+              label="A client replies on my support request"
               defaultChecked={staff.customerReplied}
             />
             <Toggle

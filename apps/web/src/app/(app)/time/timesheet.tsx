@@ -76,7 +76,7 @@ export function Timesheet({
   // (John's team, 15 Oct 2026: it only appeared once somebody started a timer).
   const loggedKeys = new Set(
     timesheet.entries.map((entry) =>
-      entry.kind === 'ticket' ? `ticket:${entry.ticketId}` : `task:${entry.taskId}`,
+      entry.kind === 'ticket' ? `support request:${entry.ticketId}` : `task:${entry.taskId}`,
     ),
   );
   const labelFor = new Map(items.map((item) => [item.key, item.label]));
@@ -163,8 +163,8 @@ export function Timesheet({
             <thead>
               <tr>
                 <Th>Day</Th>
-                <Th>Task or ticket</Th>
-                <Th>Space</Th>
+                <Th>Task or support request</Th>
+                <Th>Project</Th>
                 <Th>Time</Th>
                 <Th>Billable</Th>
                 <Th>{''}</Th>
@@ -222,7 +222,7 @@ export function Timesheet({
             {adding ? (
               <form action={formAction} className="grid gap-3 sm:grid-cols-4">
                 <div className="sm:col-span-2">
-                  <Field label="Task or ticket">
+                  <Field label="Task or support request">
                     <Select
                       name="item"
                       required

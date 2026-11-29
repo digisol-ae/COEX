@@ -58,6 +58,7 @@ import {
   countMyOpenTickets,
   loadDeskMetrics,
   loadDeskSnapshot,
+  loadTeamDeskSnapshot,
 } from '@/modules/tickets/services/metrics.service';
 
 const tenantId = new Types.ObjectId();
@@ -762,6 +763,24 @@ describe('the desk report', () => {
     // The second ticket is still open and unanswered, so it contributes to neither median.
     expect(metrics.totals.medianFirstResponseMinutes).not.toBeNull();
     expect(second).toBeTruthy();
+  });
+
+  it('summarizes all team support requests without a personal work list and stays tenant scoped', async () => {
+    const queueId = await aQueue();
+    const mine = await aTicket(queueId, 'Mine');
+    await aTicket(queueId, 'Unassigned');
+    await runWithContext(context, () => assignTicket(mine, String(userId)));
+    await TicketModel.create({
+      tenantId: new Types.ObjectId(),
+      queueId,
+      number: 'OTHER-1',
+      subject: 'Other workspace',
+      status: 'open',
+    });
+    const snapshot = await runWithContext(context, loadTeamDeskSnapshot);
+    expect(snapshot.open).toBe(2);
+    expect(snapshot.unassigned).toBe(1);
+    expect(Object.keys(snapshot).sort()).toEqual(['breached', 'dueSoon', 'open', 'unassigned']);
   });
 
   it('shows an agent what is theirs and what nobody has picked up', async () => {

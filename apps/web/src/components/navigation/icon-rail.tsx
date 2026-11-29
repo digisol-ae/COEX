@@ -1,4 +1,5 @@
 'use client';
+import { SettingsIcon } from '@/components/ui/settings-icon';
 
 import Link from 'next/link';
 import { BrandLogo } from '@/components/brand-logo';
@@ -16,43 +17,8 @@ import { SUPPORT_HREF, useLiveUnreadCount } from './unread-count';
  * They cost eleven pixels of height and remove the guessing entirely.
  */
 
-interface RailItem {
-  href: string;
-  label: string;
-  icon: 'home' | 'desk' | 'tasks' | 'spaces' | 'support' | 'time' | 'customers' | 'settings';
-  permission?: string;
-  /** The sidebar group it belongs to, so the rail follows the person's own menu order. */
-  group?: string;
-}
-
-const ITEMS: RailItem[] = [
-  { href: '/dashboard', label: 'Home', icon: 'home' },
-  { href: '/my-desk', label: 'My desk', icon: 'desk', permission: 'task.read.own' },
-  { href: '/tasks', label: 'Tasks', icon: 'tasks', permission: 'task.read.own', group: 'tasks' },
-  {
-    href: '/spaces',
-    label: 'Spaces',
-    icon: 'spaces',
-    permission: 'task.read.all',
-    group: 'tasks',
-  },
-  {
-    href: '/support/tickets',
-    label: 'Support',
-    icon: 'support',
-    permission: 'ticket.read.own',
-    group: 'support',
-  },
-  { href: '/time', label: 'Time', icon: 'time', permission: 'task.read.own', group: 'time' },
-  {
-    href: '/customers',
-    label: 'CRM',
-    icon: 'customers',
-    permission: 'customer.read',
-    group: 'crm',
-  },
-  { href: '/setup', label: 'Setup', icon: 'settings', permission: 'tenant.manage', group: 'setup' },
-];
+import { railItems, type RailItem } from './rail-items';
+import type { NavigationGroup } from './navigation';
 
 /**
  * The rail's links, shared by the desktop rail and the phone drawer so the two cannot drift. The
@@ -61,13 +27,13 @@ const ITEMS: RailItem[] = [
 export function RailLinks({
   permissions,
   counts,
-  groupOrder = [],
+  groups,
   onNavigate,
 }: {
   permissions: string[];
   counts?: Partial<Record<string, number>>;
   /** Group ids in the person's order; Home stays first whatever it says. */
-  groupOrder?: string[];
+  groups: NavigationGroup[];
   /** The phone drawer closes itself when a link is followed. */
   onNavigate?: () => void;
 }) {
@@ -79,15 +45,7 @@ export function RailLinks({
     permissions.includes('ticket.read.own'),
   );
 
-  const rank = (item: RailItem) => {
-    if (!item.group) return -1;
-    const index = groupOrder.indexOf(item.group);
-    return index === -1 ? groupOrder.length : index;
-  };
-  // A stable sort keeps Tasks, Spaces and Time together in their usual order within their group.
-  const visible = ITEMS.filter(
-    (item) => !item.permission || permissions.includes(item.permission),
-  ).sort((a, b) => rank(a) - rank(b));
+  const visible = railItems(groups);
 
   return (
     <>
@@ -121,14 +79,14 @@ export function RailLinks({
             aria-current={active ? 'page' : undefined}
             className={clsx(
               // On a phone the icons are taller, so a thumb lands on one rather than its neighbour.
-              'relative flex w-14 flex-col items-center gap-1 rounded-[10px] px-1 py-2 transition-colors max-md:py-3',
+              'relative flex w-14 shrink-0 flex-col items-center gap-1 rounded-[10px] px-1 py-2 transition-colors max-md:py-3',
               active
                 ? 'rail-glow'
                 : 'text-[var(--color-rail-ink-muted)] hover:bg-[var(--color-rail-raised)]/60 hover:text-[var(--color-rail-ink)]',
             )}
           >
             <Icon name={item.icon} />
-            <span className="text-[10px] leading-none">{item.label}</span>
+            <span className="text-center text-[10px] leading-tight">{item.label}</span>
 
             {count ? (
               <span className="absolute top-1 right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-red)] px-1 text-[9px] font-medium text-white">
@@ -145,16 +103,16 @@ export function RailLinks({
 export function IconRail({
   permissions,
   counts,
-  groupOrder = [],
+  groups,
 }: {
   permissions: string[];
   counts?: Partial<Record<string, number>>;
-  groupOrder?: string[];
+  groups: NavigationGroup[];
 }) {
   return (
     <nav
       aria-label="Main"
-      className="hidden w-16 shrink-0 flex-col items-center gap-0.5 bg-[image:var(--gradient-rail)] py-3 md:flex"
+      className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-[image:var(--gradient-rail)] py-3 md:flex"
     >
       <Link
         prefetch={false}
@@ -165,13 +123,35 @@ export function IconRail({
         <BrandLogo mark className="h-9 w-9" />
       </Link>
 
-      <RailLinks permissions={permissions} counts={counts} groupOrder={groupOrder} />
+      <RailLinks permissions={permissions} counts={counts} groups={groups} />
     </nav>
   );
 }
 
 function Icon({ name }: { name: RailItem['icon'] }) {
+  if (name === 'settings') return <SettingsIcon />;
   if (name === 'desk') return <DeskIcon />;
+  const paths: Partial<Record<RailItem['icon'], string>> = {
+    approvals: 'M9 3h6v4H9zM9 5H5v16h14V5h-4M8 14l3 3 5-6',
+    team: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    payroll: 'M3 5h18v14H3zM3 9h18M7 14h3M16 14h1',
+    reports: 'M4 3v18h17M8 16v-5M13 16V7M18 16v-8',
+    platform: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c-4 5-4 13 0 18 4-5 4-13 0-18Z',
+  };
+  if (paths[name])
+    return (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        aria-hidden="true"
+      >
+        <path d={paths[name]} />
+      </svg>
+    );
 
   return (
     <span

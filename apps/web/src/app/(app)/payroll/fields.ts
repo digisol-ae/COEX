@@ -93,6 +93,18 @@ export const FIELDS: Record<string, PayrollField[]> = {
     { key: 'from', label: 'From', type: 'date', required: true },
     { key: 'to', label: 'To', type: 'date', required: true },
     { key: 'halfDay', label: 'Half day', type: 'checkbox' },
+    { key: 'coverUserId', label: 'Covering Person', type: 'select' },
+    {
+      key: 'handoverNotes',
+      label: 'Handover Notes (work to cover, contacts and escalation)',
+      type: 'textarea',
+      required: true,
+    },
+    {
+      key: 'emergencyRequested',
+      label: 'Emergency leave — HR must arrange or approve a cover exception',
+      type: 'checkbox',
+    },
     { key: 'reason', label: 'Reason', type: 'textarea' },
   ],
   loan: [

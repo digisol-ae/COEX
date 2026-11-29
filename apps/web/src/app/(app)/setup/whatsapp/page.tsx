@@ -33,7 +33,7 @@ export default async function WhatsAppSettingsPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="WhatsApp"
-        description="The Support and CRM WhatsApp numbers, the XVERSE connection and which messages customers receive."
+        description="The Support and CRM WhatsApp numbers, the XVERSE connection and which messages clients receive."
       />
       <WhatsAppSettingsForm
         settings={settings}

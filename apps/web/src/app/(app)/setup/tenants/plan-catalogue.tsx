@@ -1,4 +1,5 @@
 'use client';
+import { moduleLabel } from '@/modules/core/module-labels';
 import { ModuleFields } from './module-fields';
 import { ALL_MODULES } from '@coex/shared/core/modules';
 import { useActionState, useState } from 'react';
@@ -14,7 +15,7 @@ export function PlanCatalogue({ plans }: { plans: PlanOption[] }) {
       <CardSection title="Subscription plans">
         <p className="mb-3 text-sm text-[var(--color-ink-muted)]">
           Prices are for the whole workspace per month or year. Publishing a version does not charge
-          customers or change existing subscriptions. Each version records its included modules.
+          clients or change existing subscriptions. Each version records its included modules.
         </p>
         <Button variant="secondary" onClick={() => setOpen(true)}>
           Publish plan version
@@ -32,20 +33,14 @@ export function PlanCatalogue({ plans }: { plans: PlanOption[] }) {
                 {!plan.active && ' · Archived'}
               </p>
               <p className="text-sm">
-                {formatPlanPrice(plan)} · {plan.seats} staff seats ·{' '}
+                {formatPlanPrice(plan)} · {plan.seats} team seats ·{' '}
                 {formatStorage(plan.storageLimitBytes)}
               </p>
               <p className="text-sm">
                 Modules:{' '}
                 {Object.entries(plan.modules)
                   .filter(([, enabled]) => enabled)
-                  .map(([key]) =>
-                    key === 'tasks'
-                      ? 'Tasks and time'
-                      : key === 'tickets'
-                        ? 'Support'
-                        : 'Sales CRM',
-                  )
+                  .map(([key]) => moduleLabel(key))
                   .join(', ') || 'Foundations only'}
               </p>
               {plan.active && <ArchivePlan plan={plan} />}
@@ -72,7 +67,7 @@ function PublishPlan({ onClose }: { onClose: () => void }) {
         <input type="hidden" name="operation" value="publish" />
         <Notice>
           Published terms cannot be edited. Use the same code with a new version for revised terms.
-          Existing customers retain their assigned version.
+          Existing clients retain their assigned version.
         </Notice>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Plan code">
@@ -96,7 +91,7 @@ function PublishPlan({ onClose }: { onClose: () => void }) {
               <option value="year">Annual</option>
             </Select>
           </Field>
-          <Field label="Staff seats">
+          <Field label="Team seats">
             <Input name="seats" type="number" min="1" max="100000" required />
           </Field>
           <Field label="Storage allowance (GB)">

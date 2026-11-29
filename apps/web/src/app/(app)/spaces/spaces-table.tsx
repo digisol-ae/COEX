@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
+import { SpaceSettings } from './[id]/space-settings';
+import type { ProjectTeamChoice } from '@/components/tasks/project-assignment-select';
 import { useState, useTransition } from 'react';
 import { clsx } from 'clsx';
 import { Badge, EmptyState, Table, Td, Th } from '@/components/ui';
@@ -19,6 +22,10 @@ export interface SpaceRow {
   totalTaskCount: number;
   progressPercent: number;
   memberIds: string[];
+  teamScoped?: boolean;
+  teamIds?: string[];
+  revision?: number;
+  statuses?: { name: string; isClosed: boolean }[];
 }
 
 export interface FolderRow {
@@ -39,20 +46,37 @@ export function SpacesTable({
   customerNames,
   userNames,
   canManage,
+  teams,
+  users = [],
+  customers = [],
 }: {
   spaces: SpaceRow[];
   folders: FolderRow[];
   customerNames: Record<string, string>;
   userNames: Record<string, string>;
   canManage: boolean;
+  teams?: ProjectTeamChoice[];
+  users?: { id: string; name: string }[];
+  customers?: { id: string; name: string }[];
 }) {
   const [order, setOrder] = useState(spaces);
+  const [previousSpaces, setPreviousSpaces] = useState(spaces);
+  if (previousSpaces !== spaces) {
+    setPreviousSpaces(spaces);
+    setOrder(spaces);
+  }
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
   if (order.length === 0) {
     return (
-      <EmptyState message="No spaces yet. Create one such as dOne Platform or Project Management." />
+      <EmptyState
+        message={
+          canManage
+            ? 'No projects yet. Create a project to organise your team’s work.'
+            : 'No projects in your current scope.'
+        }
+      />
     );
   }
 
@@ -85,13 +109,15 @@ export function SpacesTable({
       <thead>
         <tr>
           {canManage ? <Th>{''}</Th> : null}
-          <Th>Space</Th>
+          <Th>Project</Th>
           <Th>Folders</Th>
-          <Th>Customer</Th>
+          <Th>Client</Th>
           <Th>Members</Th>
           <Th>Progress</Th>
           <Th>Open</Th>
           <Th>Due</Th>
+          <Th>My Desk</Th>
+          {canManage && <Th>Settings</Th>}
         </tr>
       </thead>
       <tbody>
@@ -106,7 +132,8 @@ export function SpacesTable({
                 space.name,
                 inside.map((folder) => folder.name).join(', '),
                 space.organisationId ? customerNames[space.organisationId] : null,
-                space.memberIds.map((id) => userNames[id]).join(', ') || 'Everyone',
+                space.memberIds.map((id) => userNames[id]).join(', ') ||
+                  (space.teamScoped ? 'Assigned teams' : 'Everyone'),
                 space.progressPercent,
                 space.openTaskCount,
                 space.dueDate ? new Date(space.dueDate).getTime() : null,
@@ -180,7 +207,9 @@ export function SpacesTable({
                     ))}
                   </span>
                 ) : (
-                  <span className="text-xs text-[var(--color-ink-subtle)]">Everyone</span>
+                  <span className="text-xs text-[var(--color-ink-subtle)]">
+                    {space.teamScoped ? 'Assigned teams' : 'Everyone'}
+                  </span>
                 )}
               </Td>
 
@@ -197,6 +226,39 @@ export function SpacesTable({
               <Td className="text-[var(--color-ink-muted)]">
                 {space.dueDate ? new Date(space.dueDate).toLocaleDateString('en-GB') : '—'}
               </Td>
+              <Td>
+                <DeskFocusButton kind="project" itemId={space.id} compact />
+              </Td>
+              {canManage && (
+                <Td>
+                  <SpaceSettings
+                    space={{
+                      id: space.id,
+                      name: space.name,
+                      description: space.description,
+                      dueDate: space.dueDate,
+                      organisationId: space.organisationId,
+                      memberIds: space.memberIds,
+                      teamScoped: space.teamScoped,
+                      statuses: space.statuses ?? [],
+                    }}
+                    users={users}
+                    customers={customers}
+                    teams={teams}
+                    teamAssignment={
+                      teams
+                        ? {
+                            id: space.id,
+                            name: space.name,
+                            teamIds: space.teamIds ?? [],
+                            revision: space.revision ?? 0,
+                            private: space.memberIds.length > 0,
+                          }
+                        : undefined
+                    }
+                  />
+                </Td>
+              )}
             </tr>
           );
         })}

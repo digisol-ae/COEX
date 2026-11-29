@@ -13,7 +13,7 @@ import {
   listTrialApplications,
 } from '@/modules/core/services/trial-registration.service';
 
-export const metadata = { title: 'Tenants · Worktello' };
+export const metadata = { title: 'Workspaces · Worktello' };
 
 /**
  * Platform administration. Creating a second tenant here, and seeing that its data never appears
@@ -30,8 +30,8 @@ export default async function TenantsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       <PageHeader
-        title="Tenants"
-        description="Every tenant is a separate company with its own users, customers and records. Nothing is shared between them."
+        title="Workspaces"
+        description="Every workspace is a separate company with its own users, clients and records. Nothing is shared between them."
         action={<CreateTenantPanel />}
       />
 
@@ -45,7 +45,7 @@ export default async function TenantsPage() {
             <tr>
               <Th>Name</Th>
               <Th>Identifier</Th>
-              <Th>Staff / seats</Th>
+              <Th>Team / seats</Th>
               <Th>Portal accounts</Th>
               <Th>Plan / access through</Th>
               <Th>Status</Th>

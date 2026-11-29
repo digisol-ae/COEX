@@ -21,7 +21,7 @@ export default async function EmailSettingsPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Email"
-        description="The support mailbox Worktello reads, the account it sends from, what customers receive and which alerts staff get."
+        description="The support mailbox Worktello reads, the account it sends from, what clients receive and which alerts staff get."
       />
       <SettingsDrawer
         title="Email settings"

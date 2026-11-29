@@ -276,7 +276,9 @@ function SectionSearch({ context }: { context: NonNullable<ReturnType<typeof sea
                     onClick={showTickets}
                     className="border-y border-[var(--color-line)] px-4 py-2 text-left text-sm font-medium"
                   >
-                    {query.trim() ? 'Show matching tickets' : 'Clear ticket search'}
+                    {query.trim()
+                      ? 'Show matching support requests'
+                      : 'Clear support request search'}
                   </button>
                 ) : null}
                 <div className="min-h-0 max-h-72 overflow-y-auto" aria-live="polite">

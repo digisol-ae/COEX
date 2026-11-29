@@ -1,3 +1,4 @@
+import { hasTeamLeadership, ledProjectIds } from '@/modules/tasks/services/team-scope.service';
 import { asUser, getSignedInUser } from '@/lib/session';
 import { listTasks } from '@/modules/tasks/services/task.service';
 import { listOrganisationChoices } from '@/modules/crm/services/organisation.service';
@@ -38,11 +39,19 @@ export async function GET(request: Request) {
   }
 
   const results = await asUser(user, async () => {
+    const leadProjects =
+      (includes('tasks') || includes('spaces')) &&
+      !user.permissions.includes('task.read.all') &&
+      user.permissions.includes('task.read.own') &&
+      (await hasTeamLeadership())
+        ? new Set((await ledProjectIds()).map(String))
+        : new Set<string>();
     const found: { type: string; label: string; detail: string; href: string }[] = [];
 
     if (includes('tasks') && user.permissions.includes('task.read.own')) {
       const tasks = await listTasks({
-        assigneeId: user.permissions.includes('task.read.all') ? undefined : user.id,
+        assigneeId:
+          user.permissions.includes('task.read.all') || leadProjects.size > 0 ? undefined : user.id,
         includeClosed: true,
       });
 
@@ -58,10 +67,14 @@ export async function GET(request: Request) {
       }
     }
 
-    if (includes('spaces') && user.permissions.includes('task.read.all')) {
+    if (
+      includes('spaces') &&
+      (user.permissions.includes('task.read.all') || leadProjects.size > 0)
+    ) {
       const spaces = await listSpaces();
 
       for (const space of spaces) {
+        if (!user.permissions.includes('task.read.all') && !leadProjects.has(space.id)) continue;
         if (space.name.toLowerCase().includes(query)) {
           found.push({
             type: 'Space',

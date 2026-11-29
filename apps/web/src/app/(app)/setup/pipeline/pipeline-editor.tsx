@@ -176,7 +176,7 @@ export function PipelineEditor({
         <CardSection title="Reminders">
           <p className="mb-3 text-sm text-[var(--color-ink-muted)]">
             The owner is emailed when a next step date arrives, and when an open opportunity has had
-            no activity for this many days. Switch either off under Setup, Email.
+            no activity for this many days. Switch either off under Workspace Settings, Email.
           </p>
           <form action={staleAction} className="flex flex-wrap items-end gap-2">
             <Field label="Days without activity">

@@ -82,7 +82,7 @@ export function TicketPicker({
           }}
           className="mt-1 text-[11px] text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
         >
-          Choose a different ticket
+          Choose a different support request
         </button>
       </div>
     );

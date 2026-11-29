@@ -144,7 +144,7 @@ export function AgentControl({
               <Textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Why is this ticket being reassigned?"
+                placeholder="Why is this support request being reassigned?"
                 className="mt-3"
                 rows={3}
               />

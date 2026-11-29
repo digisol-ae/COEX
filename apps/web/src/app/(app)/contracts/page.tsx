@@ -58,7 +58,7 @@ const FILTERS: {
   {
     id: 'due',
     label: 'Needs renewal',
-    hint: "In force and inside the customer's warning window, or past its end date",
+    hint: "In force and inside the client's warning window, or past its end date",
   },
   {
     id: '30',
@@ -166,11 +166,11 @@ export default async function ContractsPage({
         {query.customer ? (
           <FilterToggleLink
             href="/contracts"
-            label="Show contracts for all customers"
+            label="Show contracts for all clients"
             active={false}
             icon={<Icon name="customer" />}
           >
-            All customers
+            All clients
           </FilterToggleLink>
         ) : null}
       </div>
@@ -216,7 +216,7 @@ export default async function ContractsPage({
             <thead>
               <tr>
                 <Th>Contract</Th>
-                <Th>Customer</Th>
+                <Th>Client</Th>
                 <Th>Status</Th>
                 <Th>Term</Th>
                 <Th>Billing</Th>

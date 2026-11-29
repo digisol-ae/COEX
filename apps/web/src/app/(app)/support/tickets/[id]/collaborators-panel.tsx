@@ -38,7 +38,7 @@ export function CollaboratorsInline({
         <span className="min-w-0 flex-1 truncate">
           {emails.length > 0
             ? emails.join(', ')
-            : 'Nobody copied. Public replies go to the customer only.'}
+            : 'Nobody copied. Public replies go to the client only.'}
         </span>
         <IconButton
           icon="edit"

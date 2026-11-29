@@ -23,7 +23,7 @@ export default async function ProductsPage() {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         title="Products"
-        description="What DigiSol sells and supports. Contracts, tickets and any later invoicing all price from this list rather than keeping their own, so a rename happens once."
+        description="What DigiSol sells and supports. Contracts, support requests and any later invoicing all price from this list rather than keeping their own, so a rename happens once."
         action={editable ? <ProductPanel products={products} /> : undefined}
       />
 

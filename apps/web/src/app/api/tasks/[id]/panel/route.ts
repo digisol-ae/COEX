@@ -1,3 +1,4 @@
+import { ledProjectIds } from '@/modules/tasks/services/team-scope.service';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { asUser, getSignedInUser } from '@/lib/session';
 import {
@@ -35,8 +36,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const task = await getTask(id);
     if (!task) return null;
 
-    const seesEverything = user.permissions.includes('task.read.all');
     const isMine = taskAssigneeIds(task).includes(user.id);
+    const seesEverything =
+      user.permissions.includes('task.read.all') ||
+      (!isMine && (await ledProjectIds()).some((id) => String(id) === String(task.spaceId)));
 
     if (!seesEverything && !isMine) return null;
 

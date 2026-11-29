@@ -204,7 +204,7 @@ export function TaskPanel({
               href={`/support/tickets/${detail.sourceTicket.id}`}
               className="text-[12px] font-medium text-[var(--color-ink-muted)] underline underline-offset-4"
             >
-              Ticket {detail.sourceTicket.number}
+              Support Request {detail.sourceTicket.number}
             </Link>
           ) : null}
 

@@ -21,15 +21,22 @@ describe('a person’s menu order', () => {
       'support',
       'crm',
       'tasks',
-      'payroll',
-      'website',
-      'time',
+      'my-work',
       'administration',
-      'security',
+      'approvals',
+      'time',
+      'payroll',
+      'reports',
+      'website',
     ]);
   });
 
   it('ignores ids that no longer exist', () => {
     expect(ids(orderGroups(GROUPS, ['gone', 'crm']))[0]).toBe('crm');
+  });
+  it('moves a saved Security preference to Workspace Settings without duplicate groups', () => {
+    const ordered = ids(orderGroups(GROUPS, ['security', 'setup', 'crm']));
+    expect(ordered.slice(0, 2)).toEqual(['setup', 'crm']);
+    expect(new Set(ordered).size).toBe(GROUPS.length);
   });
 });

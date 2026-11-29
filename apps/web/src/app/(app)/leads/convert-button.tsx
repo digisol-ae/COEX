@@ -41,17 +41,17 @@ export function ConvertButton({
   const [pending, startTransition] = useTransition();
 
   if (!open) {
-    return <IconButton icon="customer" label="Convert to customer" onClick={() => setOpen(true)} />;
+    return <IconButton icon="customer" label="Convert to client" onClick={() => setOpen(true)} />;
   }
 
   return (
     <SettingsDrawer title={`Convert ${leadName}`} open={open} onClose={() => setOpen(false)}>
       {done ? (
         <div className="mt-3 space-y-3">
-          <Notice>The lead is now a customer.</Notice>
+          <Notice>The lead is now a client.</Notice>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link className="underline" href={`/customers/${done.organisationId}`}>
-              Open the customer
+              Open the client
             </Link>
             {done.opportunityId ? (
               <Link className="underline" href={`/opportunities/${done.opportunityId}`}>
@@ -92,9 +92,9 @@ export function ConvertButton({
             });
           }}
         >
-          <Field label="Add to an existing customer" hint="Leave empty to create a new customer">
+          <Field label="Add to an existing client" hint="Leave empty to create a new customer">
             <Select value={existingId} onChange={(event) => setExistingId(event.target.value)}>
-              <option value="">Create a new customer</option>
+              <option value="">Create a new client</option>
               {customers.map((customer) => (
                 <option key={customer.id} value={customer.id}>
                   {customer.name}
@@ -104,7 +104,7 @@ export function ConvertButton({
           </Field>
 
           {existingId ? null : (
-            <Field label="New customer name">
+            <Field label="New client name">
               <Input
                 value={customerName}
                 required

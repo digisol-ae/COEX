@@ -104,7 +104,9 @@ export function TicketPeoplePicker({
   return (
     <div className="mt-4 space-y-3 border-t border-[var(--color-line)] pt-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium text-[var(--color-ink)]">Find people from tickets</p>
+        <p className="text-sm font-medium text-[var(--color-ink)]">
+          Find people from support requests
+        </p>
         <Button type="button" variant="secondary" onClick={onClose}>
           Close
         </Button>
@@ -116,7 +118,7 @@ export function TicketPeoplePicker({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search name, email or phone"
-        aria-label="Search people on tickets"
+        aria-label="Search people on support requests"
       />
 
       <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-ink-subtle)]">
@@ -153,7 +155,9 @@ export function TicketPeoplePicker({
 
       {!loading && !loadError && people.length === 0 && !(suggestions && !domains.length) ? (
         <p className="text-sm text-[var(--color-ink-muted)]">
-          {suggestions ? 'No one on tickets shares this customer’s email domain.' : 'No one found.'}
+          {suggestions
+            ? 'No one on support requests shares this client’s email domain.'
+            : 'No one found.'}
         </p>
       ) : null}
 
@@ -194,7 +198,7 @@ export function TicketPeoplePicker({
                       {[person.email, person.phone].filter(Boolean).join(' · ')}
                     </span>
                     <span className="block text-xs text-[var(--color-ink-subtle)]">
-                      {person.tickets} ticket{person.tickets === 1 ? '' : 's'}
+                      {person.tickets} support request{person.tickets === 1 ? '' : 's'}
                       {person.ccOnly ? ' (copied)' : ''}
                       {person.lastTicketAt
                         ? ` · last ${new Date(person.lastTicketAt).toLocaleDateString()}`
@@ -217,7 +221,7 @@ export function TicketPeoplePicker({
           <Notice tone="warn">
             <span className="block">
               {state.conflicts.length === 1 ? 'This person is' : 'These people are'} already a
-              contact of another customer:
+              contact of another client:
             </span>
             <ul className="my-1 list-disc pl-5">
               {state.conflicts.map((c) => (
@@ -227,7 +231,8 @@ export function TicketPeoplePicker({
               ))}
             </ul>
             <span className="block">
-              Move them here? Their tickets already filed under the other customer stay there.
+              Move them here? Their support requests already filed under the other client stay
+              there.
             </span>
             <span className="mt-2 flex gap-2">
               <Button type="button" disabled={pending} onClick={confirmMove}>

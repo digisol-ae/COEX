@@ -119,8 +119,8 @@ export default async function LeadsPage({
         title="Leads"
         description={
           seesEveryone
-            ? 'Possible customers who are not qualified yet. You see every lead.'
-            : 'Possible customers who are not qualified yet. You see the leads you own.'
+            ? 'Possible clients who are not qualified yet. You see every lead.'
+            : 'Possible clients who are not qualified yet. You see the leads you own.'
         }
         action={
           editable ? (
@@ -265,7 +265,7 @@ export default async function LeadsPage({
                           className="underline"
                           href={`/customers/${lead.convertedOrganisationId}`}
                         >
-                          Open customer
+                          Open client
                         </Link>
                       </div>
                     ) : null}

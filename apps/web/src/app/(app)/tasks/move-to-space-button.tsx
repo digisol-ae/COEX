@@ -44,7 +44,7 @@ export function MoveToSpaceButton({ taskId, targets }: { taskId: string; targets
 
   return (
     <>
-      <IconButton icon="open" label="Move to a Space" onClick={() => setOpen(true)} />
+      <IconButton icon="open" label="Move to a Project" onClick={() => setOpen(true)} />
 
       {open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -56,9 +56,9 @@ export function MoveToSpaceButton({ taskId, targets }: { taskId: string; targets
           />
 
           <div className="popup-glass relative w-full max-w-sm space-y-3 p-4">
-            <h2 className="font-medium text-[var(--color-ink)]">Move to a Space</h2>
+            <h2 className="font-medium text-[var(--color-ink)]">Move to a Project</h2>
 
-            <Field label="Space">
+            <Field label="Project">
               <Select
                 value={spaceId}
                 onChange={(event) => {
@@ -66,7 +66,7 @@ export function MoveToSpaceButton({ taskId, targets }: { taskId: string; targets
                   setFolderId('');
                 }}
               >
-                <option value="">Choose a Space</option>
+                <option value="">Choose a Project</option>
                 {targets.map((target) => (
                   <option key={target.id} value={target.id}>
                     {target.name}
@@ -92,7 +92,7 @@ export function MoveToSpaceButton({ taskId, targets }: { taskId: string; targets
             ) : null}
 
             <p className="text-xs text-[var(--color-ink-subtle)]">
-              The task goes into the first column of the Space, whatever it is called.
+              The task goes into the first column of the Project, whatever it is called.
             </p>
 
             {error ? <Notice tone="alert">{error}</Notice> : null}

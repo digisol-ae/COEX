@@ -1,3 +1,6 @@
+import { projectTeamsForCreation } from './project-team.service';
+import { TeamModel } from '@coex/shared/core/models/team.model';
+import { activeTeamFilter } from './team-scope.service';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { assertModuleAccess } from '@/modules/core/services/module-access.service';
 import { assertStaffAdditions } from '@/modules/core/services/staff.service';
@@ -17,6 +20,7 @@ import { TimeEntryModel } from '@coex/shared/time/models/time-entry.model';
 import { visibleFolderFilter } from './folder.service';
 import { getContext } from '@/lib/tenant-context';
 import { actorIsAdministrator } from './access.service';
+import { projectTeamFilter, actorTeamIds } from './team-scope.service';
 
 /**
  * Spaces.
@@ -63,6 +67,9 @@ export interface SpaceSummary {
   status: string;
   isPrivate: boolean;
   memberIds: string[];
+  teamScoped?: boolean;
+  teamIds: string[];
+  teamScopeRevision: number;
 }
 
 export async function visibleSpaceIds(): Promise<import('mongoose').Types.ObjectId[] | null> {
@@ -77,9 +84,13 @@ export async function visibleSpaceIds(): Promise<import('mongoose').Types.Object
     return visible.map((space) => space._id);
   }
   const open = await spaces()
-    .find({ memberIds: { $size: 0 } })
+    .find({
+      $and: [{ memberIds: { $size: 0 }, isPersonal: { $ne: true } }, await projectTeamFilter()],
+    })
     .select('_id');
-  const mine = await spaces().find({ memberIds: getContext().userId }).select('_id');
+  const mine = await spaces()
+    .find({ $and: [{ memberIds: getContext().userId }, await projectTeamFilter()] })
+    .select('_id');
   return [...open, ...mine].map((space) => space._id);
 }
 
@@ -95,6 +106,10 @@ export async function canOpenSpace(id: string): Promise<boolean> {
   const space = await spaces().findById(id);
   if (!space) return false;
   if (space.isPersonal) return String(space.ownerId) === String(getContext().userId);
+  if (!(await actorIsAdministrator()) && space.teamIds?.length) {
+    const teams = new Set((await actorTeamIds()).map(String));
+    if (!space.teamIds.some((id) => teams.has(String(id)))) return false;
+  }
   return (
     space.memberIds.length === 0 ||
     (await actorIsAdministrator()) ||
@@ -105,8 +120,23 @@ export async function canOpenSpace(id: string): Promise<boolean> {
 export async function assignableSpaceMemberIds(id: string): Promise<string[] | null> {
   await assertModuleAccess('tasks');
   const space = await spaces().findById(id);
-  if (!space || space.memberIds.length === 0) return null;
-  return space.memberIds.map(String);
+  if (!space) return [];
+  if (space.teamIds?.length) {
+    const teams = await repository(TeamModel).find({
+      $and: [activeTeamFilter(), { _id: { $in: space.teamIds } }],
+    });
+    const people = [
+      ...new Set(
+        teams.flatMap((team) =>
+          [...team.memberIds, ...team.captainIds, ...team.managerIds].map(String),
+        ),
+      ),
+    ];
+    return space.memberIds.length
+      ? people.filter((id) => space.memberIds.some((member) => String(member) === id))
+      : people;
+  }
+  return space.memberIds.length ? space.memberIds.map(String) : null;
 }
 
 export async function listSpaces(): Promise<SpaceSummary[]> {
@@ -160,6 +190,9 @@ export async function listSpaces(): Promise<SpaceSummary[]> {
       status: space.status,
       isPrivate: space.memberIds.length > 0,
       memberIds: space.memberIds.map(String),
+      teamScoped: Boolean(space.teamIds?.length),
+      teamIds: space.teamIds.map(String),
+      teamScopeRevision: space.teamScopeRevision ?? 0,
     };
   });
 }
@@ -178,6 +211,7 @@ export interface SpaceInput {
   dueDate?: string | null;
   memberIds?: string[];
   statuses?: SpaceStatus[];
+  teamIds?: string[];
 }
 
 export async function createSpace(input: SpaceInput): Promise<string> {
@@ -188,19 +222,43 @@ export async function createSpace(input: SpaceInput): Promise<string> {
   if (!name) throw new Error('A space needs a name.');
 
   await assertStaffAdditions(input.memberIds ?? []);
+  const statuses = input.statuses ? validateSpaceStatuses(input.statuses) : undefined;
+  const teamIds = input.teamIds?.length ? await projectTeamsForCreation(input.teamIds) : [];
+  if (teamIds.length && input.memberIds?.length) {
+    const selectedTeams = await repository(TeamModel).find({ _id: { $in: teamIds } });
+    const allowed = new Set(
+      selectedTeams.flatMap((team) =>
+        [...team.memberIds, ...team.captainIds, ...team.managerIds].map(String),
+      ),
+    );
+    if (input.memberIds.some((id) => !allowed.has(id)))
+      throw new Error('Assigned members must belong to the selected teams.');
+  }
   const created = await spaces().create({
     name,
     description: input.description?.trim() || null,
     organisationId: toOptionalObjectId(input.organisationId),
     dueDate: input.dueDate ? new Date(input.dueDate) : null,
     memberIds: (input.memberIds ?? []).filter(Boolean).map(toObjectId),
+    teamIds,
+    ...(statuses
+      ? {
+          statuses: new SpaceModel({
+            statuses: statuses.map((status, sortOrder) => ({ ...status, sortOrder })),
+          }).statuses,
+        }
+      : {}),
   });
 
   await recordAudit({
     action: 'space.created',
     entityType: 'Space',
     entityId: created._id,
-    after: { name: created.name },
+    after: {
+      name: created.name,
+      teamIds: created.teamIds.map(String),
+      memberIds: created.memberIds.map(String),
+    },
   });
 
   return String(created._id);
@@ -237,6 +295,7 @@ export async function renameSpace(id: string, name: string): Promise<void> {
   const trimmed = name.trim();
   if (!trimmed) throw new Error('A space needs a name.');
 
+  if (!(await canOpenSpace(id))) throw new Error('Space not found or not accessible.');
   const space = await spaces().updateOne({ _id: toObjectId(id) }, { $set: { name: trimmed } });
   if (!space) throw new Error('Space not found.');
 
@@ -253,6 +312,13 @@ export async function updateSpace(id: string, input: SpaceInput): Promise<void> 
   await connectToDatabase();
   const space = await spaces().findById(id);
   if (!space) throw new Error('Space not found.');
+  if (
+    space.teamIds?.length &&
+    !(await actorIsAdministrator()) &&
+    JSON.stringify([...(input.memberIds ?? [])].sort()) !==
+      JSON.stringify(space.memberIds.map(String).sort())
+  )
+    throw new Error('Ask a workspace administrator to change private project membership.');
   await assertStaffAdditions(input.memberIds ?? [], space.memberIds.map(String));
   const name = input.name.trim();
   if (!name) throw new Error('A space needs a name.');
@@ -416,6 +482,11 @@ export async function restoreSpace(id: string): Promise<ArchiveSummary> {
     { withDeleted: true },
   );
   if (!space) throw new Error('Archived space not found.');
+  if (space.teamIds?.length && !(await actorIsAdministrator())) {
+    const teams = new Set((await actorTeamIds()).map(String));
+    if (!space.teamIds.some((id) => teams.has(String(id))))
+      throw new Error('You cannot open this space.');
+  }
   if (
     space.memberIds.length > 0 &&
     !(await actorIsAdministrator()) &&
@@ -464,11 +535,20 @@ export async function listArchivedSpaces(): Promise<ArchivedSpace[]> {
     .find(
       {
         deletedAt: { $ne: null },
-        ...(administrator ? {} : { $or: [{ memberIds: { $size: 0 } }, { memberIds: userId }] }),
+        $and: [
+          { $or: [{ isPersonal: { $ne: true } }, { ownerId: userId }] },
+          ...(administrator
+            ? []
+            : [
+                await projectTeamFilter(),
+                { $or: [{ memberIds: { $size: 0 } }, { memberIds: userId }] },
+              ]),
+        ],
       },
       { withDeleted: true },
     )
     .sort({ deletedAt: -1 });
+  const archivedFolderScope = await visibleFolderFilter();
   return Promise.all(
     found.map(async (space) => ({
       id: String(space._id),
@@ -478,6 +558,7 @@ export async function listArchivedSpaces(): Promise<ArchivedSpace[]> {
         tenantId,
         spaceId: space._id,
         archivedWithSpace: true,
+        $and: [archivedFolderScope],
       }),
     })),
   );

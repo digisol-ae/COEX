@@ -61,7 +61,7 @@ export function TutorialManager({ initialTutorial }: { initialTutorial: Tutorial
                 name="title"
                 required
                 maxLength={100}
-                placeholder="Tickets: a quick tour"
+                placeholder="Support Requests: a quick tour"
                 disabled={busy}
               />
             </Field>

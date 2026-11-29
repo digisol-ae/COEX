@@ -141,6 +141,20 @@ export const LeaveType = z.object({
 });
 export type LeaveType = z.infer<typeof LeaveType>;
 
+export const RequestRouting = z.object({
+  policyId: z.string(),
+  policyRevision: z.number().int(),
+  teamId: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
+  assignedUserId: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
+  route: z.enum(['primary', 'backup', 'blocked']),
+  excludedUserIds: z.array(z.string()),
+});
 export const LeaveRequest = z.object({
   id: z.string(),
   tenantId: z.string(),
@@ -151,7 +165,26 @@ export const LeaveRequest = z.object({
   halfDay: z.boolean().default(false),
   status: z.enum(['pending', 'approved', 'rejected', 'cancelled']),
   reason: z.string().optional(),
+  /** Optional for historical imports; new requests are normalized by the service. */
+  coverRequired: z.boolean().optional(),
+  coverUserId: z.string().optional(),
+  coverName: z.string().optional(),
+  handoverNotes: z.string().trim().max(4000).optional(),
+  emergencyRequested: z.boolean().optional(),
+  coverStatus: z.enum(['pending', 'accepted', 'declined', 'not_required', 'unassigned']).optional(),
+  coverRespondedAt: z.string().optional(),
+  coverResponseNote: z.string().max(1000).optional(),
+  createdBy: z.string().optional(),
+  coverExceptionReason: z.string().max(2000).optional(),
+  coverChangeReason: z.string().max(2000).optional(),
+  coverExceptionBy: z.string().optional(),
+  coverExceptionAt: z.string().optional(),
+  cancelledBy: z.string().optional(),
+  cancelledAt: z.string().optional(),
   approverId: z.string().optional(),
+  approvalRouting: RequestRouting.nullish()
+    .transform((value) => value ?? undefined)
+    .optional(),
 });
 export type LeaveRequest = z.infer<typeof LeaveRequest>;
 
@@ -168,6 +201,9 @@ export const Loan = z.object({
   recovered: z.number().min(0).default(0),
   /** Periods skipped on request (installment moves to the end) */
   skippedPeriods: z.array(Period).default([]),
+  approvalRouting: RequestRouting.nullish()
+    .transform((value) => value ?? undefined)
+    .optional(),
 });
 export type Loan = z.infer<typeof Loan>;
 
@@ -182,6 +218,9 @@ export const Reimbursement = z.object({
   status: z.enum(['submitted', 'approved', 'rejected', 'paid']),
   receiptUrl: z.string().optional(),
   payPeriod: Period.optional(), // set when approved for a run
+  approvalRouting: RequestRouting.nullish()
+    .transform((value) => value ?? undefined)
+    .optional(),
 });
 export type Reimbursement = z.infer<typeof Reimbursement>;
 

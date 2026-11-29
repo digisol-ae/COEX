@@ -90,7 +90,7 @@ export function ReplyBox({
                 : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]',
             )}
           >
-            Reply to customer
+            Reply to client
           </button>
 
           {canShareResources ? (
@@ -196,7 +196,7 @@ export function ReplyBox({
             <p className="text-xs text-[var(--color-ink-subtle)]">
               {emailTo
                 ? `This reply will be emailed to ${emailTo}.`
-                : 'This reply is saved on the ticket only: no customer email address, or customer emails are off.'}
+                : 'This reply is saved on the support request only: no client email address, or client emails are off.'}
             </p>
           ) : null}
 
@@ -209,8 +209,8 @@ export function ReplyBox({
             key={visibility}
             placeholder={
               isInternal
-                ? 'A note for colleagues. The customer never sees this. Type @ to mention someone.'
-                : 'This goes to the customer.'
+                ? 'A note for colleagues. The client never sees this. Type @ to mention someone.'
+                : 'This goes to the client.'
             }
             className={clsx(
               'w-full rounded-[var(--radius-control)] border px-3 py-2 text-sm text-[var(--color-ink)]',

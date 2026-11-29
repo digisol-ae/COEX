@@ -69,7 +69,8 @@ export function DeskTaskButton({
   )
     return null;
   const selected = desk.selected.includes(taskId);
-  const label = selected || removeOnly ? 'Remove from My Desk' : 'Add to My Desk';
+  const label =
+    selected || removeOnly ? "Remove from today's commitments" : "Add to today's commitments";
   return (
     <button
       type="button"
@@ -89,7 +90,11 @@ export function DeskTaskButton({
             return;
           }
           desk.setSelected(taskId, !selected && !removeOnly);
-          showToast(selected || removeOnly ? 'Removed from My Desk.' : 'Added to My Desk.');
+          showToast(
+            selected || removeOnly
+              ? "Removed from today's commitments."
+              : "Added to today's commitments.",
+          );
         });
       }}
     >

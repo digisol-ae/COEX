@@ -1,4 +1,5 @@
 'use client';
+import { SettingsButton } from '@/components/ui/settings-icon';
 import { SettingsDrawer } from '@/components/ui/settings-drawer';
 
 import { useActionState, useState, useTransition } from 'react';
@@ -64,27 +65,11 @@ export function FolderSettings({
 
   if (!open) {
     return (
-      <button
-        type="button"
+      <SettingsButton
+        label="Folder settings"
         onClick={() => setOpen(true)}
-        title="Folder settings"
-        aria-label="Folder settings"
-        className="flex h-5 w-5 items-center justify-center rounded-full text-[var(--color-ink-subtle)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)]"
-      >
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M12 15.25a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="m19.4 15 .1-1.2 1.7-1.3-1.8-3.1-2 .8-1-.6-.3-2.1H12.5l-.3 2.1-1 .6-2-.8-1.8 3.1 1.7 1.3.1 1.2-1.7 1.3 1.8 3.1 2-.8 1 .6.3 2.1h3.6l.3-2.1 1-.6 2 .8 1.8-3.1-1.7-1.3Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
+        aria-haspopup="dialog"
+      />
     );
   }
 
@@ -146,7 +131,7 @@ export function FolderSettings({
                   disabled={archiving}
                   onClick={() => archive(false)}
                 >
-                  Archive folder, keep its tasks in the space
+                  Archive folder, keep its tasks in the project
                 </Button>
                 <Button
                   type="button"

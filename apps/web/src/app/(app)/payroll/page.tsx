@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { asUser, requireStaffUser } from '@/lib/session';
 import { moduleAvailable } from '@/modules/core/services/module-access.service';
@@ -6,6 +7,11 @@ import { Card, CardSection, PageHeader, Notice } from '@/components/ui';
 import { PayrollForm } from './action-form';
 export default async function PayrollPage() {
   const actor = await requireStaffUser();
+  if (
+    !actor.permissions.includes('payroll.read.all') &&
+    actor.permissions.includes('payroll.read.own')
+  )
+    redirect('/payroll/my-pay');
   const enabled = await asUser(actor, () => moduleAvailable('payroll'));
   if (!enabled) {
     const staff = actor.role === 'platform_admin' ? await asUser(actor, payrollStaff) : [];
@@ -95,15 +101,14 @@ export default async function PayrollPage() {
           </Card>
         ))}
       </div>
-      <Card>
-        <CardSection title="Monthly workflow">
-          <p>
-            Review employees and effective salary assignments, approve leave and expenses, enter
-            overtime and pay items, calculate, obtain an independent approval, record payment, then
-            lock the run. Approved payslips retain their calculated snapshot.
-          </p>
-        </CardSection>
-      </Card>
+      <section className="mt-5 space-y-2">
+        <h2 className="text-sm font-semibold">Monthly workflow</h2>
+        <p className="text-sm text-[var(--color-ink-muted)]">
+          Review employees and effective salary assignments, approve leave and expenses, enter
+          overtime and pay items, calculate, obtain an independent approval, record payment, then
+          lock the run. Approved payslips retain their calculated snapshot.
+        </p>
+      </section>
     </>
   );
 }

@@ -119,8 +119,8 @@ export function ContractEmailButton({
           <div className="mt-3 space-y-3">
             {!draft.senders.length ? (
               <Notice tone="warn">
-                Sending is off or no sender is configured. Configure sending identities in Setup →
-                Email before sending.
+                Sending is off or no sender is configured. Configure sending identities in Workspace
+                Settings → Email before sending.
               </Notice>
             ) : null}
             <Field label="From" hint="Add or remove sending identities in Setup → Email.">
@@ -164,7 +164,7 @@ export function ContractEmailButton({
               ))}
             </datalist>
             <details className="text-xs text-[var(--color-ink-muted)]">
-              <summary className="cursor-pointer">Add team or customer contact</summary>
+              <summary className="cursor-pointer">Add team or client contact</summary>
               <div className="mt-2 flex flex-wrap gap-2">
                 {draft.addressOptions.map((a, i) => (
                   <span

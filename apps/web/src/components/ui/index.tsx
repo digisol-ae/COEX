@@ -76,7 +76,7 @@ export function Card({
     <div
       {...props}
       className={clsx(
-        'surface-raised rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-surface)]',
+        'surface-raised card-tint rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-surface)]',
         className,
       )}
     >
@@ -212,7 +212,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
 }
 
 export function EmptyState({ message }: { message: string }) {
-  return <p className="px-5 py-8 text-center text-sm text-[var(--color-ink-subtle)]">{message}</p>;
+  return <p className="py-3 text-sm text-[var(--color-ink-muted)]">{message}</p>;
 }
 
 export function Notice({ tone = 'info', children }: { tone?: Tone; children: ReactNode }) {

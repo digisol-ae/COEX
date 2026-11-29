@@ -205,12 +205,12 @@ export function SpaceTree({ canManage }: { canManage: boolean }) {
               : 'text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)]',
           )}
         >
-          Spaces
+          Projects
         </Link>
 
         {canManage ? (
           <PlusButton
-            label="Add a space"
+            label="Add a project"
             onClick={() => {
               setOpen(true);
               if (spaces === null) void loadSpaces();
@@ -223,7 +223,7 @@ export function SpaceTree({ canManage }: { canManage: boolean }) {
           type="button"
           onClick={toggleTree}
           aria-expanded={open}
-          aria-label={open ? 'Hide the space list' : 'Show the space list'}
+          aria-label={open ? 'Hide the project list' : 'Show the project list'}
           className="flex h-8 w-7 items-center justify-center text-[var(--color-ink-subtle)] transition-colors hover:text-[var(--color-ink)]"
         >
           <Chevron open={open} />
@@ -234,7 +234,7 @@ export function SpaceTree({ canManage }: { canManage: boolean }) {
         <div className="mt-0.5 ml-2 space-y-0.5 border-l border-[var(--color-line)] pl-2">
           {adding === 'space' ? (
             <NameField
-              placeholder="Space name"
+              placeholder="Project name"
               onCancel={() => setAdding(null)}
               onSubmit={(name) => {
                 setAdding(null);
@@ -246,7 +246,7 @@ export function SpaceTree({ canManage }: { canManage: boolean }) {
           {loading === 'spaces' ? <Loading /> : null}
 
           {spaces?.length === 0 && loading !== 'spaces' && adding !== 'space' ? (
-            <p className="px-2 py-1.5 text-xs text-[var(--color-ink-subtle)]">No spaces yet</p>
+            <p className="px-2 py-1.5 text-xs text-[var(--color-ink-subtle)]">No projects yet</p>
           ) : null}
 
           {spaces?.map((space) => {

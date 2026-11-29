@@ -136,8 +136,8 @@ export default async function OpportunitiesPage({
         title="Opportunities"
         description={
           seesEveryone
-            ? 'Potential sales to customers, from first interest to won or lost. You see every opportunity.'
-            : 'Potential sales to customers, from first interest to won or lost. You see the opportunities you own.'
+            ? 'Potential sales to clients, from first interest to won or lost. You see every opportunity.'
+            : 'Potential sales to clients, from first interest to won or lost. You see the opportunities you own.'
         }
         action={
           editable ? (
@@ -290,7 +290,7 @@ export default async function OpportunitiesPage({
               <thead>
                 <tr>
                   <Th>Opportunity</Th>
-                  <Th>Customer</Th>
+                  <Th>Client</Th>
                   <Th>Stage</Th>
                   <Th>Value</Th>
                   <Th>Next step</Th>

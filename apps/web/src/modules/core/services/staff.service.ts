@@ -55,3 +55,21 @@ export async function assertStaffAdditions(
   });
   if (found !== added.length) throw new Error('Choose active staff from this workspace.');
 }
+
+/** Read-only directory; tenant-scoped, active staff only, with no access or salary metadata. */
+export async function listTeamDirectory(): Promise<
+  { id: string; name: string; email: string; title: string | null }[]
+> {
+  await connectToDatabase();
+  const found = await repository(UserModel)
+    .find({ role: { $in: [...STAFF_ROLES] }, status: 'active' })
+    .select('name email title')
+    .sort({ name: 1 })
+    .lean();
+  return found.map((user) => ({
+    id: String(user._id),
+    name: user.name,
+    email: user.email,
+    title: user.title ?? null,
+  }));
+}

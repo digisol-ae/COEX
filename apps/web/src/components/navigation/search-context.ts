@@ -21,14 +21,15 @@ export function searchContext(
   if (section === 'support')
     return {
       scope: 'tickets',
-      label: 'Search tickets',
-      hint: 'Number, subject, description, replies, customer, contact, email or phone',
+      label: 'Search support requests',
+      hint: 'Number, subject, description, replies, client, contact, email or phone',
     };
   if (section === 'tasks' || section === 'personal' || section === 'my-desk' || section === 'time')
     return { scope: 'tasks', label: 'Search tasks', hint: 'Task title or number' };
-  if (section === 'spaces') return { scope: 'spaces', label: 'Search spaces', hint: 'Space name' };
+  if (section === 'spaces')
+    return { scope: 'spaces', label: 'Search projects', hint: 'Project name' };
   if (section === 'customers')
-    return { scope: 'customers', label: 'Search customers', hint: 'Customer name' };
+    return { scope: 'customers', label: 'Search clients', hint: 'Client name' };
   if (section === 'products')
     return {
       scope: 'products',
@@ -39,7 +40,7 @@ export function searchContext(
     return {
       scope: 'contracts',
       label: 'Search contracts',
-      hint: 'Contract title, number or customer',
+      hint: 'Contract title, number or client',
     };
   if (section === 'leads')
     return { scope: 'leads', label: 'Search leads', hint: 'Lead name, company, email or number' };
@@ -53,7 +54,7 @@ export function searchContext(
     return {
       scope: 'all',
       label: 'Search all sections',
-      hint: 'Tasks, spaces, tickets and customers',
+      hint: 'Tasks, projects, support requests and clients',
     };
   return null;
 }

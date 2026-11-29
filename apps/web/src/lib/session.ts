@@ -65,6 +65,14 @@ export async function requirePermission(permission: Permission): Promise<SignedI
   return user;
 }
 
+/** Account administration requires a workspace administrator role as well as its capability. */
+export async function requireUserAdministrator(): Promise<SignedInUser> {
+  const user = await requirePermission('user.manage');
+  if (!['platform_admin', 'tenant_admin'].includes(user.role))
+    redirect('/dashboard?denied=user.manage');
+  return user;
+}
+
 /**
  * Runs work inside the tenant context, which is what makes the repository wrapper able to scope
  * queries without the caller passing a tenantId.

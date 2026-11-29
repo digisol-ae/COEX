@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getSignedInUser } from '@/lib/session';
 import { portalPath } from '@coex/shared/core/portal-links';
 import { PageHeader } from '@/components/ui';
-export const metadata = { title: 'Customer portal · Worktello' };
+export const metadata = { title: 'Client portal · Worktello' };
 export default async function Page({
   searchParams,
 }: {
@@ -19,11 +19,11 @@ export default async function Page({
   return (
     <>
       <PageHeader
-        title="Customer support"
-        description="Use your company’s portal link to sign in, submit requests and follow your own tickets."
+        title="Client support"
+        description="Use your company’s portal link to sign in, submit requests and follow your own support requests."
       />
       <Link href={user ? '/dashboard' : '/login'} className="underline">
-        {user ? 'Back to Worktello' : 'Customer sign-in'}
+        {user ? 'Back to Worktello' : 'Client sign-in'}
       </Link>
     </>
   );

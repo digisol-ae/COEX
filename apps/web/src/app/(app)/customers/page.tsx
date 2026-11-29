@@ -8,7 +8,7 @@ import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from '@/components
 import { CustomerFilters } from './filters';
 import { NewCustomerPanel } from './new-customer-panel';
 
-export const metadata = { title: 'Customers · Worktello' };
+export const metadata = { title: 'Clients · Worktello' };
 
 const KIND_TONE = {
   client: 'ok',
@@ -35,8 +35,8 @@ export default async function CustomersPage({
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Customers"
-        description="One record per company, shared by tickets, tasks and everything that comes later. A prospect becomes a client without losing its history."
+        title="Clients"
+        description="One record per company, shared by support requests, tasks and everything that comes later. A prospect becomes a client without losing its history."
         action={actor.permissions.includes('customer.manage') ? <NewCustomerPanel /> : undefined}
       />
 
@@ -44,7 +44,7 @@ export default async function CustomersPage({
 
       <Card className="mt-4">
         {organisations.length === 0 ? (
-          <EmptyState message="No customers yet. Add the first one to start the timeline." />
+          <EmptyState message="No clients yet. Add the first one to start the timeline." />
         ) : (
           <Table>
             <thead>

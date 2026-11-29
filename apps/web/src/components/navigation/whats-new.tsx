@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { groupReleaseTopicsByDate } from '@/modules/core/release-groups';
+import { RELEASE_JOURNEY_ID } from '@/modules/core/release-journey';
 import type { ReleaseNote } from '@/modules/core/release-notes';
 import { acknowledgeReleaseNotesAction } from '@/app/(app)/preferences/actions';
 
@@ -144,7 +145,11 @@ export function WhatsNew({
               </summary>
               <div className="pb-3 pl-4">
                 {day.topics.map((release) => (
-                  <details key={release.id} className="group/topic">
+                  <details
+                    key={release.id}
+                    open={release.id === RELEASE_JOURNEY_ID}
+                    className="group/topic"
+                  >
                     <summary className="flex cursor-pointer list-none items-start gap-2 py-2 text-sm font-semibold leading-relaxed text-[var(--color-ink)] [&::-webkit-details-marker]:hidden">
                       <span
                         aria-hidden="true"
@@ -197,14 +202,14 @@ export function WhatsNew({
                   I understand what&apos;s new
                 </span>
                 <span className="block text-xs text-[var(--color-ink-subtle)]">
-                  Then this will not open by itself again until the next update. It is always in
-                  your menu under What&apos;s new.
+                  Marks this update as read. You can always reopen What&apos;s new from your account
+                  menu.
                 </span>
               </span>
             </label>
           ) : (
             <p className="mb-3 text-xs text-[var(--color-ink-subtle)]">
-              You are up to date. This opens by itself again when something new arrives.
+              You are up to date. New updates are available here from your account menu.
             </p>
           )}
           {error && (

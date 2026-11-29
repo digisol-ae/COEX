@@ -230,7 +230,7 @@ function ReplyForm({
               note={
                 queue
                   ? SAMPLE.note
-                  : `${SAMPLE.note} Offered in every queue, so the signature depends on the ticket's queue and is not shown.`
+                  : `${SAMPLE.note} Offered in every queue, so the signature depends on the support request's queue and is not shown.`
               }
               onClose={() => setPreviewing(false)}
             />

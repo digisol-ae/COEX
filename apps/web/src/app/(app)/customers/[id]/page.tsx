@@ -56,7 +56,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         href="/customers"
         className="text-sm text-[var(--color-ink-muted)] underline-offset-4 hover:underline"
       >
-        Back to customers
+        Back to clients
       </Link>
 
       <div className="mt-3">
@@ -69,7 +69,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           description={
             [
               organisation.customerNumber != null
-                ? `Customer no. ${String(organisation.customerNumber).padStart(4, '0')}`
+                ? `Client no. ${String(organisation.customerNumber).padStart(4, '0')}`
                 : null,
               organisation.industry,
             ]
@@ -90,7 +90,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                     <CardSection title="Opportunities">
                       {opportunities.length === 0 ? (
                         <p className="text-sm text-[var(--color-ink-muted)]">
-                          No opportunities for this customer yet.
+                          No opportunities for this client yet.
                         </p>
                       ) : (
                         <ul className="space-y-2 text-sm">

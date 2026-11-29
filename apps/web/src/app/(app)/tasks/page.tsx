@@ -1,3 +1,4 @@
+import { hasTeamLeadership } from '@/modules/tasks/services/team-scope.service';
 import { parallel } from '@/lib/parallel';
 import { asUser, requirePermission } from '@/lib/session';
 import { listTasks } from '@/modules/tasks/services/task.service';
@@ -10,7 +11,7 @@ import { TaskList } from './task-list';
 import { listFolders } from '@/modules/tasks/services/folder.service';
 import { NewTaskPopup } from './new-task-popup';
 
-export const metadata = { title: 'Tasks · Worktello' };
+export const metadata = { title: 'Tasks & Priorities · Worktello' };
 
 /**
  * Every open task the signed in person is allowed to see, grouped by when it is due.
@@ -37,7 +38,8 @@ export default async function TasksPage({
   const actor = await requirePermission('task.read.own');
   const params = await searchParams;
 
-  const seesEverything = actor.permissions.includes('task.read.all');
+  const seesEverything =
+    actor.permissions.includes('task.read.all') || (await asUser(actor, hasTeamLeadership));
   const ids = (value: string | string[] | undefined) =>
     (Array.isArray(value) ? value : value ? [value] : []).filter((id) =>
       /^[0-9a-f]{24}$/i.test(id),
@@ -87,7 +89,7 @@ export default async function TasksPage({
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="Tasks"
+        title="Tasks & Priorities"
         description={
           mine
             ? params.closed !== '1' && !params.overdue && !params.unassigned
@@ -97,7 +99,7 @@ export default async function TasksPage({
               ? 'Tasks you created, so you can follow them up when nobody has answered.'
               : assignedByMe
                 ? 'Tasks you assigned to other people. Assignments made before 1 October 2026 were not recorded.'
-                : 'Everything open across every space, unless you narrow it below. Overdue first.'
+                : 'Everything open across every project, unless you narrow it below. Overdue first.'
         }
         action={
           actor.permissions.includes('task.manage') ? (

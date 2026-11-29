@@ -53,7 +53,7 @@ export function TicketCustomer({
   }, [customer, reload]);
   return (
     <DetailPopup
-      title="Edit customer and contact"
+      title="Edit client and contact"
       icon="edit"
       onOpen={() => {
         markEdited();
@@ -69,7 +69,7 @@ export function TicketCustomer({
         className="space-y-3"
       >
         <input type="hidden" name="ticketId" value={id} />
-        <Field label="Customer">
+        <Field label="Client">
           <Select
             name="organisationId"
             value={customer}
@@ -81,7 +81,7 @@ export function TicketCustomer({
               setLoading(!!e.target.value);
             }}
           >
-            <option value="">No customer</option>
+            <option value="">No client</option>
             {customers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -106,8 +106,8 @@ export function TicketCustomer({
           </Select>
         </Field>
         <p className="text-xs text-[var(--color-ink-muted)]">
-          Changing the customer/contact changes who may see this ticket in the customer portal. The
-          original sender remains in the conversation.
+          Changing the client/contact changes who may see this support request in the client portal.
+          The original sender remains in the conversation.
         </p>
         {error ? <Notice tone="alert">{error}</Notice> : null}
         {state.error ? <Notice tone="alert">{state.error}</Notice> : null}

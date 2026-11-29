@@ -1,5 +1,6 @@
 'use client';
 
+import { roleLabel } from '@/modules/core/role-labels';
 import { useActionState, useState } from 'react';
 import { Button, Notice, Select } from '@/components/ui';
 import { IconButton } from '@/components/ui/icon-button';
@@ -28,7 +29,7 @@ export function RoleSelect({ userId, role }: { userId: string; role: string }) {
       >
         {STAFF_ROLES.map((option) => (
           <option key={option} value={option}>
-            {option.replace('_', ' ')}
+            {roleLabel(option)}
           </option>
         ))}
       </Select>
@@ -201,8 +202,8 @@ export function AccessEditor({
         </div>
 
         <p className="mb-4 text-xs text-[var(--color-ink-muted)]">
-          Role: <span className="font-medium">{role.replace('_', ' ')}</span>. &quot;Default&quot;
-          follows the role below; overriding one permission does not touch any other.
+          Role: <span className="font-medium">{roleLabel(role)}</span>. &quot;Default&quot; follows
+          the role below; overriding one permission does not touch any other.
         </p>
 
         <form action={formAction} className="space-y-5">

@@ -1,6 +1,5 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FloatingTutorial } from '@/modules/tutorials/floating-tutorial';
 import { IconButton } from '@/components/ui/icon-button';
@@ -26,6 +25,9 @@ export function SetupWorkspace({
     !raw.startsWith('/setup')
       ? raw
       : '/dashboard';
+  const platform = pathname === '/setup/tenants';
+  const sectionTitle = platform ? 'Platform Administration' : 'Workspace Settings';
+  tabs = tabs.filter((tab) => platform === (tab.href === '/setup/tenants'));
   const active = tabs.find((tab) => tab.href === pathname)?.href ?? tabs[0]?.href;
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -37,7 +39,7 @@ export function SetupWorkspace({
     <SetupContext.Provider value={true}>
       <dialog
         ref={dialog}
-        aria-label="Setup"
+        aria-label={sectionTitle}
         onCancel={(event) => {
           event.preventDefault();
           close();
@@ -46,16 +48,16 @@ export function SetupWorkspace({
       >
         <div className="flex h-full flex-col overflow-hidden rounded-[inherit]">
           <header className="flex shrink-0 items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3">
-            <h1 className="font-semibold">Setup</h1>
-            <IconButton icon="close" label="Close setup" onClick={close} />
+            <h1 className="font-semibold">{sectionTitle}</h1>
+            <IconButton icon="close" label="Close settings" onClick={close} />
           </header>
           <nav
-            aria-label="Setup sections"
+            aria-label={`${sectionTitle} sections`}
             className="shrink-0 overflow-x-auto border-b border-[var(--color-line)] bg-[var(--color-surface)] px-3"
           >
             <div
               role="tablist"
-              aria-label="Setup tabs"
+              aria-label={`${sectionTitle} tabs`}
               className="flex w-max min-w-full gap-1"
               onKeyDown={(event) => {
                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -77,8 +79,8 @@ export function SetupWorkspace({
               }}
             >
               {tabs.map((tab) => (
-                <Link
-                  prefetch={false}
+                // A document navigation clears the intercepted modal slot before opening another section.
+                <a
                   key={tab.href}
                   role="tab"
                   id={`setup-tab-${tab.href.split('/').pop()}`}
@@ -89,7 +91,7 @@ export function SetupWorkspace({
                   className={`shrink-0 border-b-2 px-3 py-3 text-sm ${active === tab.href ? 'border-[var(--color-brand-red)] font-semibold text-[var(--color-ink)]' : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'}`}
                 >
                   {tab.label}
-                </Link>
+                </a>
               ))}
             </div>
           </nav>

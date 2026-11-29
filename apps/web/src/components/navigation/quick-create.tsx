@@ -54,7 +54,7 @@ export function QuickCreate({
       >
         {[
           [task, '/tasks', 'Task'],
-          [ticket, '/support/tickets', 'Ticket'],
+          [ticket, '/support/tickets', 'Support Request'],
           [lead, '/leads', 'Lead'],
         ]
           .filter(([allowed]) => allowed)

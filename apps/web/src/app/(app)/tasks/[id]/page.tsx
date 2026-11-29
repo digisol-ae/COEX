@@ -1,5 +1,8 @@
+import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { UserModel } from '@coex/shared/core/models/user.model';
+import { TeamReviewPanel } from './team-review-panel';
+import { teamReviewOptions } from '@/modules/tasks/services/team-review.service';
 import { reviewTaskRequest } from '../../requests/actions';
 import { parallel } from '@/lib/parallel';
 import { TeamsShare } from '@/components/tasks/teams-share';
@@ -102,9 +105,13 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     )
     .map((user) => ({ id: user.id, name: user.name }));
 
+  const teamOptions = canManage ? await asUser(actor, () => teamReviewOptions(id)) : [];
   const awaitingReview = Boolean(task.review?.reviewerId && !task.review.reviewedAt);
+  const usesTeamReview = awaitingReview
+    ? Boolean(task.review?.teamId)
+    : Boolean(space?.teamIds?.length);
   const reviewers =
-    canManage && !awaitingReview
+    canManage && !awaitingReview && !usesTeamReview
       ? await UserModel.find({
           tenantId: actor.tenantId,
           _id: { $ne: actor.id },
@@ -149,7 +156,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               {task.number} · {space?.name ?? ''}
               {sourceTicket ? (
                 <>
-                  {' · From ticket '}
+                  {' · From support request '}
                   <Link
                     href={`/support/tickets/${sourceTicket.id}`}
                     className="font-medium text-[var(--color-ink)] underline underline-offset-4"
@@ -182,6 +189,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <div className="space-y-3">
           <section className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-transparent px-3 py-2">
             <div className="coex-filters flex flex-wrap items-center gap-2">
+              <DeskFocusButton kind="task" itemId={id} />
               <DeskTaskButton taskId={id} assigneeIds={taskAssigneeIds(task)} />
               {taskAssigneeIds(task).includes(actor.id) ? (
                 <MySubtaskDone
@@ -364,12 +372,22 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             <h2 className="font-semibold">Task review</h2>
             {task.review?.reviewedAt && <p>Reviewed</p>}
             {awaitingReview && <p>Review requested</p>}
-            {awaitingReview && String(task.review?.reviewerId) === actor.id && (
+            {!usesTeamReview && awaitingReview && String(task.review?.reviewerId) === actor.id && (
               <form action={reviewTaskRequest}>
                 <input type="hidden" name="taskId" value={id} />
                 <input type="hidden" name="operation" value="complete" />
                 <button className="rounded border px-3 py-2">Mark reviewed</button>
               </form>
+            )}
+            {usesTeamReview && (
+              <TeamReviewPanel
+                taskId={id}
+                options={teamOptions}
+                requestId={task.review?.requestId ?? ''}
+                canRefresh={String(task.review?.requestedBy) === actor.id}
+                canComplete={awaitingReview && String(task.review?.reviewerId) === actor.id}
+                pending={awaitingReview}
+              />
             )}
             {reviewers.length > 0 && (
               <form action={reviewTaskRequest} className="flex flex-wrap gap-2">

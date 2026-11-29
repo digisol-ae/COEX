@@ -1,48 +1,55 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { GROUPS } from './navigation';
 
 const PAGES: Record<string, string> = {
-  '/dashboard': 'Dashboard',
-  '/my-desk': 'My desk',
-  '/personal': 'Personal tasks',
-  '/tasks': 'Tasks',
-  '/support/tickets': 'Tickets',
-  '/support/metrics': 'Desk report',
-  '/customers': 'Customers',
+  '/dashboard': 'Overview',
+  '/my-desk': 'My Desk',
+  '/personal': 'Personal Tasks',
+  '/tasks': 'Tasks & Priorities',
+  '/support/tickets': 'Support Requests',
+  '/support/metrics': 'Support Report',
+  '/customers': 'Clients',
   '/products': 'Products',
   '/leads': 'Leads',
   '/contracts': 'Contracts',
   '/opportunities': 'Opportunities',
-  '/spaces': 'Spaces',
+  '/spaces': 'Projects',
   '/time': 'My timesheet',
-  '/time/all': 'All timesheets',
+  '/time/all': 'Team Timesheets',
   '/time/report': 'Time report',
-  '/time/activity': 'Team activity',
-  '/profile': 'Profile',
+  '/time/activity': 'Team Overview · Activity',
+  '/team/overview': 'Team Overview',
+  '/profile': 'My Profile',
+  '/payroll': 'Payroll',
+  '/requests': 'My Requests',
+  '/approvals': 'Approvals',
   '/menu-order': 'Menu order',
-  '/security/users': 'Users and roles',
-  '/security/audit': 'Audit log',
-  '/setup/tutorials': 'Setup · Tutorials',
-  '/setup': 'Setup',
-  '/setup/queues': 'Setup · Queues',
-  '/setup/email': 'Setup · Email',
-  '/setup/whats-new': 'Setup · What’s New Management',
-  '/setup/pipeline': 'Setup · Pipeline',
-  '/setup/whatsapp': 'Setup · WhatsApp',
-  '/setup/canned-replies': 'Setup · Saved replies',
-  '/setup/tenant': 'Setup · Tenant settings',
-  '/setup/fields': 'Setup · Custom fields',
-  '/setup/tenants': 'Setup · Tenants',
+  '/security/users': 'Workspace Settings · Members & Access',
+  '/security/audit': 'Audit History',
+  '/setup/tutorials': 'Workspace Settings · Tutorials',
+  '/setup': 'Workspace Settings',
+  '/setup/members': 'Workspace Settings · Members & Access',
+  '/setup/client-accounts': 'Workspace Settings · Client Portal Accounts',
+  '/setup/queues': 'Workspace Settings · Queues',
+  '/setup/email': 'Workspace Settings · Email',
+  '/setup/whats-new': 'Workspace Settings · What’s New Management',
+  '/setup/pipeline': 'Workspace Settings · Pipeline',
+  '/setup/whatsapp': 'Workspace Settings · WhatsApp',
+  '/setup/canned-replies': 'Workspace Settings · Saved replies',
+  '/setup/tenant': 'Workspace Settings · Workspace Settings',
+  '/setup/fields': 'Workspace Settings · Custom fields',
+  '/setup/tenants': 'Workspace Settings · Workspaces',
 };
 const RECORDS: Record<string, string> = {
   tasks: 'Task',
-  customers: 'Customer',
+  customers: 'Client',
   products: 'Product',
   leads: 'Lead',
   contracts: 'Contract',
   opportunities: 'Opportunity',
-  spaces: 'Space',
+  spaces: 'Project',
 };
 
 /** Always-visible page context, independent of record titles and collapsed/mobile navigation. */
@@ -50,9 +57,10 @@ export function ModuleContext() {
   const pathname = usePathname();
   const segments = pathname.split('/').filter(Boolean);
   const label =
+    GROUPS.flatMap((group) => group.items).find((item) => item.href === pathname)?.label ??
     PAGES[pathname] ??
     (segments[0] === 'support' && segments[1] === 'tickets'
-      ? 'Ticket'
+      ? 'Support Request'
       : (RECORDS[segments[0]] ?? PAGES[`/${segments[0]}`]));
   if (!label) return null;
   return (

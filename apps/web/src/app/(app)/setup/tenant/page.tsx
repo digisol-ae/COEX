@@ -1,3 +1,4 @@
+import { moduleLabel } from '@/modules/core/module-labels';
 import { effectiveModules } from '@coex/shared/core/modules';
 import { subscriptionUsage } from '@/modules/core/services/subscription.service';
 import { SettingsDrawer } from '@/components/ui/settings-drawer';
@@ -15,7 +16,7 @@ import {
 } from '@coex/shared/core/saas';
 import { TenantSettingsForm } from './settings-form';
 
-export const metadata = { title: 'Tenant settings · Worktello' };
+export const metadata = { title: 'Workspace Settings · Worktello' };
 
 /** Minutes from midnight to the 09:00 form a time input expects. */
 function toTimeInput(minutes: number): string {
@@ -35,8 +36,8 @@ export default async function TenantSettingsPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        title="Tenant settings"
-        description="Applies to everyone in this tenant. Numbering prefixes appear on every task and ticket number."
+        title="Workspace Settings"
+        description="Applies to everyone in this workspace. Numbering prefixes appear on every task and support request number."
       />
 
       <Card className="mb-4">
@@ -45,9 +46,7 @@ export default async function TenantSettingsPage() {
             Available modules:{' '}
             {Object.entries(effectiveModules(tenant))
               .filter(([, enabled]) => enabled)
-              .map(([key]) =>
-                key === 'tickets' ? 'Support' : key === 'tasks' ? 'Tasks and time' : 'Sales CRM',
-              )
+              .map(([key]) => moduleLabel(key))
               .join(', ') || 'Foundations only'}
             .
           </p>
@@ -60,8 +59,8 @@ export default async function TenantSettingsPage() {
             </p>
           )}
           <p className="text-sm">
-            Plan: {tenant.commercial?.plan ?? 'Unassigned'}. Staff seats: {membershipUsage.staff} /{' '}
-            {tenant.commercial?.seats ?? 'Unconfigured'}. Customer portal accounts:{' '}
+            Plan: {tenant.commercial?.plan ?? 'Unassigned'}. Team seats: {membershipUsage.staff} /{' '}
+            {tenant.commercial?.seats ?? 'Unconfigured'}. Client portal accounts:{' '}
             {membershipUsage.portal}.
           </p>
           {tenant.commercial?.accessEndsAt && (

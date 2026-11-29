@@ -132,7 +132,7 @@ export default async function TicketPage({
                 <span>
                   {ticket.organisationName
                     ? `${ticket.organisationName}${ticket.contactName ? ` · ${ticket.contactName}` : ''}`
-                    : 'No customer on this ticket yet'}
+                    : 'No client on this support request yet'}
                 </span>
                 {canEditCustomer ? (
                   <TicketCustomer
@@ -176,9 +176,9 @@ export default async function TicketPage({
         <div className="mt-2">
           <Notice tone={contractNotice.state === 'none' ? 'info' : 'warn'}>
             {contractNotice.state === 'none'
-              ? 'This customer has no active contract.'
+              ? 'This client has no active contract.'
               : contractNotice.state === 'expired'
-                ? `Contract ${contractNotice.contractNumber} ended on ${contractNotice.endDate}. Ask the customer about renewing it.`
+                ? `Contract ${contractNotice.contractNumber} ended on ${contractNotice.endDate}. Ask the client about renewing it.`
                 : `Contract ${contractNotice.contractNumber} ends on ${contractNotice.endDate}.`}
           </Notice>
         </div>
@@ -188,12 +188,12 @@ export default async function TicketPage({
         <Card className="mt-3 border-[var(--color-status-warn)]">
           <CardSection>
             <p className="text-sm text-[var(--color-ink-muted)]">
-              This ticket was merged. The conversation continues on{' '}
+              This support request was merged. The conversation continues on{' '}
               <Link
                 href={`/support/tickets/${ticket.mergedIntoId}`}
                 className="font-medium text-[var(--color-ink)] underline underline-offset-4"
               >
-                the surviving ticket
+                the surviving support request
               </Link>
               .
             </p>

@@ -75,7 +75,7 @@ export function FolderBar({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            aria-label="Add a folder to this space"
+            aria-label="Add a folder to this project"
             title="Add a folder"
             className="flex h-6 w-6 items-center justify-center rounded-[var(--radius-control)] text-[var(--color-ink-subtle)] transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-ink)]"
           >

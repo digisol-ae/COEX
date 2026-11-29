@@ -1,5 +1,6 @@
 'use client';
 
+import { roleLabel } from '@/modules/core/role-labels';
 import { useActionState, useState } from 'react';
 import { Button, Card, CardSection, Field, Input, Notice, Select } from '@/components/ui';
 import { STAFF_ROLES } from '@coex/shared/core/permissions';
@@ -16,12 +17,12 @@ export function CreateUserPanel() {
   const [state, formAction, pending] = useActionState(createUserAction, initialState);
 
   if (!open) {
-    return <Button onClick={() => setOpen(true)}>Add user</Button>;
+    return <Button onClick={() => setOpen(true)}>Add Team Member</Button>;
   }
 
   return (
     <Card className="w-full sm:w-96">
-      <CardSection title="New user">
+      <CardSection title="New Team Member">
         {state.createdPassword ? (
           <div className="space-y-3">
             <Notice tone="ok">Account created for {state.createdEmail}.</Notice>
@@ -51,11 +52,11 @@ export function CreateUserPanel() {
               <Input name="title" />
             </Field>
 
-            <Field label="Role">
+            <Field label="Access role" hint="Assign team leadership separately in Teams.">
               <Select name="role" defaultValue="agent">
                 {STAFF_ROLES.map((role) => (
                   <option key={role} value={role}>
-                    {role.replace('_', ' ')}
+                    {roleLabel(role)}
                   </option>
                 ))}
               </Select>
@@ -65,7 +66,7 @@ export function CreateUserPanel() {
 
             <div className="flex gap-2 pt-1">
               <Button type="submit" disabled={pending}>
-                {pending ? 'Creating' : 'Create user'}
+                {pending ? 'Creating' : 'Create Team Member'}
               </Button>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 Cancel

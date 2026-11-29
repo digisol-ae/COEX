@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ user: vi.fn(), task: vi.fn(), image: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), task: vi.fn(), image: vi.fn(), led: vi.fn() }));
+vi.mock('@/modules/tasks/services/team-scope.service', () => ({ ledProjectIds: mocks.led }));
 vi.mock('@/lib/session', () => ({
   getSignedInUser: mocks.user,
   asUser: async (_user: unknown, fn: () => unknown) => fn(),
@@ -20,6 +21,7 @@ const request = () =>
   });
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.led.mockResolvedValue([]);
 });
 it('requires a signed-in staff reader', async () => {
   mocks.user.mockResolvedValue(null);
@@ -55,4 +57,18 @@ it('serves permitted images privately with inline thumbnails and no sniffing', a
   expect(response.headers.get('content-disposition')).toContain('inline');
   expect(response.headers.get('cache-control')).toBe('private, no-store');
   expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+});
+
+it('allows a scoped team leader only after the task passed project and folder visibility', async () => {
+  mocks.user.mockResolvedValue({ id: 'manager', role: 'agent', permissions: ['task.read.own'] });
+  mocks.led.mockResolvedValue(['project']);
+  mocks.task.mockResolvedValue({ spaceId: 'project', assigneeIds: ['someone-else'] });
+  mocks.image.mockResolvedValue({
+    fileName: 'paste.png',
+    contentType: 'image/png',
+    body: Buffer.from('image'),
+  });
+  expect((await request()).status).toBe(200);
+  mocks.task.mockResolvedValue(null);
+  expect((await request()).status).toBe(404);
 });

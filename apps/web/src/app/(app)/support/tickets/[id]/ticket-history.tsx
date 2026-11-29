@@ -15,7 +15,7 @@ export function TicketHistory({
     <>
       <IconButton
         icon="history"
-        label="Ticket history"
+        label="Support Request history"
         onClick={() => dialog.current?.showModal()}
       />
       <dialog
@@ -25,7 +25,7 @@ export function TicketHistory({
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id="ticket-history-title" className="font-semibold">
-            Ticket history
+            Support Request history
           </h2>
           <IconButton
             icon="close"

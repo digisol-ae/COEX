@@ -1,7 +1,12 @@
 import { notFound } from 'next/navigation';
 import { asUser, requirePermission } from '@/lib/session';
 import { Card, CardSection, PageHeader, Notice, Table, Th, Td, Badge } from '@/components/ui';
-import { listPayroll, clawbacks, type RunData } from '@/modules/payroll/services/payroll.service';
+import {
+  listPayroll,
+  clawbacks,
+  runApprovalRoute,
+  type RunData,
+} from '@/modules/payroll/services/payroll.service';
 import { payrollAttachments } from '@/modules/payroll/services/files.service';
 import { ITEM_FIELDS } from '../../fields';
 import type { Adjustment } from '@coex/shared/payroll/index';
@@ -21,6 +26,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
     accounts = actor.permissions.includes('payroll.pay');
   const files = await asUser(actor, () => payrollAttachments(id));
   const suggestions = hr && editable ? await asUser(actor, () => clawbacks(run.period)) : [];
+  const approvalRoute = await asUser(actor, () => runApprovalRoute(id));
   return (
     <>
       <PageHeader
@@ -28,6 +34,14 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
         description="Calculate, review, independently approve, then record payment and lock."
       />
       <Badge>{run.status}</Badge>
+      {approvalRoute && (
+        <Notice>
+          Approval route:{' '}
+          {approvalRoute.blocked
+            ? 'No independent eligible approver. Review the policy and recalculate.'
+            : approvalRoute.names.join(', ')}
+        </Notice>
+      )}
       <Notice>
         Zoho account mapping is pending. Payslip layout remains a draft until the final design
         review.
@@ -42,13 +56,16 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
                 label="Calculate / recalculate"
               />
             )}
-            {run.status === 'calculated' && approver && run.calculatedBy !== actor.id && (
-              <PayrollForm
-                intent="transition"
-                hidden={{ runId: id, action: 'approve' }}
-                label="Approve payroll"
-              />
-            )}
+            {run.status === 'calculated' &&
+              approver &&
+              (!approvalRoute || approvalRoute.canApprove) &&
+              run.calculatedBy !== actor.id && (
+                <PayrollForm
+                  intent="transition"
+                  hidden={{ runId: id, action: 'approve' }}
+                  label="Approve payroll"
+                />
+              )}
             {run.status === 'approved' && approver && (
               <PayrollForm
                 intent="transition"

@@ -280,3 +280,31 @@ export async function loadDeskSnapshot(scope: { userId: string }): Promise<DeskS
     })),
   };
 }
+
+/** Workspace support summary; contains no personal queue or assignee-specific items. */
+export async function loadTeamDeskSnapshot(): Promise<{
+  open: number;
+  unassigned: number;
+  breached: number;
+  dueSoon: number;
+}> {
+  await assertModuleAccess('tickets');
+  await connectToDatabase();
+  const openFilter = { mergedIntoId: null, status: { $in: OPEN_STATUSES } };
+  const now = new Date();
+  const soon = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+  const [open, unassigned, breached, dueSoon] = await Promise.all([
+    tickets().count(openFilter),
+    tickets().count({ ...openFilter, assigneeId: null }),
+    tickets().count({
+      ...openFilter,
+      $or: [{ firstResponseBreached: true }, { resolutionBreached: true }],
+    }),
+    tickets().count({
+      ...openFilter,
+      firstRespondedAt: null,
+      firstResponseDueAt: { $lte: soon, $gte: now },
+    }),
+  ]);
+  return { open, unassigned, breached, dueSoon };
+}

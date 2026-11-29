@@ -6,7 +6,7 @@ import { daysOfWeek, formatMinutes, startOfWeek, toDateKey } from '@coex/shared/
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from '@/components/ui';
 import { Avatar } from '@/components/ui/avatar';
 
-export const metadata = { title: 'All timesheets · Worktello' };
+export const metadata = { title: 'Team Timesheets · Worktello' };
 
 /**
  * Every active person's week, side by side.
@@ -50,7 +50,7 @@ export default async function AllTimesheetsPage({
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        title="All timesheets"
+        title="Team Timesheets"
         description="Every active person's hours for the week, logged or not."
         action={
           <div className="flex items-center gap-2 text-sm">
