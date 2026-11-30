@@ -8,7 +8,7 @@ Payroll tours exclude My Pay-only staff and disabled Payroll workspaces. Standar
 
 ## Automated checks
 
-Full pre-release suite: 1,149 tests across 133 files passed, followed by 35 targeted final regression tests after QA fixes (including two additional first-visit tests). Final full-suite and CI outcomes are recorded in the release record.
+Exact final source: 1,151 tests across 133 files passed. Final-head PR CI, merged-main CI, local/server production builds, types, lint and formatting passed. Production cutover and live checks passed; see the [release record](../../../ai/RELEASE-2026-11-30-GUIDED-WALKTHROUGHS.md).
 
 New database cases cover HR/Approver/Accounts and combined roles, exclusion of My Pay-only and generic read-only users, disabled modules, permission denials, inactive/portal/foreign actors, separate account/path progress and restart, workspace-only availability, forged admin privileges, draft privacy and publication, minor/major updates, version history, stale writes, predefined target validation and global audience availability. Placement unit cases cover desktop, right/bottom edges and narrow viewports.
 
@@ -37,3 +37,7 @@ QA corrections: a completed combined-role path now acknowledges the module's aut
 A final attempt to sign in as the synthetic My Pay-only user encountered the login security check and was stopped without bypassing it. My Pay exclusion is covered by the database and role-selection tests; no final employee-login visual pass is claimed. Native/mobile viewport placement has unit coverage, not a full device visual pass. Real email delivery/inbox receipt and real payroll operations were not part of QA.
 
 The earlier browser usage-limit rejection occurred before this session. It had expired by the time the successful local browser checks above ran.
+
+## Live acceptance
+
+Deployed at 13:00 PKT on 30 November 2026. All 46 candidate checks and 20 consecutive HTTPS sample sets passed. The authenticated live account-menu submenu visibly listed all three permitted Payroll paths. No real tour progress, payroll action, recovery email or account reactivation was submitted during live acceptance.
