@@ -1,3 +1,5 @@
+import { isFixedSalary } from '@/modules/payroll/salary-entry';
+import type { SalaryComponent } from '@coex/shared/payroll/schemas';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { asUser, requirePermission } from '@/lib/session';
@@ -256,7 +258,17 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
   const employeeOptions = employees.map((e) => ({
     value: String(e.id),
     label: `${e.code} · ${e.name}`,
+    currency: String(e.currency ?? ''),
   }));
+  const salaryStructures = structures
+    .filter((s) => s.status === 'published')
+    .map((s) => ({
+      id: String(s.id),
+      name: String(s.name),
+      fixedComponents: isFixedSalary(s.components as SalaryComponent[])
+        ? (s.components as SalaryComponent[]).map(({ code, name, type }) => ({ code, name, type }))
+        : [],
+    }));
   const payCategories =
     info.kind === 'recurringItem' ? await asUser(actor, () => Service.listPayroll('category')) : [];
   const fields = (FIELDS[info.kind] ?? []).map((field) => ({
@@ -418,8 +430,9 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
       <PageHeader title={info.title} />
       {section === 'structures' && (
         <Notice>
-          Percentages split the monthly package. Other allowance receives the balance. Publish a new
-          structure version when the split changes.
+          Choose fixed component amounts or a percentage split of the monthly package. Enter each
+          employee’s amounts in Salary History. Publish a new structure version when the split
+          changes.
         </Notice>
       )}
       {canEdit && (
@@ -431,7 +444,12 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                 : `Add ${info.title.toLowerCase()}`
             }
           >
-            <PayrollForm intent="save" kind={info.kind} fields={fields} />
+            <PayrollForm
+              intent="save"
+              kind={info.kind}
+              fields={fields}
+              salaryStructures={salaryStructures}
+            />
           </CardSection>
         </Card>
       )}
@@ -466,6 +484,26 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
+                {info.kind === 'structure' && (
+                  <p className="text-sm text-[var(--color-ink-muted)]">
+                    {isFixedSalary(row.components as SalaryComponent[])
+                      ? 'Fixed amounts per employee'
+                      : 'Percentage of monthly package'}
+                  </p>
+                )}
+                {info.kind === 'assignment' &&
+                  row.amounts != null &&
+                  Object.keys(row.amounts as object).length > 0 && (
+                    <p className="text-sm text-[var(--color-ink-muted)]">
+                      {Object.entries(row.amounts as Record<string, number>)
+                        .filter(([, value]) => value !== 0)
+                        .map(
+                          ([code, value]) =>
+                            `${(structures.find((s) => s.id === row.structureId)?.components as SalaryComponent[] | undefined)?.find((c) => c.code === code)?.name ?? code}: ${Number(value).toFixed(2)}`,
+                        )
+                        .join(' · ')}
+                    </p>
+                  )}
                 {info.kind === 'leave' && (
                   <div className="my-3 space-y-2 text-sm">
                     <p>

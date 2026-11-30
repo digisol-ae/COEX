@@ -1,4 +1,5 @@
 'use server';
+import { salaryStructureComponents } from '@/modules/payroll/salary-entry';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { asUser, requireStaffUser } from '@/lib/session';
@@ -104,13 +105,17 @@ export async function payrollAction(
         if (text(form, 'self')) data.self = true;
         if (kind === 'structure') {
           const base = DEFAULT_STRUCTURE(String(getContext().tenantId));
-          data.components = base.components.map((component, index) =>
-            index < 6
-              ? {
-                  ...component,
-                  calc: { kind: 'package_percent', rate: Number(form.get(`percent${index}`)) },
-                }
-              : component,
+          data.components = salaryStructureComponents(
+            base.components,
+            text(form, 'salaryMode') || 'package',
+            Array.from({ length: 6 }, (_, index) => Number(form.get(`percent${index}`))),
+          );
+        }
+        if (kind === 'assignment') {
+          data.amounts = Object.fromEntries(
+            Array.from(form.entries())
+              .filter(([key]) => key.startsWith('amounts.'))
+              .map(([key, value]) => [key.slice(8), Number(value)]),
           );
         }
         if (kind === 'category') data.glAccount = 'Pending Zoho mapping';

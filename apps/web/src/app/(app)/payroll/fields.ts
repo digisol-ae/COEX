@@ -1,4 +1,4 @@
-export type Choice = { value: string; label: string };
+export type Choice = { value: string; label: string; currency?: string };
 export type PayrollField = {
   key: string;
   label: string;
@@ -16,6 +16,7 @@ export type PayrollField = {
   options?: Choice[];
   value?: string | number | boolean | string[];
   step?: string;
+  min?: number;
   accept?: string;
 };
 const choices = (...values: string[]) => values.map((value) => ({ value, label: value }));
@@ -70,6 +71,17 @@ export const FIELDS: Record<string, PayrollField[]> = {
     { key: 'reason', label: 'Reason for this salary assignment', required: true },
   ],
   structure: [
+    {
+      key: 'salaryMode',
+      label: 'Calculation mode',
+      type: 'select',
+      required: true,
+      value: 'package',
+      options: [
+        { value: 'package', label: 'Percentage of monthly package' },
+        { value: 'fixed', label: 'Fixed amounts per employee' },
+      ],
+    },
     { key: 'name', label: 'Structure name', required: true },
     { key: 'status', label: 'Status', type: 'select', options: choices('draft', 'published') },
     ...['Basic', 'Accommodation', 'Transport', 'Food', 'Medical', 'Internet'].map((name, i) => ({

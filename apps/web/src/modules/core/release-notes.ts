@@ -41,6 +41,19 @@ export const MAJOR_RELEASE: ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: '2026-11-30-fixed-salary',
+    date: '30 November 2026',
+    title: 'Exact fixed salary components',
+    sections: [
+      {
+        heading: 'Payroll',
+        items: [
+          'Salary Structures now supports fixed amounts per employee alongside percentage-based packages. Enter exact components in Salary History and review the calculated monthly total before saving.',
+        ],
+      },
+    ],
+  },
+  {
     id: '2026-11-30-guided-payroll',
     date: '30 November 2026',
     title: 'Guided Payroll walkthroughs and account recovery',

@@ -1,3 +1,4 @@
+import { fixedSalaryAssignment, isFixedSalary } from '../salary-entry';
 import {
   resolveApprovalRouting,
   assertRoutedDecision,
@@ -332,16 +333,20 @@ export async function savePayroll(
         throw new Error('This staff user already has an employee profile.');
     }
     if (kind === 'assignment') {
-      if (
-        !(await payrollRepo('structure').findOne(
-          { _id: id.parse(data.structureId), status: 'published' },
-          { session },
-        ))
-      )
-        throw new Error('Choose a published salary structure.');
+      if (previous) throw new Error('Salary history is immutable. Add a new effective assignment.');
+      const selected = await payrollRepo('structure').findOne(
+        { _id: id.parse(data.structureId), status: 'published' },
+        { session },
+      );
+      if (!selected) throw new Error('Choose a published salary structure.');
+      const structure = Engine.SalaryStructure.parse(recordData(selected));
+      if (isFixedSalary(structure.components))
+        Object.assign(
+          data,
+          fixedSalaryAssignment(structure.components, data.amounts, data.package),
+        );
       if (!String(data.reason ?? '').trim())
         throw new Error('A reason is required for salary history.');
-      if (previous) throw new Error('Salary history is immutable. Add a new effective assignment.');
     }
     if (kind === 'settings') {
       data.zohoMappingStatus = 'pending';
