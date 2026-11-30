@@ -149,18 +149,19 @@ export async function saveWalkthroughProgress(input: {
 }
 export async function walkthroughManagement() {
   const user = await admin();
+  const canEdit = user.role === 'platform_admin' && getContext().isPlatformAdmin;
   const [docs, settings] = await Promise.all([
     GuidedWalkthroughModel.find({}),
     GuidedWalkthroughSettingModel.find({ tenantId: getContext().tenantId }),
   ]);
   return {
-    canEdit: user.role === 'platform_admin' && getContext().isPlatformAdmin,
+    canEdit,
     entries: Object.keys(WALKTHROUGH_DEFAULTS).map((id) => {
       const doc = docs.find((d) => d.key === id),
         live = published(id, doc);
       return {
         id,
-        draft: (doc?.draft ?? live.content) as WalkthroughContent,
+        draft: (canEdit ? (doc?.draft ?? live.content) : live.content) as WalkthroughContent,
         published: live.content,
         version: live.version,
         major: live.major,

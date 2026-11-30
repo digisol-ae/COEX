@@ -143,6 +143,9 @@ describe('module guided walkthroughs', () => {
     ).rejects.toThrow('platform owner');
     await as(owner, () => saveWalkthroughDraft('payroll-hr', content, 0));
     expect((await as(member, listMyWalkthroughs))[0].steps[0].body).not.toBe('Updated instruction');
+    expect((await as(admin, walkthroughManagement)).entries[0].draft.steps[0].body).not.toBe(
+      'Updated instruction',
+    );
     expect((await as(owner, walkthroughManagement)).entries[0].draft.steps[0].body).toBe(
       'Updated instruction',
     );
