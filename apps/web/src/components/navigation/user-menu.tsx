@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { GuidedWalkthroughMenu } from '@/modules/tutorials/walkthrough-menu';
 import { useEffect, useRef, useState } from 'react';
 import { logoutAction } from '@/app/login/actions';
 import { Avatar } from '@/components/ui/avatar';
@@ -216,6 +217,7 @@ export function UserMenu({
             ) : null}
           </div>
 
+          {!portal && <GuidedWalkthroughMenu onSelect={() => setOpen(false)} />}
           {!portal ? (
             <button
               type="button"

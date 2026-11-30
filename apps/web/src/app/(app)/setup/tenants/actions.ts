@@ -148,3 +148,31 @@ export async function createTenantAction(
     return { error: error instanceof Error ? error.message : 'Could not create the tenant.' };
   }
 }
+
+export interface TenantAccountState {
+  error?: string;
+  message?: string;
+}
+export async function tenantAccountAction(
+  _previous: TenantAccountState,
+  form: FormData,
+): Promise<TenantAccountState> {
+  const actor = await requirePermission('tenant.create');
+  try {
+    const { manageTenantAccount } = await import('@/modules/core/services/tenant-account.service');
+    const message = await asUser(actor, () =>
+      manageTenantAccount({
+        tenantId: String(form.get('tenantId') ?? ''),
+        userId: String(form.get('userId') ?? ''),
+        operation: String(
+          form.get('operation') ?? '',
+        ) as import('@/modules/core/services/tenant-account.service').TenantAccountOperation,
+        reason: String(form.get('reason') ?? ''),
+      }),
+    );
+    revalidatePath('/setup/tenants');
+    return { message };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not update the account.' };
+  }
+}

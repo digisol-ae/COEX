@@ -1,3 +1,5 @@
+import { GuidedWalkthroughProvider } from '@/modules/tutorials/guided-walkthrough';
+import { listMyWalkthroughs } from '@/modules/tutorials/walkthrough.service';
 import { ReleaseJourney } from '@/components/navigation/release-journey';
 import { releaseJourneySteps } from '@/modules/core/release-journey';
 import { hasSeenReleaseJourney } from '@/modules/core/services/release-journey.service';
@@ -83,6 +85,7 @@ export default async function AppLayout({
     }),
   );
 
+  const walkthroughs = await asUser(user, listMyWalkthroughs);
   const news = await asUser(user, getPublishedReleases);
   const journeySeen = await asUser(user, hasSeenReleaseJourney);
   const leadership = await asUser(user, hasTeamLeadership);
@@ -90,104 +93,106 @@ export default async function AppLayout({
   const groups = orderGroups(visibleGroups(user.permissions, user.role, leadership), order);
 
   return (
-    <ToastProvider>
-      <FocusProvider initialKeys={focusKeys}>
-        <DeskProvider
-          userId={user.permissions.includes('task.read.own') ? user.id : ''}
-          initialIds={deskIds}
-          assignedIds={assignedIds}
-        >
-          <div className="flex min-h-screen">
-            <IconRail permissions={user.permissions} counts={counts} groups={groups} />
-            <Sidebar
-              groups={groups}
-              counts={counts}
-              tenantName={user.tenantName}
-              canManageTasks={user.permissions.includes('task.manage')}
-            />
+    <GuidedWalkthroughProvider tours={walkthroughs}>
+      <ToastProvider>
+        <FocusProvider initialKeys={focusKeys}>
+          <DeskProvider
+            userId={user.permissions.includes('task.read.own') ? user.id : ''}
+            initialIds={deskIds}
+            assignedIds={assignedIds}
+          >
+            <div className="flex min-h-screen">
+              <IconRail permissions={user.permissions} counts={counts} groups={groups} />
+              <Sidebar
+                groups={groups}
+                counts={counts}
+                tenantName={user.tenantName}
+                canManageTasks={user.permissions.includes('task.manage')}
+              />
 
-            <div className="flex min-w-0 flex-1 flex-col">
-              <header className="sticky top-0 z-40 flex touch-manipulation items-center gap-1 sm:gap-1.5 border-b border-[var(--color-line)] bg-[var(--color-surface)]/95 px-4 py-2 pointer-events-auto backdrop-blur sm:px-6">
-                <MobileNavigation
-                  groups={groups}
-                  canManageTasks={user.permissions.includes('task.manage')}
-                  permissions={user.permissions}
-                  tenantName={user.tenantName}
-                  counts={counts}
-                  unreadTickets={counts['/support/tickets']}
-                  renewalsDue={counts['/contracts']}
+              <div className="flex min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-40 flex touch-manipulation items-center gap-1 sm:gap-1.5 border-b border-[var(--color-line)] bg-[var(--color-surface)]/95 px-4 py-2 pointer-events-auto backdrop-blur sm:px-6">
+                  <MobileNavigation
+                    groups={groups}
+                    canManageTasks={user.permissions.includes('task.manage')}
+                    permissions={user.permissions}
+                    tenantName={user.tenantName}
+                    counts={counts}
+                    unreadTickets={counts['/support/tickets']}
+                    renewalsDue={counts['/contracts']}
+                  />
+
+                  <SidebarToggle />
+                  <BackButton />
+
+                  <p className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)] sm:hidden">
+                    {user.tenantName}
+                  </p>
+
+                  <div className="hidden min-w-8 flex-1 justify-center sm:flex">
+                    <QuickSearch />
+                  </div>
+
+                  {user.permissions.includes('task.read.own') ? (
+                    <TimerTray running={Boolean(timer)} />
+                  ) : null}
+
+                  <QuickCreate
+                    task={user.permissions.includes('task.manage')}
+                    ticket={user.permissions.includes('ticket.manage')}
+                    lead={user.permissions.includes('lead.manage')}
+                  />
+                  <ThemeMenu current={user.theme} />
+
+                  <UserMenu
+                    name={user.name}
+                    email={user.email}
+                    tenantName={user.tenantName}
+                    newsUnseen={Boolean(news.latestId && user.releaseNotesSeen !== news.latestId)}
+                  />
+                </header>
+
+                <main className="flex-1 px-3 py-3 sm:px-5 sm:py-4">
+                  <ModuleContext />
+                  {children}
+                </main>
+
+                {setupModal}
+                <ReleaseJourney
+                  seen={journeySeen}
+                  steps={releaseJourneySteps(user.permissions, leadership)}
+                />
+                <WhatsNew
+                  key={news.latestId}
+                  seen={user.releaseNotesSeen}
+                  releases={news.releases}
+                  latestId={news.latestId}
                 />
 
-                <SidebarToggle />
-                <BackButton />
-
-                <p className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--color-ink)] sm:hidden">
-                  {user.tenantName}
-                </p>
-
-                <div className="hidden min-w-8 flex-1 justify-center sm:flex">
-                  <QuickSearch />
-                </div>
+                <FloatingTutorial />
+                <GlobalTooltip />
+                <BrowserNotifications />
 
                 {user.permissions.includes('task.read.own') ? (
-                  <TimerTray running={Boolean(timer)} />
+                  <FloatingTimer
+                    running={
+                      timer
+                        ? {
+                            kind: timer.kind,
+                            itemId: timer.itemId,
+                            itemNumber: timer.itemNumber,
+                            itemTitle: timer.itemTitle,
+                            startedAt: timer.startedAt.toISOString(),
+                          }
+                        : null
+                    }
+                  />
                 ) : null}
-
-                <QuickCreate
-                  task={user.permissions.includes('task.manage')}
-                  ticket={user.permissions.includes('ticket.manage')}
-                  lead={user.permissions.includes('lead.manage')}
-                />
-                <ThemeMenu current={user.theme} />
-
-                <UserMenu
-                  name={user.name}
-                  email={user.email}
-                  tenantName={user.tenantName}
-                  newsUnseen={Boolean(news.latestId && user.releaseNotesSeen !== news.latestId)}
-                />
-              </header>
-
-              <main className="flex-1 px-3 py-3 sm:px-5 sm:py-4">
-                <ModuleContext />
-                {children}
-              </main>
-
-              {setupModal}
-              <ReleaseJourney
-                seen={journeySeen}
-                steps={releaseJourneySteps(user.permissions, leadership)}
-              />
-              <WhatsNew
-                key={news.latestId}
-                seen={user.releaseNotesSeen}
-                releases={news.releases}
-                latestId={news.latestId}
-              />
-
-              <FloatingTutorial />
-              <GlobalTooltip />
-              <BrowserNotifications />
-
-              {user.permissions.includes('task.read.own') ? (
-                <FloatingTimer
-                  running={
-                    timer
-                      ? {
-                          kind: timer.kind,
-                          itemId: timer.itemId,
-                          itemNumber: timer.itemNumber,
-                          itemTitle: timer.itemTitle,
-                          startedAt: timer.startedAt.toISOString(),
-                        }
-                      : null
-                  }
-                />
-              ) : null}
+              </div>
             </div>
-          </div>
-        </DeskProvider>
-      </FocusProvider>
-    </ToastProvider>
+          </DeskProvider>
+        </FocusProvider>
+      </ToastProvider>
+    </GuidedWalkthroughProvider>
   );
 }

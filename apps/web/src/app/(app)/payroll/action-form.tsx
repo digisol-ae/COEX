@@ -45,6 +45,7 @@ export function PayrollForm({
   return (
     <form
       action={action}
+      data-walkthrough={`payroll-form-${hidden.action || intent}`}
       onChange={
         intent === 'input'
           ? (event) => {

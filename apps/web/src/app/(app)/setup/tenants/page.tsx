@@ -88,6 +88,7 @@ export default async function TenantsPage() {
                 </Td>
                 <Td>
                   <TenantCommercialControls
+                    administrators={tenant.administrators}
                     plans={plans.filter((plan) => plan.active)}
                     subscription={{
                       plan: tenant.plan,
