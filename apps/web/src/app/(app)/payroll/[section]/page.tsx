@@ -51,32 +51,38 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
             </CardSection>
           </Card>
         )}
-        <Card>
-          <Table>
-            <thead>
-              <tr>
-                <Th>Period</Th>
-                <Th>Currency</Th>
-                <Th>Status</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={String(row.id)}>
-                  <Td>
-                    <Link className="underline" href={`/payroll/runs/${row.id}`}>
-                      {String(row.period)}
-                    </Link>
-                  </Td>
-                  <Td>{String(row.currency)}</Td>
-                  <Td>
-                    <Badge>{String(row.status)}</Badge>
-                  </Td>
+        <section data-walkthrough="payroll-runs">
+          <Card>
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Period</Th>
+                  <Th>Currency</Th>
+                  <Th>Status</Th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
-        </Card>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={String(row.id)}>
+                    <Td>
+                      <Link
+                        data-walkthrough-run-status={String(row.status)}
+                        className="underline"
+                        href={`/payroll/runs/${row.id}`}
+                      >
+                        {String(row.period)}
+                      </Link>
+                    </Td>
+                    <Td>{String(row.currency)}</Td>
+                    <Td>
+                      <Badge>{String(row.status)}</Badge>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </Card>
+        </section>
       </>
     );
   }
@@ -408,7 +414,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
     );
   }
   return (
-    <>
+    <div data-walkthrough-page={section}>
       <PageHeader title={info.title} />
       {section === 'structures' && (
         <Notice>
@@ -641,6 +647,6 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
           </CardSection>
         </Card>
       )}
-    </>
+    </div>
   );
 }

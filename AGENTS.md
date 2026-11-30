@@ -1,3 +1,9 @@
+## Guided Walkthrough instructions — owner decision, 30 November 2026
+
+Before implementing or changing guided walkthroughs, read `docs/product/guided-walkthrough/GUIDED-WALKTHROUGH-WORKTELLO.md`. It is the Worktello instruction document: separate module walkthroughs, contextual target-adjacent bubbles, role/access eligibility, persistent Skip/completion, account-menu Guided Walkthroughs replay, central content editing/publishing, workspace enable/disable, and voluntary replay of major content updates. Payroll is first and is limited to HR, Approver and Accounts users; My Pay-only users are excluded. These are agreed requirements, not an implementation-status claim.
+
+For other products, share `docs/product/guided-walkthrough/GUIDED-WALKTHROUGH-GENERAL.md` and map that product's own modules and roles. Preserve these instructions during future tutorial improvements; do not infer permission to replace the existing release journey or automatically execute business actions.
+
 ## Major release journey — owner instruction, 29 November 2026
 
 What's New must announce the major release and summarize the user-facing changes. It remains manually opened. This release separately introduces a five-step first-visit journey for internal staff, using permitted destinations, with Skip/Finish persisted on the current account and a replay action in the account menu. Do not show the internal journey to client portal users or automatically open What's New alongside it.

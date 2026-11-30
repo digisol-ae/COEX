@@ -11,6 +11,7 @@ export function PayrollNavigation({ canReadAll }: { canReadAll: boolean }) {
   return (
     <nav
       aria-label="Payroll management"
+      data-walkthrough="payroll-navigation"
       className="flex flex-wrap gap-2 border-b border-[var(--color-line)] pb-3"
     >
       {links.map(([path, label]) => {
@@ -19,6 +20,7 @@ export function PayrollNavigation({ canReadAll }: { canReadAll: boolean }) {
         return (
           <Link
             key={path}
+            data-walkthrough={`payroll-nav-${path || 'overview'}`}
             href={href}
             aria-current={active ? 'page' : undefined}
             className={`rounded-lg px-3 py-2 text-sm hover:bg-[var(--color-surface-soft)] ${active ? 'bg-[var(--color-surface-soft)] font-semibold' : ''}`}

@@ -1,4 +1,6 @@
 'use client';
+import { OwnerAccounts } from './owner-accounts';
+import type { WorkspaceAdministrator } from '@/modules/core/services/tenant-account.service';
 import { moduleLabel } from '@/modules/core/module-labels';
 import { ModuleFields } from './module-fields';
 import type { ModuleAllowance } from '@coex/shared/core/modules';
@@ -66,6 +68,7 @@ export function ProvisioningDefaults({
 
 export function TenantCommercialControls({
   tenantId,
+  administrators,
   tenantName,
   storageLimitBytes,
   trial,
@@ -75,6 +78,7 @@ export function TenantCommercialControls({
   plans,
 }: {
   tenantId: string;
+  administrators: WorkspaceAdministrator[];
   modules: ModuleAllowance;
   effectiveModules: ModuleAllowance;
   tenantName: string;
@@ -102,6 +106,8 @@ export function TenantCommercialControls({
   const saved = state.saved && !dirty && !state.error;
   return (
     <SettingsDrawer title={`Manage ${tenantName}`} open={open} onClose={() => setOpen(false)}>
+      <OwnerAccounts tenantId={tenantId} accounts={administrators} />
+      <h3 className="mb-3 font-semibold">Workspace settings</h3>
       <form
         key={operation}
         action={action}

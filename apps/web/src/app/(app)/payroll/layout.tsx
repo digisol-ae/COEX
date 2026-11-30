@@ -6,7 +6,7 @@ export default async function PayrollLayout({ children }: { children: React.Reac
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <PayrollNavigation canReadAll={actor.permissions.includes('payroll.read.all')} />
-      {children}
+      <div data-walkthrough="payroll-section">{children}</div>
     </div>
   );
 }

@@ -48,7 +48,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
       </Notice>
       <Card>
         <CardSection title="Run controls">
-          <div className="flex flex-wrap gap-4">
+          <div data-walkthrough="payroll-controls" className="flex flex-wrap gap-4">
             {editable && hr && (
               <PayrollForm
                 intent="transition"
@@ -120,7 +120,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
       </Card>
       <Card>
         <CardSection title="Employee inputs">
-          <div className="space-y-4">
+          <div data-walkthrough="payroll-breakdown" className="space-y-4">
             {employees
               .filter((e) => e.currency === run.currency)
               .map((employee) => {
@@ -257,6 +257,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
                     {slip && (
                       <p className="mt-3">
                         <a
+                          data-walkthrough="payroll-payslip"
                           className="text-sm underline"
                           href={`/api/payroll/runs/${id}/payslip?employeeId=${employeeId}`}
                         >

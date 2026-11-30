@@ -1,3 +1,4 @@
+import { listWorkspaceAdministrators, type WorkspaceAdministrator } from './tenant-account.service';
 import { Types } from 'mongoose';
 import { STAFF_ROLES } from '@coex/shared/core/permissions';
 import { effectiveModules, type ModuleAllowance } from '@coex/shared/core/modules';
@@ -200,6 +201,7 @@ export async function updateTenantSettings(input: TenantSettingsInput): Promise<
 }
 
 export interface TenantSummary {
+  administrators: WorkspaceAdministrator[];
   id: string;
   name: string;
   slug: string;
@@ -229,6 +231,7 @@ export async function listTenants(): Promise<TenantSummary[]> {
   return Promise.all(
     tenants.map(async (tenant) => ({
       id: String(tenant._id),
+      administrators: await listWorkspaceAdministrators(String(tenant._id)),
       name: tenant.name,
       slug: tenant.slug,
       status: tenant.status,

@@ -40,6 +40,21 @@ export const MAJOR_RELEASE: ReleaseNote = {
 };
 
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    id: '2026-11-30-guided-payroll',
+    date: '30 November 2026',
+    title: 'Guided Payroll walkthroughs and account recovery',
+    sections: [
+      {
+        heading: 'Learn and manage access',
+        items: [
+          'HR, approvers and Accounts can follow a guided Payroll walkthrough beside the actual menus and controls. Restart it from your account menu under Guided Walkthroughs.',
+          'Setup → Tutorials provides walkthrough previews and workspace availability. The Platform Owner can edit and publish standard content.',
+          'The Platform Owner can send administrator password-reset links, resend pending trial invitations and reactivate suspended administrator accounts from Workspaces → Manage.',
+        ],
+      },
+    ],
+  },
   MAJOR_RELEASE,
   {
     id: '2026-11-28-payroll',
