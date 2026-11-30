@@ -1,4 +1,6 @@
-# Workspace administrator account recovery — local implementation
+# Workspace administrator account recovery — implementation checkpoint
+
+This is the earlier local checkpoint. Recovery controls subsequently passed local drawer inspection and deployed with the [30 November release](../../../ai/RELEASE-2026-11-30-GUIDED-WALKTHROUGHS.md). The historical visual-QA limit below no longer describes overall release status.
 
 Location: Platform → Workspaces → Manage → Owner / administrator accounts.
 
