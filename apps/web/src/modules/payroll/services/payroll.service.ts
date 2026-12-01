@@ -1,4 +1,5 @@
 import { fixedSalaryAssignment, isFixedSalary } from '../salary-entry';
+import { buildSalaryDefinition } from '../salary-definition';
 import {
   resolveApprovalRouting,
   assertRoutedDecision,
@@ -256,6 +257,56 @@ export async function initializePayroll(input: {
   });
 }
 const SELF_KINDS = ['leave', 'loan', 'reimbursement'];
+export async function defineEmployeeSalary(raw: unknown) {
+  await requirePayroll('payroll.manage');
+  const { input, components, amounts } = buildSalaryDefinition(raw);
+  return atomic(async (session) => {
+    const employee = await payrollRepo('employee').findById(input.employeeId, { session });
+    if (!employee) throw new Error('Employee not found.');
+    const history = await payrollRepo('assignment').find(
+      { employeeId: input.employeeId },
+      { session },
+    );
+    const latest = history
+      .map(recordData)
+      .sort((a, b) => String(b.effectiveFrom).localeCompare(String(a.effectiveFrom)))[0];
+    if (String(latest?.id ?? '') !== input.expectedAssignmentId)
+      throw new Error('Salary history changed. Reload before saving.');
+    if (latest && input.effectiveFrom <= String(latest.effectiveFrom))
+      throw new Error(
+        'Choose an effective date after the latest salary. Existing salary history is preserved.',
+      );
+    const structureId = new Types.ObjectId().toString(),
+      assignmentId = new Types.ObjectId().toString();
+    const structure = Engine.SalaryStructure.parse({
+      id: structureId,
+      tenantId: contextIds().tenantId,
+      name: `${recordData(employee).code} salary · ${input.effectiveFrom}`,
+      status: 'published',
+      components,
+    });
+    const errors = Engine.validateStructure(structure);
+    if (errors.length) throw new Error(errors.join(' '));
+    const assignment = Engine.SalaryAssignment.parse({
+      id: assignmentId,
+      tenantId: contextIds().tenantId,
+      employeeId: input.employeeId,
+      structureId,
+      effectiveFrom: input.effectiveFrom,
+      package: input.package,
+      amounts,
+      reason: input.reason,
+    });
+    await write('structure', structure, structureId, session);
+    await write(
+      'assignment',
+      { ...assignment, currency: recordData(employee).currency },
+      assignmentId,
+      session,
+    );
+    return assignmentId;
+  });
+}
 export async function savePayroll(
   kind: Exclude<RecordKind, 'run' | 'accrual' | 'payment' | 'attachment' | 'change'>,
   raw: Record<string, unknown>,

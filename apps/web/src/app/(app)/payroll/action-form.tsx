@@ -25,6 +25,7 @@ export function PayrollForm({
   const [salaryMode, setSalaryMode] = useState(String(values.salaryMode ?? 'package'));
   const [structureId, setStructureId] = useState(String(values.structureId ?? ''));
   const [employeeId, setEmployeeId] = useState(String(values.employeeId ?? ''));
+  const [advanced, setAdvanced] = useState(false);
   const [fixedAmounts, setFixedAmounts] = useState<Record<string, number>>(
     (values.amounts ?? {}) as Record<string, number>,
   );
@@ -44,6 +45,19 @@ export function PayrollForm({
   const visibleFields = fields.filter(
     (f) =>
       !(kind === 'structure' && salaryMode === 'fixed' && f.key.startsWith('percent')) &&
+      !(
+        intent === 'item' &&
+        !advanced &&
+        [
+          'value',
+          'rate',
+          'qty',
+          'unitRate',
+          'componentCode',
+          'relatedLink',
+          'overrideReason',
+        ].includes(f.key)
+      ) &&
       !(fixed && f.key === 'package'),
   );
   if (fixed)
@@ -194,6 +208,18 @@ export function PayrollForm({
         </p>
       )}
       {state.error && <Notice tone="alert">{state.error}</Notice>}
+      {intent === 'item' && (
+        <button
+          className="block text-sm underline"
+          type="button"
+          aria-expanded={advanced}
+          onClick={() => setAdvanced(!advanced)}
+        >
+          {advanced
+            ? 'Hide calculations & references'
+            : 'Use percentage, quantity × rate or related reference'}
+        </button>
+      )}
       {state.message && <Notice tone="info">{state.message}</Notice>}
       <Button type="submit" disabled={pending} loading={pending}>
         {label}

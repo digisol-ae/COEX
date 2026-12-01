@@ -4,14 +4,15 @@ export function payrollManagementLinks(pathname: string, canReadAll: boolean): [
     return [];
   return [
     ['', 'Overview'],
+    ['salary-setup', 'Employee salaries'],
     ['employees', 'Team Members'],
-    ['assignments', 'Salary History'],
+    ['assignments', 'Advanced salary assignments'],
     ['structures', 'Salary Structures'],
-    ['runs', 'Payroll Runs'],
+    ['runs', 'Monthly payroll'],
     ['leave', 'Leave'],
     ['loans', 'Loans & Advances'],
     ['reimbursements', 'Reimbursements'],
-    ['categories', 'Pay Items'],
+    ['categories', 'Adjustment types'],
     ['recurring', 'Recurring Pay'],
     ['commissions', 'Commissions'],
     ['reports', 'Reports'],
@@ -19,3 +20,15 @@ export function payrollManagementLinks(pathname: string, canReadAll: boolean): [
     ['settings', 'Settings'],
   ];
 }
+
+export const PAYROLL_SETUP_PATHS = [
+  'salary-setup',
+  'employees',
+  'assignments',
+  'structures',
+  'categories',
+  'recurring',
+  'commissions',
+  'import',
+  'settings',
+];

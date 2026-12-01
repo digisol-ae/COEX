@@ -180,6 +180,15 @@ export function GuidedWalkthroughProvider({
       );
       setBlocked(modal);
       if (modal) return;
+      // Reveal disclosure content before highlighting its real target; no form is submitted.
+      const candidate = document.querySelector(step.selector);
+      if (candidate) {
+        let parent = candidate.parentElement;
+        while (parent) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+          parent = parent.parentElement;
+        }
+      }
       const found = Array.from(document.querySelectorAll(step.selector)).find(
         (el) => el.getClientRects().length,
       );
