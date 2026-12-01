@@ -140,7 +140,12 @@ export const FIELDS: Record<string, PayrollField[]> = {
       key: 'calc',
       label: 'Calculation',
       type: 'select',
-      options: choices('fixed', 'percent_of_value', 'qty_x_rate', 'percent_of_component'),
+      options: [
+        { value: 'fixed', label: 'Fixed amount' },
+        { value: 'percent_of_value', label: 'Percentage of a value' },
+        { value: 'qty_x_rate', label: 'Quantity × rate' },
+        { value: 'percent_of_component', label: 'Percentage of salary component' },
+      ],
     },
     { key: 'monthlyCap', label: 'Monthly cap (optional)', type: 'number' },
     { key: 'showNoteOnPayslip', label: 'Show note on payslip', type: 'checkbox', value: true },

@@ -29,13 +29,13 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
     const rows = await asUser(actor, () => Service.listPayroll('run'));
     return (
       <>
-        <PageHeader title="Payroll runs" />
+        <PageHeader title="Monthly payroll" />
         {actor.permissions.includes('payroll.manage') && (
           <Card>
-            <CardSection title="Create a run">
+            <CardSection title="Prepare a payroll month">
               <PayrollForm
                 intent="createRun"
-                label="Create run"
+                label="Prepare payroll"
                 fields={[
                   { key: 'period', label: 'Pay month', type: 'month', required: true },
                   {

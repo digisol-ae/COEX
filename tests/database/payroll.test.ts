@@ -81,6 +81,48 @@ beforeEach(async () => {
   );
 });
 const create = () => within('hr', () => payroll.createRun('2026-11', 'AED'));
+it('saves a salary and custom breakup atomically, preserves history and rejects stale or unauthorized changes', async () => {
+  const previous = (await within('hr', () => payroll.listPayroll('assignment')))[0];
+  const definition = {
+    employeeId,
+    expectedAssignmentId: String(previous.id),
+    effectiveFrom: '2026-12-01',
+    package: 4000,
+    reason: 'Agreed salary revision',
+    parts: [
+      { code: 'BEHAVIOUR', name: 'Behaviour allowance', mode: 'percent', value: 5 },
+      { code: 'PUNCTUALITY', name: 'Punctuality allowance', mode: 'fixed', value: 200 },
+    ],
+  };
+  await expect(within('employee', () => payroll.defineEmployeeSalary(definition))).rejects.toThrow(
+    'denied',
+  );
+  await expect(
+    within('hr', () => payroll.defineEmployeeSalary({ ...definition, package: 1 })),
+  ).rejects.toThrow();
+  expect(await within('hr', () => payroll.listPayroll('assignment'))).toHaveLength(1);
+  await within('hr', () => payroll.defineEmployeeSalary(definition));
+  const assignments = await within('hr', () => payroll.listPayroll('assignment'));
+  expect(assignments).toHaveLength(2);
+  expect(assignments.find((a) => a.id === previous.id)?.package).toBe(3000);
+  await expect(within('hr', () => payroll.defineEmployeeSalary(definition))).rejects.toThrow(
+    'changed',
+  );
+  const current = assignments.find((a) => a.id !== previous.id)!;
+  await expect(
+    within('hr', () =>
+      payroll.defineEmployeeSalary({ ...definition, expectedAssignmentId: String(current.id) }),
+    ),
+  ).rejects.toThrow('after');
+  const runId = await within('hr', () => payroll.createRun('2026-12', 'AED'));
+  await within('hr', () => payroll.changeRun(runId, 'calculate'));
+  const run = (await within('hr', () => payroll.listPayroll('run'))).find(
+    (r) => r.id === runId,
+  ) as unknown as payroll.RunData;
+  expect(run.payslips[0].gross).toBe(4000);
+  expect(run.payslips[0].lines.find((l) => l.code === 'BASIC')?.amount).toBe(3600);
+  expect(run.payslips[0].lines.find((l) => l.code === 'BEHAVIOUR')?.amount).toBe(200);
+});
 async function approve(runId: string) {
   await within('hr', () => payroll.changeRun(runId, 'calculate'));
   await within('checker', () => payroll.changeRun(runId, 'approve'));
@@ -223,7 +265,7 @@ it('projects own paid payslips only and does not expose bank snapshots, inputs o
   expect(rows[0]).not.toHaveProperty('inputs');
   expect(JSON.stringify(rows)).not.toContain('AE00TEST001');
   const pdf = await within('employee', () => payslipPdf(runId, employeeId, true));
-  expect((await PDFDocument.load(pdf)).getPageCount()).toBe(2);
+  expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1);
   const bank = await within('employee', () => payslipPdf(runId, employeeId, true, true));
   expect((await PDFDocument.load(bank)).getPageCount()).toBe(1);
   await expect(

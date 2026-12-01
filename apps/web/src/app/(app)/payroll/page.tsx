@@ -74,11 +74,21 @@ export default async function PayrollPage() {
   return (
     <>
       <PageHeader
-        title="Payroll"
-        description="Monthly pay, employee requests and payment controls."
+        title="Monthly Payroll"
+        description="Saved salaries are included automatically. Add monthly changes, review and record payment."
       />
-      <Notice>Zoho account mapping is pending. Journal export remains unavailable.</Notice>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="flex flex-wrap items-center gap-4">
+        <Link
+          className="rounded-lg bg-[var(--color-ink)] px-4 py-2 text-sm font-semibold text-[var(--color-surface)]"
+          href="/payroll/runs"
+        >
+          Prepare / continue payroll →
+        </Link>
+        <Link className="text-sm underline" href="/payroll/salary-setup">
+          Set up employee salaries
+        </Link>
+      </div>
+      <div className="flex flex-wrap gap-x-8 gap-y-3 py-4">
         {[
           ['Employees', employees.length, 'employees'],
           [
@@ -92,23 +102,27 @@ export default async function PayrollPage() {
             'reports',
           ],
         ].map(([label, value, path]) => (
-          <Card key={String(path)}>
-            <CardSection title={String(label)}>
-              <Link href={`/payroll/${path}`} className="text-3xl font-semibold">
-                {value}
-              </Link>
-            </CardSection>
-          </Card>
+          <div key={String(path)} className="space-y-1">
+            <p className="text-sm text-[var(--color-ink-muted)]">{String(label)}</p>
+            <Link href={`/payroll/${path}`} className="text-xl font-semibold tabular-nums">
+              {value}
+            </Link>
+          </div>
         ))}
       </div>
       <section className="mt-5 space-y-2">
-        <h2 className="text-sm font-semibold">Monthly workflow</h2>
+        <h2 className="text-sm font-semibold">Prepare → Review → Approve → Record payment</h2>
         <p className="text-sm text-[var(--color-ink-muted)]">
-          Review employees and effective salary assignments, approve leave and expenses, enter
-          overtime and pay items, calculate, obtain an independent approval, record payment, then
-          lock the run. Approved payslips retain their calculated snapshot.
+          Choose a month, add any overtime, additions or deductions, then calculate and review. An
+          independent approver checks payroll before Accounts records payment.
         </p>
       </section>
+      <details className="mt-5 text-sm">
+        <summary className="cursor-pointer">Accounting export</summary>
+        <p className="mt-2 text-[var(--color-ink-muted)]">
+          Zoho account mapping is pending. Journal export remains unavailable.
+        </p>
+      </details>
     </>
   );
 }

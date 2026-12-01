@@ -12,7 +12,9 @@ export type WalkthroughTarget = {
 };
 const nav = (section: string, label: string): WalkthroughTarget => ({
   selector: `[data-walkthrough="payroll-nav-${section}"]`,
-  path: '/payroll',
+  path: ['employees', 'structures', 'categories'].includes(section)
+    ? '/payroll/salary-setup'
+    : '/payroll',
   mode: 'click',
   missing: `Open Payroll to find ${label}. Payroll must be enabled and you need management access.`,
 });
@@ -62,7 +64,7 @@ export const WALKTHROUGH_TARGETS: Record<string, WalkthroughTarget> = {
       'No draft or calculated run is available. Create a run when you are ready; this tour does not create one.',
   },
   breakdown: {
-    selector: '[data-walkthrough="payroll-breakdown"] h2',
+    selector: '[data-walkthrough="payroll-breakdown"] summary',
     path: '/payroll/runs',
     mode: 'info',
     missing: 'Open a permitted payroll run to inspect employee inputs and calculated payslips.',

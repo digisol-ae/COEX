@@ -48,7 +48,9 @@ export async function payrollAction(
         kind = text(form, 'recordKind'),
         runId = text(form, 'runId'),
         employeeId = text(form, 'employeeId');
-      if (intent === 'refreshApprovalRouting') {
+      if (intent === 'defineSalary') {
+        await Service.defineEmployeeSalary(JSON.parse(text(form, 'definition')));
+      } else if (intent === 'refreshApprovalRouting') {
         const requestKind = z.enum(['leave', 'loan', 'reimbursement']).parse(kind);
         await Service.refreshRequestRouting(
           requestKind,
