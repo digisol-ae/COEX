@@ -1,6 +1,6 @@
 {
-  "version": "2026.11.26",
-  "updated": "26 November 2026",
+  "version": "2026.12.03",
+  "updated": "2026-12-03",
   "title": "Worktello field guide",
   "chapters": [
     {
@@ -1789,36 +1789,31 @@
       "roles": [
         "Admin"
       ],
-      "intro": "PR94 merges tenant SaaS controls, plans and module restrictions. Deployment and authenticated acceptance remain pending.",
+      "intro": "Tenant plans, module controls and approval-based trial applications are deployed according to the dated release records.",
       "steps": [
         {
           "title": "Review tenant controls",
-          "text": "Use the tenant administration controls for plans and module availability after the controlled release is deployed."
+          "text": "Use tenant administration to manage plans and available modules. Customer portals remain scoped to their tenant and verified contact."
         },
         {
-          "title": "Keep trial registration closed",
-          "text": "Public trial registration defaults to closed until the owner configures and enables it."
-        },
-        {
-          "title": "Respect release prerequisites",
-          "text": "Commercial and provisioning operations require MongoDB transactions. The recorded standalone production database needs administrator preparation before deployment."
+          "title": "Apply for a trial",
+          "text": "Public trial applications are open. Verify the application email; platform-owner approval is mandatory before access is provisioned. Payments and automatic registration remain deferred."
         }
       ],
       "notes": [
-        "Release notes record 877 passing tests, type checks, build, lint and formatting. This is source validation; no live workflow acceptance is claimed.",
-        "Customer portals are tenant scoped. Verify the intended customer and tenant during acceptance."
+        "The 26 November release records isolated tests and protected live reads; the owner confirmed registration email delivery. This documentation run did not repeat live acceptance."
       ],
       "sources": [
         [
-          "SaaS release handover",
-          "../../ai/RELEASE-2026-11-25-SAAS.md"
+          "Backlog release and acceptance",
+          "../../ai/RELEASE-2026-11-26-BACKLOG.md"
         ]
       ],
       "images": [],
       "related": [
         "access"
       ],
-      "status": "Merged; deployment blocked by transaction prerequisite"
+      "status": "Deployed; acceptance limits recorded in release handovers"
     },
     {
       "id": "workspace-access",
@@ -1879,6 +1874,162 @@
         "spaces"
       ],
       "status": "Live; verified applications require owner approval"
+    },
+    {
+      "id": "website-manager",
+      "title": "Manage the public website",
+      "group": "Administration",
+      "roles": [
+        "Admin"
+      ],
+      "intro": "Active platform owners manage website content in the separate Website Manager.",
+      "steps": [
+        {
+          "title": "Open Website Manager",
+          "text": "Open /website-manager with an active platform-owner account. Choose a section and edit its draft."
+        },
+        {
+          "title": "Preview and publish",
+          "text": "Preview the draft in the separate website renderer, then explicitly publish when ready. Use restore history when a previous publication is needed. Private raster uploads are managed through the editor."
+        }
+      ],
+      "notes": [
+        "Management access is enforced server-side for active platform owners. The public website has a separate renderer; application access remains in Worktello.",
+        "Dated release records report owner desktop/mobile preview acceptance and public health checks. No production content was saved or published as a test in this documentation run."
+      ],
+      "sources": [
+        [
+          "Website editor release",
+          "../../ai/RELEASE-2026-11-26-WEBSITE-EDITOR.md"
+        ],
+        [
+          "Standalone manager release",
+          "../../ai/RELEASE-2026-11-26-STANDALONE-MANAGER.md"
+        ],
+        [
+          "Separate website release",
+          "../../ai/RELEASE-2026-11-27-WEBSITE-SEPARATION.md"
+        ]
+      ],
+      "images": [],
+      "related": [
+        "saas-controls"
+      ],
+      "status": "Released; dated acceptance evidence"
+    },
+    {
+      "id": "payroll",
+      "title": "Payroll setup and access",
+      "group": "Administration",
+      "roles": [
+        "Admin",
+        "Agent"
+      ],
+      "intro": "Payroll is available but remains disabled until the platform owner configures access and enables it for the tenant.",
+      "steps": [
+        {
+          "title": "Select responsible staff",
+          "text": "Open Payroll as the platform owner. Explicitly select HR users, Payroll approvers and Accounts users. Selectors start unselected; roles are not assigned by matching names."
+        },
+        {
+          "title": "Prepare tenant setup",
+          "text": "Configure employee links, salary assignments, leave policy, thresholds and approved opening data before using Payroll. Other tenants remain disabled."
+        },
+        {
+          "title": "Follow the approval flow",
+          "text": "HR prepares payroll, approvers review and Accounts records payment. When enabled, employees can view paid payslips and request leave, advances or reimbursements."
+        },
+        {
+          "title": "Read release notes",
+          "text": "Open What’s New manually from the account menu. Payroll does not automatically open the popup."
+        },
+        {
+          "title": "Enter exact fixed salaries",
+          "text": "Choose fixed calculation in Salary Structures, then enter individual component amounts in Salary History. The monthly earning total is calculated from those components. Percentage/package structures retain monthly package entry."
+        },
+        {
+          "title": "Replay Payroll guidance",
+          "text": "Eligible HR, Approver and Accounts users can restart role-specific guidance from Account Menu → Guided Walkthroughs. Skip and Finish persist per account/path. My Pay-only users are excluded."
+        },
+        {
+          "title": "Choose Payroll work",
+          "text": "Use Monthly Payroll to review a month and Salary Setup to maintain an employee total package and custom fixed or percentage components. Basic is the remaining balance. Select Behaviour and Punctuality rates explicitly."
+        },
+        {
+          "title": "Save a salary revision",
+          "text": "The simplified editor saves an immutable structure and assignment together. Revisions start at the selected month beginning and must follow the latest saved effective date. Same-date corrections and split-month proration are not available. Existing salaries were not converted."
+        },
+        {
+          "title": "Review monthly inputs and payslips",
+          "text": "Open monthly inputs when needed; review totals and next actions using existing approval and payment controls. Payslips use configured letterhead, separate financial sections, monthly and year-to-date columns, masked accounts and state-sensitive draft labels. Work-activity statistics are excluded. Zoho mapping remains pending."
+        }
+      ],
+      "notes": [
+        "Evidence: merged release records PR106–109, dated 28 November 2026. Existing owner browser checked the setup page without submitting a form. This documentation run performed no live workflow verification.",
+        "No production calculation, approval, payment, salary import or bank transfer was tested. Multi-role workflows have synthetic local QA evidence only. Zoho integration and final payslip design remain deferred.",
+        "30 November release records report deployed fixed salary entry and walkthroughs with synthetic local workflow QA and production health/privacy checks. This maintenance run did not verify production business actions."
+      ],
+      "sources": [
+        [
+          "Payroll release and acceptance limits",
+          "../../ai/RELEASE-2026-11-28-PAYROLL.md"
+        ],
+        [
+          "Fixed salary release",
+          "../../ai/RELEASE-2026-11-30-FIXED-SALARY.md"
+        ],
+        [
+          "Guided walkthrough release",
+          "../../ai/RELEASE-2026-11-30-GUIDED-WALKTHROUGHS.md"
+        ],
+        [
+          "Payroll simplification release and verification limits",
+          "../../ai/RELEASE-2026-12-01-PAYROLL-UI.md"
+        ]
+      ],
+      "images": [],
+      "related": [],
+      "status": "Dated release evidence"
+    },
+    {
+      "id": "team-work-release",
+      "title": "Focused work and account guidance",
+      "group": "Getting started",
+      "roles": [
+        "Admin",
+        "Agent"
+      ],
+      "intro": "The 29–30 November release records describe focused personal work, scoped teams and account guidance.",
+      "steps": [
+        {
+          "title": "Find personal and team work",
+          "text": "Use Overview, My Tasks and My Focus for personal work. Team and project assignments use your permitted scope; Approvals is a separate destination."
+        },
+        {
+          "title": "Replay the introduction",
+          "text": "Internal staff receive a five-step first-visit journey with persistent Skip/Finish and account-menu replay. Client portal users are excluded. What’s New remains manually opened."
+        },
+        {
+          "title": "Manage guidance",
+          "text": "Platform Owners edit, preview and publish walkthrough content in Setup → Tutorials. Workspace Admins preview published content and enable or disable tours for their workspace. Major content updates offer voluntary replay."
+        }
+      ],
+      "notes": [
+        "Dated release records report deployment acceptance. Full journey interactions were tested locally with synthetic accounts; the real account journey was left for owner review. No fresh live acceptance is claimed here."
+      ],
+      "sources": [
+        [
+          "Team work release",
+          "../../ai/RELEASE-2026-11-29-TEAM-WORK.md"
+        ],
+        [
+          "Walkthrough release",
+          "../../ai/RELEASE-2026-11-30-GUIDED-WALKTHROUGHS.md"
+        ]
+      ],
+      "images": [],
+      "related": [],
+      "status": "Dated release evidence"
     }
   ],
   "resolutions": [
