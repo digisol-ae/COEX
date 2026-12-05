@@ -8,7 +8,7 @@ import {
   getReleaseContent,
   getPublishedReleases,
 } from '@/modules/core/services/release-content.service';
-import { RELEASE_NOTES } from '@/modules/core/release-notes';
+import { RELEASE_NOTES, TEAM_TODAY_RELEASE } from '@/modules/core/release-notes';
 const context = {
   tenantId: new Types.ObjectId(),
   userId: new Types.ObjectId(),
@@ -57,4 +57,21 @@ it('allows only one concurrent first save and only one update for a shared versi
   );
   expect(updates.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
   expect((await runWithContext(context, getReleaseContent)).version).toBe(2);
+});
+
+it('adds the new manual-only release to existing tenant content without resetting acknowledgements or writing on read', async () => {
+  await ReleaseContentModel.create({
+    tenantId: context.tenantId,
+    version: 3,
+    entries: [{ draft, published: draft, revision: 'custom-revision' }],
+  });
+  const state = await runWithContext(context, getReleaseContent);
+  expect(state.entries[0].published).toEqual(TEAM_TODAY_RELEASE);
+  expect((await runWithContext(context, getPublishedReleases)).releases[0]).toEqual(
+    TEAM_TODAY_RELEASE,
+  );
+  expect(state.entries[1].revision).toBe('custom-revision');
+  expect((await ReleaseContentModel.findOne({ tenantId: context.tenantId }))!.entries).toHaveLength(
+    1,
+  );
 });

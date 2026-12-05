@@ -9,7 +9,7 @@ import {
   acknowledgeReleaseJourney,
 } from '@/modules/core/services/release-journey.service';
 import { getPublishedReleases } from '@/modules/core/services/release-content.service';
-import { MAJOR_RELEASE } from '@/modules/core/release-notes';
+import { MAJOR_RELEASE, TEAM_TODAY_RELEASE } from '@/modules/core/release-notes';
 const tenantId = new Types.ObjectId(),
   otherTenant = new Types.ObjectId(),
   actorId = new Types.ObjectId(),
@@ -81,8 +81,9 @@ it('includes the platform major announcement alongside tenant-authored notes wit
     ],
   });
   const notes = await within(getPublishedReleases);
-  expect(notes.releases[0].id).toBe(MAJOR_RELEASE.id);
-  expect(notes.releases[1].id).toBe('custom');
-  expect(notes.latestId).toBe(MAJOR_RELEASE.id);
+  expect(notes.releases[0].id).toBe(TEAM_TODAY_RELEASE.id);
+  expect(notes.releases[1].id).toBe(MAJOR_RELEASE.id);
+  expect(notes.releases[2].id).toBe('custom');
+  expect(notes.latestId).toBe(TEAM_TODAY_RELEASE.id);
   expect((await ReleaseContentModel.findOne({ tenantId }))?.version).toBe(1);
 });

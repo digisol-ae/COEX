@@ -9,12 +9,14 @@ export function SettingsDrawer({
   summary,
   open,
   onClose,
+  closeLabel = 'Close settings',
 }: {
   title: string;
   children: ReactNode;
   summary?: ReactNode;
   open?: boolean;
   onClose?: () => void;
+  closeLabel?: string;
 }) {
   const inSetup = useSetupWorkspace();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -69,11 +71,7 @@ export function SettingsDrawer({
             <h2 id={titleId} className="font-semibold">
               {title}
             </h2>
-            <IconButton
-              icon="close"
-              label="Close settings"
-              onClick={() => dialog.current?.close()}
-            />
+            <IconButton icon="close" label={closeLabel} onClick={() => dialog.current?.close()} />
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
         </div>

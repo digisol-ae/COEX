@@ -6,6 +6,7 @@ import { clsx } from 'clsx';
 import { Button, Card, CardSection, Notice } from '@/components/ui';
 import { expandCannedReply, type ReplyContext } from '@coex/shared/tickets/canned-reply-text';
 import type { CannedReplySummary } from '@/modules/tickets/services/canned-reply.service';
+import { PostUpdateButton } from '@/components/ui/post-update-button';
 import { MentionTextarea, type MentionPerson } from '@/components/ui/mention-textarea';
 import type { CollaboratorOption } from '@coex/shared/tickets/collaborators';
 import { replyAction, type SupportFormState } from '../../actions';
@@ -236,9 +237,13 @@ export function ReplyBox({
           {state.error ? <Notice tone="alert">{state.error}</Notice> : null}
 
           <div className="flex items-center gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Sending' : isInternal ? 'Add internal note' : 'Send reply'}
-            </Button>
+            {isInternal ? (
+              <PostUpdateButton pending={pending} label="Post internal note" />
+            ) : (
+              <Button type="submit" disabled={pending}>
+                {pending ? 'Sending' : 'Send reply'}
+              </Button>
+            )}
 
             <p className="text-[11px] text-[var(--color-ink-subtle)]">
               {isInternal

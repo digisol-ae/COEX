@@ -1032,6 +1032,7 @@ it('alerts only the new subtask assignee after a changed assignment', async () =
           'Subtask: Review the result',
           expect.stringContaining(`/tasks/${taskId}`),
         ]),
+        { evenIfSelf: true, sourceModule: 'tasks' },
       );
       expect(String((await getTask(taskId))!.subtasks[0].assigneeId)).toBe(String(strangerId));
       await setSubtaskAssignee(taskId, subtaskId, String(strangerId));

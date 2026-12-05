@@ -1,3 +1,5 @@
+import { TodayCommitments } from '../team/overview/today';
+import { loadDailyCommitments } from '@/modules/tasks/services/daily-commitment.service';
 import { loadMyFocus } from '@/modules/tasks/services/desk-focus.service';
 import { DeskTaskRows, MyFocus } from './focused-work';
 import { DeskIcon } from '@/components/ui/desk-icon';
@@ -7,10 +9,8 @@ import { listTasks } from '@/modules/tasks/services/task.service';
 import { listSpaces } from '@/modules/tasks/services/space.service';
 import { listStaffUsers } from '@/modules/core/services/staff.service';
 import { getRunningTimer } from '@/modules/time/services/time.service';
-import { listMyDeskHistory, loadMyDesk } from '@/modules/tasks/services/desk.service';
+import { listMyDeskHistory } from '@/modules/tasks/services/desk.service';
 import { PageHeader } from '@/components/ui';
-import { MyDesk } from '../dashboard/my-desk';
-import { TaskList } from '../tasks/task-list';
 import { MyDeskTabs } from './my-desk-tabs';
 
 export const metadata = { title: 'My Desk · Worktello' };
@@ -25,7 +25,7 @@ export default async function MyDeskPage({
   const view = params.view === 'history' ? 'history' : 'today';
   const data = await asUser(user, async () => ({
     focus: await loadMyFocus(),
-    desk: await loadMyDesk(),
+    daily: await loadDailyCommitments(true),
     history: await listMyDeskHistory(),
     assignedTasks: await listTasks({
       assigneeId: user.id,
@@ -60,7 +60,6 @@ export default async function MyDeskPage({
         .map((task) => [task.id, task]),
     ).values(),
   ];
-  const columnsBySpace = Object.fromEntries(data.spaces.map((space) => [space.id, space.statuses]));
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
@@ -84,6 +83,7 @@ export default async function MyDeskPage({
         today={
           <>
             <div className="space-y-6">
+              <TodayCommitments data={data.daily} personal />
               <MyFocus
                 tasks={data.focus.tasks.filter((task) => !task.isClosed)}
                 projects={data.focus.projects}
@@ -105,30 +105,6 @@ export default async function MyDeskPage({
                 ) : null}
               </section>
             </div>
-            {data.desk.tasks.length ? (
-              <details className="mt-6 rounded-lg border border-[var(--color-line)] p-4">
-                <summary className="cursor-pointer font-semibold">Today&apos;s commitments</summary>
-                <MyDesk
-                  confirmedToday={data.history.some((item) => item.workDate === officeDate())}
-                  tasks={data.desk.tasks}
-                  score={data.desk.score}
-                >
-                  {data.desk.tasks.length ? (
-                    <TaskList
-                      tasks={data.desk.tasks}
-                      users={data.users.map(({ id, name }) => ({ id, name }))}
-                      columnsBySpace={columnsBySpace}
-                      canManage={user.permissions.includes('task.manage')}
-                      runningTaskId={
-                        data.runningTimer?.kind === 'task' ? data.runningTimer.itemId : null
-                      }
-                      deskActionLabel="Remove"
-                      hideAssignees
-                    />
-                  ) : null}
-                </MyDesk>
-              </details>
-            ) : null}
           </>
         }
       />

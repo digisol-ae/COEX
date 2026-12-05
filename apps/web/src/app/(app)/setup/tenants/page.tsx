@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { PlanCatalogue } from './plan-catalogue';
 import { listSubscriptionPlans } from '@/modules/core/services/plan-catalogue.service';
 import { asUser, requirePermission } from '@/lib/session';
@@ -68,7 +69,7 @@ export default async function TenantsPage() {
                 <Td>
                   {tenant.plan ?? 'Unassigned'}
                   <br />
-                  {tenant.accessEndsAt?.toLocaleDateString('en-GB', { timeZone: 'UTC' }) ?? '—'}
+                  {(tenant.accessEndsAt ? appDate(tenant.accessEndsAt, 'UTC') : undefined) ?? '—'}
                 </Td>
                 <Td>
                   <Badge tone={tenant.access === 'allowed' ? 'ok' : 'warn'}>
@@ -79,7 +80,7 @@ export default async function TenantsPage() {
                 </Td>
                 <Td className="text-[var(--color-ink-muted)]">
                   {tenant.commercialStatus === 'trialing'
-                    ? (tenant.trialEndsAt?.toLocaleDateString('en-GB', { timeZone: 'UTC' }) ?? '—')
+                    ? ((tenant.trialEndsAt ? appDate(tenant.trialEndsAt, 'UTC') : undefined) ?? '—')
                     : '—'}
                 </Td>
                 <Td>

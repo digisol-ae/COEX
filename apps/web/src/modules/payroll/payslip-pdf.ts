@@ -1,3 +1,4 @@
+import { formatMonth as appMonth } from '@coex/shared/core/date-format';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { amountInWords } from '@coex/shared/payroll/payslip-html';
 import type { Payslip } from '@coex/shared/payroll/engine';
@@ -63,7 +64,7 @@ export async function renderSalaryPdf(input: {
   const footer = () => {
     page.drawLine({ start: { x: 40, y: 43 }, end: { x: 555, y: 43 }, thickness: 0.6, color: line });
     text(
-      `Ref ${slip.period}/${slip.employeeCode} | ${input.status.toUpperCase()}`,
+      `Ref ${appMonth(slip.period)}/${slip.employeeCode} | ${input.status.toUpperCase()}`,
       40,
       28,
       8,
@@ -77,7 +78,7 @@ export async function renderSalaryPdf(input: {
     page = pdf.addPage([595, 842]);
     y = 794;
     text('Payslip continued', 40, y, 14, true);
-    right(`${slip.employeeCode} | ${slip.period}`, 555, y);
+    right(`${slip.employeeCode} | ${appMonth(slip.period)}`, 555, y);
     y -= 36;
   };
   const ensure = (height: number) => {
@@ -109,11 +110,7 @@ export async function renderSalaryPdf(input: {
   y = Math.min(y - 15, 720);
   page.drawLine({ start: { x: 40, y }, end: { x: 555, y }, thickness: 2, color: accent });
   y -= 26;
-  const month = new Date(`${slip.period}-01T00:00:00Z`).toLocaleDateString('en-GB', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const month = appMonth(slip.period);
   text(`Salary slip | ${month}`, 40, y, 14, true);
   y -= 22;
   if (!['approved', 'paid', 'locked'].includes(input.status)) {

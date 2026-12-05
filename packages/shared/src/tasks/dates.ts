@@ -1,3 +1,4 @@
+import { formatDate, formatTimestamp } from '../core/date-format';
 import { officeInstant } from './office-day';
 
 /**
@@ -50,35 +51,11 @@ export function toDateTimeInput(value: Date | string | null | undefined): string
   return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
 }
 
-/** Short form for lists: 21 Sep 09:00, with the year only when it is not this one. */
+/** All task timestamps use the shared day-month-year format in office time. */
 export function formatDateTime(value: Date | string | null | undefined): string {
-  if (!value) return '';
-
-  const date = typeof value === 'string' ? new Date(value) : value;
-  if (Number.isNaN(date.getTime())) return '';
-
-  const year = (instant: Date) =>
-    new Intl.DateTimeFormat('en-GB', { timeZone: TASK_TIME_ZONE, year: 'numeric' }).format(instant);
-  const sameYear = year(date) === year(new Date());
-
-  return date.toLocaleString('en-GB', {
-    timeZone: TASK_TIME_ZONE,
-    day: 'numeric',
-    month: 'short',
-    year: sameYear ? undefined : 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatTimestamp(value, TASK_TIME_ZONE);
 }
 
-/** Phone task cards need a date that never steals space from the task title. */
 export function formatCompactDate(value: Date | string | null | undefined): string {
-  if (!value) return '';
-  const date = typeof value === 'string' ? new Date(value) : value;
-  if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: TASK_TIME_ZONE,
-    day: '2-digit',
-    month: '2-digit',
-  }).format(date);
+  return formatDate(value, TASK_TIME_ZONE);
 }

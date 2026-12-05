@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { Badge } from '@/components/ui';
 import { leaveCoverLabel } from '@/modules/payroll/leave-cover-labels';
 import { PayrollForm } from './action-form';
@@ -30,7 +31,7 @@ export function LeaveRequestSummary({
     >
       <div className="flex flex-wrap justify-between gap-2">
         <strong>
-          {String(row.from)} → {String(row.to)}
+          {appDate(String(row.from))} → {appDate(String(row.to))}
         </strong>
         <Badge>{String(row.status)}</Badge>
       </div>

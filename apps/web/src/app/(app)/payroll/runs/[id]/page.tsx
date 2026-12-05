@@ -1,3 +1,4 @@
+import { formatMonth as appMonth } from '@coex/shared/core/date-format';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
@@ -31,7 +32,7 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
   return (
     <>
       <PageHeader
-        title={`Payroll · ${run.period} · ${run.currency}`}
+        title={`Payroll · ${appMonth(run.period)} · ${run.currency}`}
         description="Calculate, review, independently approve, then record payment and lock."
       />
       <div className="flex flex-wrap items-center gap-4 text-sm">

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatTimestamp as appTimestamp } from '@coex/shared/core/date-format';
 import { Fragment, useActionState, useState } from 'react';
 import {
   Badge,
@@ -105,7 +106,7 @@ export function Timeline({
                   </div>
 
                   <p className="mt-1 text-xs text-[var(--color-ink-subtle)]">
-                    {new Date(entry.occurredAt).toLocaleString('en-GB')} · {entry.actorName}
+                    {appTimestamp(new Date(entry.occurredAt))} · {entry.actorName}
                   </p>
 
                   {entry.body ? (

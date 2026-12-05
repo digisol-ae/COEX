@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardSection, Notice } from '@/components/ui';
@@ -52,8 +53,8 @@ export function ArchivedSpaces({
                 <span className="min-w-0">
                   <span className="block truncate text-[var(--color-ink)]">{space.name}</span>
                   <span className="text-xs text-[var(--color-ink-subtle)]">
-                    Archived {new Date(space.archivedAt).toLocaleDateString('en-GB')} with{' '}
-                    {space.taskCount} task{space.taskCount === 1 ? '' : 's'}
+                    Archived {appDate(new Date(space.archivedAt))} with {space.taskCount} task
+                    {space.taskCount === 1 ? '' : 's'}
                   </span>
                 </span>
                 {canManage ? (

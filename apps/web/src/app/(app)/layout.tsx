@@ -12,7 +12,7 @@ import { redirect } from 'next/navigation';
 import { FloatingTutorial } from '@/modules/tutorials/floating-tutorial';
 import { ModuleContext } from '@/components/navigation/module-context';
 import { DeskProvider } from '@/components/tasks/desk-task-button';
-import { listDeskTaskIds } from '@/modules/tasks/services/desk.service';
+import { listDailyTaskIds } from '@/modules/tasks/services/daily-commitment.service';
 import { asUser, requireStaffUser as requireUser } from '@/lib/session';
 import { getRunningTimer } from '@/modules/time/services/time.service';
 import { countMyOpenTasks, listTasks } from '@/modules/tasks/services/task.service';
@@ -33,6 +33,7 @@ import { orderGroups, visibleGroups } from '@/components/navigation/navigation';
 import { getNavigationOrder } from '@/modules/core/services/user.service';
 import { ToastProvider } from '@/components/ui/toast';
 import { GlobalTooltip } from '@/components/ui/global-tooltip';
+import { StaffNotifications } from '@/components/navigation/staff-notifications';
 import { BrowserNotifications } from '@/components/navigation/browser-notifications';
 
 /**
@@ -65,7 +66,7 @@ export default async function AppLayout({
       assignedIds: user.permissions.includes('task.read.own')
         ? (await listTasks({ assigneeId: user.id, includeClosed: true })).map((task) => task.id)
         : [],
-      deskIds: user.permissions.includes('task.read.own') ? await listDeskTaskIds() : [],
+      deskIds: user.permissions.includes('task.read.own') ? await listDailyTaskIds() : [],
       timer: user.permissions.includes('task.read.own') ? await getRunningTimer() : null,
       order: await getNavigationOrder(),
       counts: {
@@ -142,6 +143,7 @@ export default async function AppLayout({
                     ticket={user.permissions.includes('ticket.manage')}
                     lead={user.permissions.includes('lead.manage')}
                   />
+                  <StaffNotifications />
                   <ThemeMenu current={user.theme} />
 
                   <UserMenu

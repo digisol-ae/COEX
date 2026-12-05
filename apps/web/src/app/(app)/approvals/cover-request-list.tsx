@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import type { LeaveCoverAssignment } from '@/modules/payroll/services/payroll.service';
 import { leaveCoverLabel } from '@/modules/payroll/leave-cover-labels';
 import { CardSection, Notice } from '@/components/ui';
@@ -13,7 +14,7 @@ export function CoverRequestList({ requests }: { requests: LeaveCoverAssignment[
         >
           <CardSection title={request.employeeName}>
             <p className="font-medium">
-              {request.from} → {request.to}
+              {appDate(request.from)} → {appDate(request.to)}
             </p>
             <p className="mt-1 text-sm">
               Leave: {request.leaveStatus} · {leaveCoverLabel(request.coverStatus)}

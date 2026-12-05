@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { clsx } from 'clsx';
 import { Card, EmptyState } from '@/components/ui';
 import { TASK_TIME_ZONE } from '@coex/shared/tasks/dates';
@@ -44,13 +45,7 @@ export function Conversation({
   }
 
   // Day and time are office time, like every other time in COEX (shared/tasks/dates).
-  const dayOf = (value: Date | string) =>
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: TASK_TIME_ZONE,
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(value));
+  const dayOf = (value: Date | string) => appDate(new Date(value), TASK_TIME_ZONE);
   const timeOf = (value: Date | string) =>
     new Intl.DateTimeFormat('en-GB', {
       timeZone: TASK_TIME_ZONE,

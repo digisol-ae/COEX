@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import styles from './focused-work.module.css';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
@@ -33,7 +34,7 @@ export function DeskTaskRows({
               dateTime={new Date(task.endAt).toISOString()}
             >
               {task.isOverdue && !task.isClosed ? 'Overdue · ' : ''}
-              {new Date(task.endAt).toLocaleDateString('en-GB')}
+              {appDate(new Date(task.endAt))}
             </time>
           ) : null}
           <DeskFocusButton kind="task" itemId={task.id} compact />
@@ -167,7 +168,7 @@ export function MyFocus({
                             dateTime={new Date(task.endAt).toISOString()}
                           >
                             {task.isOverdue ? 'Overdue · ' : 'Due '}
-                            {new Date(task.endAt).toLocaleDateString('en-GB')}
+                            {appDate(new Date(task.endAt))}
                           </time>
                         ) : null}
                       </div>

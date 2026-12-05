@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarInput } from '@/components/ui/calendar-input';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clsx } from 'clsx';
@@ -276,7 +277,7 @@ export function SchedulePicker({
 
           <label className="mt-2 block text-[11px] text-[var(--color-ink-subtle)]">
             Starts
-            <input
+            <CalendarInput
               type="datetime-local"
               defaultValue={toDateTimeInput(startAt)}
               onChange={(event) =>
@@ -288,7 +289,7 @@ export function SchedulePicker({
 
           <label className="mt-1.5 block text-[11px] text-[var(--color-ink-subtle)]">
             Ends
-            <input
+            <CalendarInput
               type="datetime-local"
               defaultValue={toDateTimeInput(endAt)}
               onChange={(event) =>

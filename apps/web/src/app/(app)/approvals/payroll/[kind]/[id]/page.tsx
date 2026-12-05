@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { notFound } from 'next/navigation';
 import { asUser, requirePermission } from '@/lib/session';
 import { routedRequestDetails } from '@/modules/payroll/services/approval-policy.service';
@@ -24,7 +25,11 @@ export default async function PayrollRequestApproval({
       />
       <Card>
         <div className="space-y-3 p-5">
-          <p>{kind === 'leave' ? `${detail.from} → ${detail.to}` : `Amount: ${detail.amount}`}</p>
+          <p>
+            {kind === 'leave'
+              ? `${appDate(detail.from)} → ${appDate(detail.to)}`
+              : `Amount: ${detail.amount}`}
+          </p>
           <p>Approval routing: {detail.routing?.route ?? 'Existing HR policy'}</p>
           {kind === 'leave' && (
             <>

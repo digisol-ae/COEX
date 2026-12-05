@@ -1,3 +1,4 @@
+import { formatTimestamp as appTimestamp } from '@coex/shared/core/date-format';
 import { asUser, requirePermission } from '@/lib/session';
 import { connectToDatabase } from '@/lib/db';
 import { getContext } from '@/lib/tenant-context';
@@ -62,7 +63,7 @@ export default async function AuditPage() {
                   ])}
                 >
                   <Td className="whitespace-nowrap text-[var(--color-ink-muted)]">
-                    {entry.at.toLocaleString('en-GB')}
+                    {appTimestamp(entry.at)}
                   </Td>
                   <Td>
                     <Badge tone={ALERT_ACTIONS.has(entry.action) ? 'alert' : 'neutral'}>

@@ -13,6 +13,7 @@ import type { ComponentProps, ReactNode } from 'react';
  */
 
 export type IconName =
+  | 'grid'
   | 'status'
   | 'priority'
   | 'queue'
@@ -48,6 +49,14 @@ export type IconName =
   | 'search';
 
 const PATHS: Record<Exclude<IconName, 'clockAdd' | 'share'>, ReactNode> = {
+  grid: (
+    <>
+      <rect x="2" y="2" width="4.5" height="4.5" rx=".7" />
+      <rect x="9.5" y="2" width="4.5" height="4.5" rx=".7" />
+      <rect x="2" y="9.5" width="4.5" height="4.5" rx=".7" />
+      <rect x="9.5" y="9.5" width="4.5" height="4.5" rx=".7" />
+    </>
+  ),
   status: (
     <>
       <circle cx="8" cy="8" r="5.5" />

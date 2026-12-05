@@ -52,6 +52,8 @@ const userSchema = new Schema(
     ticketOrder: { type: [String], default: [] },
 
     /** The person's colour theme, on the account so it follows them across devices. */
+    teamTodayView: { type: String, enum: ['cards', 'list'], default: null },
+
     theme: { type: String, enum: ['sunset', 'light', 'dark'], default: 'sunset' },
 
     /** The newest What's new release this person ticked "I understand" on. */
@@ -68,6 +70,13 @@ const userSchema = new Schema(
 );
 
 userSchema.index({ tenantId: 1, email: 1 }, { unique: true });
+
+if (models.User && !models.User.schema.path('teamTodayView')) {
+  models.User.schema.add({
+    teamTodayView: { type: String, enum: ['cards', 'list'], default: null },
+  });
+  models.User.recompileSchema();
+}
 
 export type User = InferSchemaType<typeof userSchema>;
 

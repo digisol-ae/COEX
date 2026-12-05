@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
 import { listStaffUsers } from '@/modules/core/services/staff.service';
@@ -61,7 +62,7 @@ export default async function AllTimesheetsPage({
               Previous week
             </Link>
             <span className="text-[var(--color-ink-muted)]">
-              {weekStart.toLocaleDateString('en-GB')} to {weekEnd.toLocaleDateString('en-GB')}
+              {appDate(weekStart)} to {appDate(weekEnd)}
             </span>
             <Link
               href={`/time/all?week=${toDateKey(nextWeek)}`}
@@ -82,13 +83,7 @@ export default async function AllTimesheetsPage({
               <tr>
                 <Th>Person</Th>
                 {days.map((day) => (
-                  <Th key={toDateKey(day)}>
-                    {day.toLocaleDateString('en-GB', {
-                      weekday: 'short',
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                  </Th>
+                  <Th key={toDateKey(day)}>{appDate(day)}</Th>
                 ))}
                 <Th>Total</Th>
                 <Th>Billable</Th>

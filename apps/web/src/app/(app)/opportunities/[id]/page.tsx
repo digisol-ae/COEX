@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { DetailPopup } from '@/components/ui/detail-popup';
 import { notFound } from 'next/navigation';
 import { asUser, requirePermission } from '@/lib/session';
@@ -207,7 +208,7 @@ export default async function OpportunityPage({
                         {row.action.replace('opportunity.', '').replace('_', ' ')}
                       </span>{' '}
                       <span className="text-[var(--color-ink-subtle)]">
-                        by {row.actorName} on {row.at.toISOString().slice(0, 10)}
+                        by {row.actorName} on {appDate(row.at)}
                       </span>
                       {row.changes.length ? (
                         <ul className="ml-4 list-disc text-[var(--color-ink-muted)]">

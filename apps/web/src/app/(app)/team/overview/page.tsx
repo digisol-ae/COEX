@@ -1,3 +1,5 @@
+import { TodayCommitments } from './today';
+import { loadDailyCommitments } from '@/modules/tasks/services/daily-commitment.service';
 import { MemberList } from '../member-list';
 import { officeDate } from '@coex/shared/tasks/office-day';
 import { TeamOverviewTabs } from '@/components/navigation/team-overview-tabs';
@@ -11,11 +13,43 @@ import { Card, CardSection, EmptyState, PageHeader } from '@/components/ui';
 export const metadata = { title: 'Team Overview · Worktello' };
 
 /** Team summaries are separate from the employee's personal My Work context. */
-export default async function TeamOverviewPage() {
+export default async function TeamOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
   const user = await requireUser();
   const seesTasks =
     user.permissions.includes('task.read.all') || (await asUser(user, hasTeamLeadership));
   const seesTickets = user.permissions.includes('ticket.read.all');
+  if ((await searchParams).view !== 'overview') {
+    const today = seesTasks ? await asUser(user, () => loadDailyCommitments()) : null;
+    return (
+      <div className="mx-auto max-w-5xl">
+        <PageHeader
+          title="Team Overview"
+          description="Daily commitments, progress and recorded work across your reporting scope."
+          action={
+            user.permissions.includes('timesheet.read.all') ? (
+              <Link href="/time/activity" className="text-sm underline underline-offset-4">
+                Activity report
+              </Link>
+            ) : undefined
+          }
+        />
+        <TeamOverviewTabs
+          active="today"
+          showActivity={user.permissions.includes('timesheet.read.all')}
+        />
+        {today ? (
+          <TodayCommitments data={today} />
+        ) : (
+          <EmptyState message="Team summaries are available to people with team reporting access." />
+        )}
+      </div>
+    );
+  }
+
   const { data, desk } = await asUser(user, async () => ({
     data: seesTasks ? await loadDashboard({}) : null,
     desk: seesTickets ? await loadTeamDeskSnapshot() : null,
@@ -41,6 +75,13 @@ export default async function TeamOverviewPage() {
       <PageHeader
         title="Team Overview"
         description="Workload, project progress and support priorities within your reporting access."
+        action={
+          user.permissions.includes('timesheet.read.all') ? (
+            <Link href="/time/activity" className="text-sm underline underline-offset-4">
+              Activity report
+            </Link>
+          ) : undefined
+        }
       />
       <TeamOverviewTabs
         active="overview"

@@ -18,6 +18,7 @@ import { IconLink } from '@/components/ui/icon-button';
 import { StatusDot } from '@/components/ui/pill';
 import { formatMinutes } from '@coex/shared/time/week';
 import { formatDateTime } from '@coex/shared/tasks/dates';
+import { PostUpdateButton } from '@/components/ui/post-update-button';
 import { MentionTextarea, type MentionPerson } from '@/components/ui/mention-textarea';
 import type { TaskOrigin, TaskSummary } from '@/modules/tasks/services/task.service';
 import { TaskOriginSummary } from './task-origin-summary';
@@ -434,9 +435,7 @@ export function TaskPanel({
                       disabled={commentPending}
                     />
                   </div>
-                  <Button type="submit" variant="secondary" disabled={commentPending}>
-                    {commentPending ? 'Posting' : 'Post'}
-                  </Button>
+                  <PostUpdateButton pending={commentPending} variant="secondary" />
                 </form>
               ) : null}
               {commentState.error ? <Notice tone="warn">{commentState.error}</Notice> : null}

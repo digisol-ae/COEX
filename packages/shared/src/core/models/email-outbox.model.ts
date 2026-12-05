@@ -27,6 +27,7 @@ const emailOutboxSchema = new Schema(
         'ticket_assigned',
         'customer_replied',
         'task_assigned',
+        'commitment_changed',
         'task_review_requested',
         'mentioned',
         'contract_renewal',

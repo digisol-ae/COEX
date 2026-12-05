@@ -1,4 +1,8 @@
 'use client';
+import {
+  formatTimestamp as appTimestamp,
+  formatDate as appDate,
+} from '@coex/shared/core/date-format';
 import { TeamsShare } from '@/components/tasks/teams-share';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TaskControls, type TeamsTimeEntry } from './task-controls';
@@ -298,7 +302,7 @@ export function TeamsWorkspace() {
                     className="rounded-xl border border-[var(--color-line-strong)] p-4"
                   >
                     <p className="mb-2 text-sm opacity-70">
-                      {comment.authorName} · {new Date(comment.createdAt).toLocaleString()}
+                      {comment.authorName} · {appTimestamp(new Date(comment.createdAt))}
                     </p>
                     <p className="whitespace-pre-wrap break-words">{comment.body}</p>
                     {comment.attachments.length > 0 && (
@@ -404,9 +408,7 @@ export function TeamsWorkspace() {
                   <p className="text-sm">{task.assigneeNames.join(', ')}</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span>
-                      {task.endAt
-                        ? `Due ${new Date(task.endAt).toLocaleDateString()}`
-                        : 'No due date'}
+                      {task.endAt ? `Due ${appDate(new Date(task.endAt))}` : 'No due date'}
                       {task.isOverdue ? ' · Overdue' : ''}
                       {task.subtaskCount
                         ? ` · Subtasks ${task.subtasksDone}/${task.subtaskCount}`
