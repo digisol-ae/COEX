@@ -1,4 +1,4 @@
-import { TeamOverviewTabs } from '@/components/navigation/team-overview-tabs';
+import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
 import { listStaffUsers } from '@/modules/core/services/staff.service';
 import { listSpaces } from '@/modules/tasks/services/space.service';
@@ -18,7 +18,7 @@ import { ActivityFilters } from './activity-filters';
 import { ActivityTaskLink } from './activity-task-link';
 import { ShareButton } from './share-button';
 
-export const metadata = { title: 'Team activity · Worktello' };
+export const metadata = { title: 'Activity report · Worktello' };
 
 const ticketLabel = (status: string) => (STATUS_LABELS as Record<string, string>)[status] ?? status;
 
@@ -73,7 +73,7 @@ export default async function TeamActivityPage({
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader
-        title="Team Overview"
+        title="Activity report"
         titleExtra={<LiveRefresh />}
         description="Who is working on which task or support request, and the stage it is in. Based on timers and logged time."
         action={
@@ -84,7 +84,12 @@ export default async function TeamActivityPage({
         }
       />
 
-      <TeamOverviewTabs active="activity" showActivity />
+      <Link
+        href="/team/overview"
+        className="mb-4 inline-block text-sm underline underline-offset-4"
+      >
+        ← Team Overview
+      </Link>
       <ActivityFilters
         from={filter.fromDay}
         to={filter.toDay}
@@ -155,7 +160,7 @@ export default async function TeamActivityPage({
 
       <p className="mb-2 text-xs text-[var(--color-ink-subtle)]">
         {rows.length} {rows.length === 1 ? 'row' : 'rows'}
-        {working > 0 ? ` · ${working} working right now` : ''}
+        {working > 0 ? ` · ${working} timers running` : ''}
       </p>
 
       <Card>
@@ -219,7 +224,7 @@ export default async function TeamActivityPage({
                     <Td>{stage}</Td>
                     <Td>
                       {formatMinutes(row.minutes)}{' '}
-                      {row.running ? <Badge tone="ok">working now</Badge> : null}
+                      {row.running ? <Badge tone="ok">Timer running</Badge> : null}
                     </Td>
                     <Td>
                       <p>{sinceLastActive(row.lastWorkedAt, row.running)}</p>

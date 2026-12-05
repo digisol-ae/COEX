@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
 import { ganttItems, type GanttTask } from '@coex/shared/tasks/gantt-items';
 import { GANTT_DAY, scheduleRange, validSchedule } from '@coex/shared/tasks/gantt';
@@ -37,13 +38,7 @@ export async function buildGanttPDF(input: {
     blue = rgb(0.23, 0.42, 0.75),
     green = rgb(0.2, 0.5, 0.36),
     pale = rgb(0.95, 0.96, 0.98);
-  const day = (time: number) =>
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: TASK_TIME_ZONE,
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(time));
+  const day = (time: number) => appDate(new Date(time), TASK_TIME_ZONE);
   const fit = (value: string, font: PDFFont, size: number, limit: number) => {
     let text = safeText(value);
     if (font.widthOfTextAtSize(text, size) <= limit) return text;
@@ -98,18 +93,7 @@ export async function buildGanttPDF(input: {
             color: line,
             thickness: 0.5,
           });
-          text(
-            new Intl.DateTimeFormat('en-GB', {
-              timeZone: TASK_TIME_ZONE,
-              day: 'numeric',
-              month: 'short',
-            }).format(new Date(at)),
-            x + 2,
-            top + 13,
-            7,
-            regular,
-            muted,
-          );
+          text(appDate(new Date(at), TASK_TIME_ZONE), x + 2, top + 13, 7, regular, muted);
         }
       }
       const today = Date.parse(input.now);

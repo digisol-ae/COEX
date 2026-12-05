@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { ShowMore, useRecordWindow } from '@/components/ui/record-window';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -72,11 +73,7 @@ export function ReleaseManager({ initial }: { initial: ReleaseContentState }) {
             setCreating({
               id: crypto.randomUUID(),
               title: '',
-              date: new Intl.DateTimeFormat('en-GB', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              }).format(new Date()),
+              date: appDate(new Date()),
               sections: [{ heading: '', items: [''] }],
             })
           }

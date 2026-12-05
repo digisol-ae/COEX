@@ -1,3 +1,4 @@
+import { commitAssignedToday, notifySelfAssignment } from './daily-commitment.service';
 import { hasTeamLeadership, ledProjectIds } from './team-scope.service';
 import { actorHasPermission } from './access.service';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
@@ -958,7 +959,12 @@ export async function createTask(input: CreateTaskInput): Promise<string> {
     after: { number: created.number, title: created.title, space: space.name },
   });
 
-  await alertNewAssignees(created, [], created.assigneeIds.map(String));
+  await alertNewAssignees(
+    created,
+    [],
+    taskAssigneeIds((await getTask(String(created._id))) ?? created),
+  );
+  await commitAssignedToday(String(created._id));
 
   // A task against a customer belongs on that customer's timeline, which is the whole point of
   // keeping one activity collection.
@@ -1235,13 +1241,6 @@ export async function updateTask(id: string, input: UpdateTaskInput): Promise<vo
     throw new Error('The end must come after the start.');
   }
 
-  await alertNewAssignees(
-    before,
-    before.assigneeIds.map(String),
-    assigneeIds.map(String),
-    input.title.trim(),
-  );
-
   const after = await tasks().updateOne(
     { _id: before._id },
     {
@@ -1271,6 +1270,14 @@ export async function updateTask(id: string, input: UpdateTaskInput): Promise<vo
       },
     },
   );
+
+  await alertNewAssignees(
+    before,
+    before.assigneeIds.map(String),
+    assigneeIds.map(String),
+    input.title.trim(),
+  );
+  await commitAssignedToday(id);
 
   await recordAudit({
     action: 'task.updated',
@@ -1395,6 +1402,8 @@ export async function patchTask(id: string, patch: TaskPatch): Promise<void> {
     );
   }
 
+  if (patch.endAt !== undefined || patch.assigneeIds) await commitAssignedToday(id);
+
   await recordAudit({
     action: 'task.updated',
     entityType: 'Task',
@@ -1497,6 +1506,7 @@ export async function setSubtaskAssignee(
   task.lastActivityAt = new Date();
 
   await task.save();
+  await commitAssignedToday(taskId);
 
   if (assigneeId) {
     try {
@@ -1512,7 +1522,10 @@ export async function setSubtaskAssignee(
           '',
           `${appBaseUrl()}/tasks/${task._id}`,
         ],
+        { evenIfSelf: true, sourceModule: 'tasks' },
       );
+      if (assigneeId === String(getContext().userId))
+        await notifySelfAssignment(String(task._id), assigneeId);
     } catch (error) {
       console.error('Subtask alert skipped:', error instanceof Error ? error.message : error);
     }
@@ -1676,13 +1689,21 @@ async function alertNewAssignees(
   const added = afterIds.filter((id) => !beforeIds.includes(id));
   for (const userId of added) {
     try {
-      await alertStaff('task_assigned', userId, `[${task.number}] Assigned to you: ${title}`, [
-        `Task ${task.number} has been assigned to you.`,
-        '',
-        title,
-        '',
-        `${appBaseUrl()}/tasks/${task._id}`,
-      ]);
+      await alertStaff(
+        'task_assigned',
+        userId,
+        `[${task.number}] Assigned to you: ${title}`,
+        [
+          `Task ${task.number} has been assigned to you.`,
+          '',
+          title,
+          '',
+          `${appBaseUrl()}/tasks/${task._id}`,
+        ],
+        { evenIfSelf: true, sourceModule: 'tasks' },
+      );
+      if (userId === String(getContext().userId))
+        await notifySelfAssignment(String(task._id), userId);
     } catch (error) {
       console.error('Task alert skipped:', error instanceof Error ? error.message : error);
     }

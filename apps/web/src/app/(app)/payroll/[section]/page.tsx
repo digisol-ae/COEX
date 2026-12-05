@@ -1,3 +1,8 @@
+import {
+  formatDate as appDate,
+  formatDateValue as appDateValue,
+  formatMonth as appMonth,
+} from '@coex/shared/core/date-format';
 import { isFixedSalary } from '@/modules/payroll/salary-entry';
 import type { SalaryComponent } from '@coex/shared/payroll/schemas';
 import Link from 'next/link';
@@ -72,7 +77,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                         className="underline"
                         href={`/payroll/runs/${row.id}`}
                       >
-                        {String(row.period)}
+                        {appMonth(String(row.period))}
                       </Link>
                     </Td>
                     <Td>{String(row.currency)}</Td>
@@ -144,7 +149,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
               <tbody>
                 {report.costs.map((cost, index) => (
                   <tr key={index}>
-                    <Td>{cost.period}</Td>
+                    <Td>{appMonth(cost.period)}</Td>
                     <Td>{cost.department}</Td>
                     <Td>{cost.currency}</Td>
                     <Td>{cost.gross.toFixed(2)}</Td>
@@ -170,7 +175,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
               <tbody>
                 {report.balances.map((balance, index) => (
                   <tr key={index}>
-                    <Td>{balance.period}</Td>
+                    <Td>{appMonth(balance.period)}</Td>
                     <Td>{balance.employeeName}</Td>
                     <Td>{balance.leaveName}</Td>
                     <Td>{balance.days}</Td>
@@ -196,7 +201,7 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                   .filter((r) => ['approved', 'paid', 'locked'].includes(String(r.status)))
                   .map((r) => (
                     <tr key={String(r.id)}>
-                      <Td>{String(r.period)}</Td>
+                      <Td>{appMonth(String(r.period))}</Td>
                       <Td>{String(r.currency)}</Td>
                       <Td>{String(r.status)}</Td>
                       <Td>
@@ -417,7 +422,8 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
               ))}
             {rows.map((row) => (
               <p key={String(row.id)}>
-                {String(employeeName(row))} · {String(row.rate)}% · from {String(row.effectiveFrom)}
+                {String(employeeName(row))} · {String(row.rate)}% · from{' '}
+                {appDate(String(row.effectiveFrom))}
               </p>
             ))}
           </CardSection>
@@ -472,8 +478,8 @@ export default async function PayrollSection({ params }: { params: Promise<{ sec
                 <p className="my-2 text-sm text-[var(--color-ink-muted)]">
                   {[
                     row.code,
-                    row.effectiveFrom,
-                    row.from && `${row.from} → ${row.to}`,
+                    appDateValue(row.effectiveFrom),
+                    row.from && `${appDateValue(row.from)} → ${appDateValue(row.to)}`,
                     row.currency,
                     row.package != null && `Package ${row.package}`,
                     row.principal != null &&

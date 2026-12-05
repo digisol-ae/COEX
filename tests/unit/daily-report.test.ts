@@ -55,7 +55,7 @@ describe('daily report rules', () => {
       ],
       360,
     );
-    expect(summary.subject).toContain('Thursday 8 October');
+    expect(summary.subject).toContain('08-10-2026');
     expect(summary.text.indexOf('B:')).toBeLessThan(summary.text.indexOf('A:'));
     expect(summary.text).toContain('1 met it, 0 below it, 1 logged nothing');
   });

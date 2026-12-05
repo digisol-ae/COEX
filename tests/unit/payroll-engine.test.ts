@@ -539,6 +539,10 @@ describe('payslip document', () => {
     expect(doc('approved')).toMatch(/STAMP/);
     expect(doc('approved')).not.toMatch(/class="wm"/);
   });
+  it('uses compact month labels and day-month-year dates on salary documents', () => {
+    expect(doc('paid')).toContain('Nov2026');
+    expect(doc('paid')).toContain('01-01-2024');
+  });
   it('escapes names and shows YTD', () => {
     expect(doc('paid')).toContain('A &lt;b&gt;');
     expect(doc('paid')).toContain('12,000.00'); // BASIC YTD 2 × 6000

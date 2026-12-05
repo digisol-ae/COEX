@@ -1,3 +1,7 @@
+import {
+  formatTimestamp as appTimestamp,
+  formatDate as appDate,
+} from '@coex/shared/core/date-format';
 import { assertModuleAccess } from '@/modules/core/services/module-access.service';
 import { connectToDatabase } from '@/lib/db';
 import { getContext } from '@/lib/tenant-context';
@@ -17,14 +21,7 @@ import { listTeamActivity, type ActivityFilter } from './activity.service';
  * Callers check `timesheet.read.all`.
  */
 
-const formatWhen = (date: Date) =>
-  date.toLocaleString('en-GB', {
-    timeZone: 'Asia/Dubai',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+const formatWhen = (date: Date) => appTimestamp(date, 'Asia/Dubai');
 
 export async function buildReportFor(filter: ActivityFilter) {
   await assertModuleAccess('tasks');
@@ -42,7 +39,9 @@ export async function buildReportFor(filter: ActivityFilter) {
   const kinds = filter.kinds ?? ['task', 'ticket'];
 
   const periodLabel =
-    filter.fromDay === filter.toDay ? filter.fromDay : `${filter.fromDay} to ${filter.toDay}`;
+    filter.fromDay === filter.toDay
+      ? appDate(filter.fromDay)
+      : `${appDate(filter.fromDay)} to ${appDate(filter.toDay)}`;
   const filtersLabel = [
     people.length ? people.join(', ') : 'Everyone',
     kinds.length === 2 ? 'Tasks and tickets' : kinds[0] === 'task' ? 'Tasks only' : 'Tickets only',

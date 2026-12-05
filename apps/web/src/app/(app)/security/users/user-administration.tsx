@@ -1,3 +1,4 @@
+import { formatTimestamp as appTimestamp } from '@coex/shared/core/date-format';
 import { roleLabel } from '@/modules/core/role-labels';
 import { asUser, requireUserAdministrator } from '@/lib/session';
 import { listUsers } from '@/modules/core/services/user.service';
@@ -63,7 +64,7 @@ export async function UserAdministration({ customers = false }: { customers?: bo
                   <Badge tone={user.status === 'active' ? 'ok' : 'warn'}>{user.status}</Badge>
                 </Td>
                 <Td className="text-[var(--color-ink-muted)]">
-                  {user.lastSignedInAt ? user.lastSignedInAt.toLocaleString('en-GB') : 'Never'}
+                  {user.lastSignedInAt ? appTimestamp(user.lastSignedInAt) : 'Never'}
                 </Td>
                 <Td>
                   {actor.permissions.includes('user.manage') && user.id !== actor.id ? (

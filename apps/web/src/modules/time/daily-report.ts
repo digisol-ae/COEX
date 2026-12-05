@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 /**
  * The daily performance email (John, 10 Oct 2026): at nine each morning every agent is told how
  * much time they logged the working day before, and a combined summary goes to the people who
@@ -37,12 +38,7 @@ export function isWorkingDay(dayKey: string, workingDays: number[]): boolean {
 }
 
 export function dayLabel(dayKey: string): string {
-  return new Date(`${dayKey}T12:00:00Z`).toLocaleDateString('en-GB', {
-    timeZone: 'UTC',
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+  return appDate(new Date(`${dayKey}T12:00:00Z`), 'UTC');
 }
 
 export type DayOutcome = 'met' | 'below' | 'none';

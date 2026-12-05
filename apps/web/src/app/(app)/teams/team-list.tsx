@@ -1,4 +1,5 @@
 'use client';
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 
 import { useState } from 'react';
 import { Button } from '@/components/ui';
@@ -193,7 +194,7 @@ export function TeamList({
               ) : null}
               {selected.endDate ? (
                 <p className="text-sm text-[var(--color-ink-muted)]">
-                  End date: {selected.endDate}
+                  End date: {appDate(selected.endDate)}
                 </p>
               ) : null}
               <section>

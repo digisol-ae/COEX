@@ -1,3 +1,8 @@
+import {
+  formatDate as appDate,
+  formatDateValue as appDateValue,
+  formatMonth as appMonth,
+} from '@coex/shared/core/date-format';
 import { asUser, requirePermission } from '@/lib/session';
 import { Card, CardSection, PageHeader, Notice } from '@/components/ui';
 import {
@@ -60,7 +65,7 @@ export default async function MyPayPage() {
             return (
               <div className="my-3 flex flex-wrap justify-between gap-3" key={String(run.id)}>
                 <span>
-                  {String(run.period)} · {slip.currency} {slip.net.toFixed(2)}
+                  {appMonth(String(run.period))} · {slip.currency} {slip.net.toFixed(2)}
                 </span>
                 <div className="flex gap-3">
                   <a
@@ -82,7 +87,7 @@ export default async function MyPayPage() {
         </CardSection>
       </Card>
       <Card>
-        <CardSection title={`My Leave · ${currentPeriod}`}>
+        <CardSection title={`My Leave · ${appMonth(currentPeriod)}`}>
           <p>
             Leave taken:{' '}
             {summary.leave.taken.map((t) => `${t.name}: ${t.days} days`).join(', ') || 'None'}.
@@ -131,7 +136,8 @@ export default async function MyPayPage() {
             {expenses.map((expense, index) => (
               <div className="my-3" key={String(expense.id)}>
                 <p>
-                  {String(expense.category)} · {String(expense.date)} · {String(expense.status)}
+                  {String(expense.category)} · {appDate(String(expense.date))} ·{' '}
+                  {String(expense.status)}
                 </p>
                 {receipts[index].map((file) => (
                   <a
@@ -179,7 +185,7 @@ export default async function MyPayPage() {
           {[...loans, ...expenses].map((row) => (
             <p className="my-2 text-sm" key={String(row.id)}>
               {String(row.typeCode ?? row.kind ?? row.category)} ·{' '}
-              {String(row.from ?? row.startPeriod ?? row.date)} ·{' '}
+              {appDateValue(row.from ?? row.startPeriod ?? row.date)} ·{' '}
               {row.amount != null
                 ? `${employee.currency} ${row.amount}`
                 : row.principal != null

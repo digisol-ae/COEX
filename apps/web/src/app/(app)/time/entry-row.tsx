@@ -1,4 +1,8 @@
 'use client';
+import {
+  formatDate as appDate,
+  formatTimestamp as appTimestamp,
+} from '@coex/shared/core/date-format';
 import { UI_LABELS } from '@/components/ui/labels';
 
 import { DeskTaskButton } from '@/components/tasks/desk-task-button';
@@ -71,11 +75,7 @@ export function EntryRow({
   const [error, setError] = useState<string | null>(null);
   const [saving, startTransition] = useTransition();
 
-  const day = new Date(entry.workDate).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
+  const day = appDate(new Date(entry.workDate));
   const subtitle = `${day} · ${`${entry.taskNumber} ${entry.taskTitle}`.trim()}`;
 
   function openHistory() {
@@ -97,10 +97,7 @@ export function EntryRow({
     <>
       <tr className="group">
         <Td className="whitespace-nowrap text-[var(--color-ink-muted)]">
-          {new Date(entry.workDate).toLocaleDateString('en-GB', {
-            weekday: 'short',
-            day: 'numeric',
-          })}
+          {appDate(new Date(entry.workDate))}
         </Td>
 
         <Td>
@@ -313,13 +310,7 @@ export function EntryRow({
               {history.map((row) => (
                 <li key={row.id} className="border-l-2 border-[var(--color-line)] pl-3 text-sm">
                   <p className="text-xs text-[var(--color-ink-subtle)] tabular-nums">
-                    {new Date(row.at).toLocaleString('en-GB', {
-                      day: 'numeric',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}{' '}
-                    ·{' '}
+                    {appTimestamp(new Date(row.at))} ·{' '}
                     <span className="font-medium text-[var(--color-ink-muted)]">
                       {row.actorName}
                     </span>

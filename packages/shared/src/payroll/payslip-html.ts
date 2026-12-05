@@ -1,3 +1,5 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
+import { formatMonth as appMonth } from '@coex/shared/core/date-format';
 // Payslip HTML (print-ready A4). Based on DigiSol's original payslip (July 2025),
 // with fixes: amounts and YTD in their own columns, totals filled, pay period dates,
 // paid/LOP days from the engine, reimbursements separated, amount in words with fils,
@@ -124,17 +126,8 @@ const esc = (s: string) =>
   );
 const money = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const dmy = (iso?: string) => {
-  if (!iso) return '—';
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]} ${y}`;
-};
-const monthName = (period: string) =>
-  new Date(`${period}-01T00:00:00Z`).toLocaleString('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+const dmy = (iso?: string) => (iso ? appDate(iso.slice(0, 10)) : '—');
+const monthName = (period: string) => appMonth(new Date(`${period}-01T00:00:00Z`), 'UTC');
 
 export function renderPayslipHtml(d: PayslipDocInput): string {
   const { payslip: p, employee: e, branding: b } = d;

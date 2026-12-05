@@ -1,3 +1,5 @@
+import { addCommitment, changeCommitment } from './daily-commitment.service';
+import { DailyCommitmentModel } from '@coex/shared/tasks/models/daily-commitment.model';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { assertModuleAccess } from '@/modules/core/services/module-access.service';
 import { connectToDatabase } from '@/lib/db';
@@ -34,12 +36,20 @@ export async function setDeskTaskSelected(taskId: string, selected: boolean) {
   const context = getContext();
   const filter = { tenantId: context.tenantId, userId: context.userId, taskId: toObjectId(taskId) };
   if (!selected) {
+    const commitment = await DailyCommitmentModel.findOne({ ...filter, workDate: officeDate() });
+    if (commitment)
+      await changeCommitment({
+        id: String(commitment._id),
+        revision: commitment.revision,
+        action: 'remove',
+      });
     await DeskEntryModel.deleteMany(filter);
     return;
   }
   const task = await getTask(taskId);
   if (!task || !taskAssigneeIds(task).includes(String(context.userId)))
     throw new Error('Only a task assigned to you can be put on your desk.');
+  await addCommitment(taskId, String(context.userId));
   await DeskEntryModel.updateOne(filter, { $setOnInsert: filter }, { upsert: true });
 }
 

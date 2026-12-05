@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { parallel } from '@/lib/parallel';
 import { listContracts } from '@/modules/crm/services/contract.service';
 import { CustomerDrawer } from './customer-drawer';
@@ -191,7 +192,8 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       </Link>
                       <div className="text-xs text-[var(--color-ink-muted)]">
                         {service.type === 'subscription' ? 'Subscription' : 'Contractual'} ·{' '}
-                        {service.status} · {service.startDate} to {service.endDate}
+                        {service.status} · {appDate(service.startDate)} to{' '}
+                        {appDate(service.endDate)}
                       </div>
                     </div>
                     <div className="text-right">

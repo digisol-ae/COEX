@@ -1,4 +1,5 @@
 'use client';
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { useActionState, useState } from 'react';
 import { Button, Card, CardSection, Field, Input, Notice, Badge } from '@/components/ui';
 import { registrationSettingsAction, reviewApplicationAction } from './actions';
@@ -67,8 +68,7 @@ function ApplicationReview({ application }: { application: Application }) {
       <p className="text-sm text-[var(--color-ink-muted)]">
         {application.adminName} · {application.email}
         <br />
-        Workspace identifier: {application.slug} ·{' '}
-        {new Date(application.createdAt).toLocaleDateString('en-GB')}
+        Workspace identifier: {application.slug} · {appDate(new Date(application.createdAt))}
       </p>
       {application.status === 'pending' ? (
         <form action={action} className="space-y-3">

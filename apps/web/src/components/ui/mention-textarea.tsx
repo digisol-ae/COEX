@@ -111,6 +111,10 @@ export function MentionTextarea({
     onKeyDown?.(event);
   }
 
+  useEffect(() => {
+    inner.current?.form?.dispatchEvent(new Event('mentionschange'));
+  }, [text, chosen]);
+
   const stillMentioned = chosen.filter((person) => text.includes(`@${person.name}`));
 
   return (

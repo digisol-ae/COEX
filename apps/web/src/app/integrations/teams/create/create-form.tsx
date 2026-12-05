@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarInput } from '@/components/ui/calendar-input';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
 import { teamsTabRequest } from '@/modules/integrations/teams/tab-client';
@@ -272,7 +273,7 @@ export function TeamsCreateForm({
             </label>
             <label className="block text-sm">
               Choose date
-              <input type="date" name="dueDate" className={control} />
+              <CalendarInput type="date" name="dueDate" className={control} />
             </label>
             <label className="block text-sm">
               Choose time

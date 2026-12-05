@@ -1,3 +1,4 @@
+import { formatDateValue as appDateValue } from '@coex/shared/core/date-format';
 import { moduleAvailable } from '@/modules/core/services/module-access.service';
 import { ApprovalCard } from '../approvals/approval-card';
 import Link from 'next/link';
@@ -134,7 +135,7 @@ export default async function SubmittedRequests() {
                         : kind === 'loan'
                           ? 'Loan / advance'
                           : 'Reimbursement'}{' '}
-                      · {String(row.from ?? row.startPeriod ?? row.date ?? '')}
+                      · {appDateValue(row.from ?? row.startPeriod ?? row.date ?? '')}
                     </Link>
                     <span className="text-sm">
                       <Badge>{String(row.status).replaceAll('_', ' ')}</Badge>

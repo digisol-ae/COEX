@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { SpaceSettings } from './[id]/space-settings';
@@ -224,7 +225,7 @@ export function SpacesTable({
               </Td>
 
               <Td className="text-[var(--color-ink-muted)]">
-                {space.dueDate ? new Date(space.dueDate).toLocaleDateString('en-GB') : '—'}
+                {space.dueDate ? appDate(new Date(space.dueDate)) : '—'}
               </Td>
               <Td>
                 <DeskFocusButton kind="project" itemId={space.id} compact />

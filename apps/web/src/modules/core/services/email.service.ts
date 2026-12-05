@@ -1,3 +1,4 @@
+import { StaffNotificationModel } from '@coex/shared/core/models/staff-notification.model';
 import { moduleAvailable, workspaceModules } from './module-access.service';
 import type { WorkspaceModule } from '@coex/shared/core/modules';
 import { STAFF_ROLES } from '@coex/shared/core/permissions';
@@ -32,6 +33,7 @@ export type OutboxKind =
   | 'ticket_assigned'
   | 'customer_replied'
   | 'task_review_requested'
+  | 'commitment_changed'
   | 'task_assigned'
   | 'mentioned'
   | 'contract_renewal'
@@ -64,6 +66,7 @@ const SENDER_FOR: Record<OutboxKind, SenderRole> = {
   ticket_assigned: 'alert',
   customer_replied: 'alert',
   task_review_requested: 'alert',
+  commitment_changed: 'alert',
   task_assigned: 'alert',
   mentioned: 'alert',
   contract_renewal: 'alert',
@@ -84,6 +87,7 @@ type StaffAlert =
   | 'ticket_assigned'
   | 'customer_replied'
   | 'task_review_requested'
+  | 'commitment_changed'
   | 'task_assigned'
   | 'mentioned'
   | 'ticket_created'
@@ -561,7 +565,8 @@ function mailModule(kind: string): WorkspaceModule | null {
     ].includes(kind)
   )
     return 'tickets';
-  if (['task_assigned', 'activity_report', 'daily_report'].includes(kind)) return 'tasks';
+  if (['task_assigned', 'commitment_changed', 'activity_report', 'daily_report'].includes(kind))
+    return 'tasks';
   if (['contract_renewal', 'next_step_due', 'opportunity_stale', 'contract_email'].includes(kind))
     return 'crm';
   return null;
@@ -614,8 +619,9 @@ export async function queueEmail(
     ticket_assigned: settings.staff?.ticketAssigned ?? true,
     customer_replied: settings.staff?.customerReplied ?? true,
     task_review_requested: true,
-    task_assigned: settings.staff?.taskAssigned ?? true,
-    mentioned: settings.staff?.mentioned ?? true,
+    commitment_changed: true,
+    task_assigned: true,
+    mentioned: true,
     contract_renewal: settings.staff?.contractRenewal ?? true,
     next_step_due: settings.staff?.nextStepDue ?? true,
     opportunity_stale: settings.staff?.opportunityStale ?? true,
@@ -718,8 +724,8 @@ export async function autoReplySentRecently(to: string): Promise<boolean> {
 }
 
 /**
- * Alerts a member of staff. Nobody is alerted about their own action: assigning yourself a ticket
- * is not news.
+ * Alerts staff through the email outbox, with an in-app inbox for task and mention events.
+ * Task assignments and mentions opt into self-notifications; legacy ticket behaviour is retained.
  */
 export async function alertStaff(
   kind: StaffAlert,
@@ -730,7 +736,7 @@ export async function alertStaff(
    * For news that did not come from the person acting: an email ticket is created in the name of
    * the administrator who turned intake on, and they still need to hear about it.
    */
-  options: { evenIfSelf?: boolean; sourceModule?: WorkspaceModule } = {},
+  options: { evenIfSelf?: boolean; sourceModule?: WorkspaceModule; url?: string } = {},
 ): Promise<void> {
   if (!userId) return;
   const context = getContext();
@@ -739,7 +745,23 @@ export async function alertStaff(
   const user = await UserModel.findOne({ _id: userId, tenantId: context.tenantId }).select(
     'email name',
   );
-  if (!user?.email) return;
+  if (!user) return;
+  if (['task_assigned', 'commitment_changed', 'mentioned'].includes(kind)) {
+    const link = options.url ?? lines.find((line) => /^https?:\/\//.test(line));
+    const parsed = link ? new URL(link, appBaseUrl()) : null;
+    const taskLink = lines.find((line) => /^https?:\/\/[^\s]+\/tasks\/[a-f\d]{24}/i.test(line));
+    const taskId = taskLink ? /\/tasks\/([a-f\d]{24})/i.exec(taskLink)?.[1] : null;
+    await StaffNotificationModel.create({
+      tenantId: context.tenantId,
+      userId,
+      title: subject,
+      body: lines.filter((line) => line && line !== link).join('\n'),
+      url: parsed ? parsed.pathname + parsed.search : '/team/overview',
+      sourceModule: options.sourceModule ?? mailModule(kind),
+      taskId: taskId ?? null,
+    });
+  }
+  if (!user.email) return;
 
   await queueEmail({
     kind,

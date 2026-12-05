@@ -1,4 +1,5 @@
 'use client';
+import { formatTimestamp as appTimestamp } from '@coex/shared/core/date-format';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -554,11 +555,7 @@ export function WebsiteManager({
                             : v.operation === 'restore'
                               ? 'Restored draft'
                               : 'Draft saved'}{' '}
-                          ·{' '}
-                          {new Date(v.at).toLocaleString(undefined, {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                          })}
+                          · {appTimestamp(new Date(v.at))}
                         </p>
                       </div>
                       <button

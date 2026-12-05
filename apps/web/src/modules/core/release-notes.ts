@@ -39,7 +39,24 @@ export const MAJOR_RELEASE: ReleaseNote = {
   ],
 };
 
+export const TEAM_TODAY_RELEASE: ReleaseNote = {
+  id: '2026-12-05-team-today',
+  date: '05-12-2026',
+  title: 'Team Today: commitments and recorded work together',
+  sections: [
+    {
+      heading: 'Plan and follow up',
+      items: [
+        'Team Overview now brings daily commitments and recorded work together in Today. Choose card or list view; Worktello remembers your choice. Open a member drawer to review commitments, blockers, day-change requests and additional task or support work.',
+        'Assign work for today or commit a task to yourself. Assignments, requests and selected @mentions notify recipients in Worktello and by email. The Post button explains when an update has no mentioned recipient.',
+        'Dates use dd-mm-yyyy; month-only periods use Jan2026. Activity report retains its date filters and sharing options.',
+      ],
+    },
+  ],
+};
+
 export const RELEASE_NOTES: ReleaseNote[] = [
+  TEAM_TODAY_RELEASE,
   {
     id: '2026-11-30-fixed-salary',
     date: '30 November 2026',

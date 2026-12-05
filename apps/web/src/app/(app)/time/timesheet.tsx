@@ -1,4 +1,5 @@
 'use client';
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { UI_LABELS } from '@/components/ui/labels';
 
 import { useActionState, useState } from 'react';
@@ -94,12 +95,7 @@ export function Timesheet({
           <IconButton icon="previous" label="Previous week" onClick={() => goToWeek(-1)} />
 
           <span className="text-sm font-medium text-[var(--color-ink)]">
-            {weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} to{' '}
-            {weekEnd.toLocaleDateString('en-GB', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            })}
+            {appDate(weekStart)} to {appDate(weekEnd)}
           </span>
 
           <IconButton icon="next" label="Next week" onClick={() => goToWeek(1)} />

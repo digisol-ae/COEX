@@ -32,6 +32,6 @@ describe('task dates are office time', () => {
 
   it('writes lists in office time too', () => {
     expect(formatDateTime(new Date('2026-10-15T05:00:00Z'))).toContain('09:00');
-    expect(formatCompactDate(new Date('2026-10-15T21:00:00Z'))).toBe('16/10');
+    expect(formatCompactDate(new Date('2026-10-15T21:00:00Z'))).toBe('16-10-2026');
   });
 });

@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { moduleLabel } from '@/modules/core/module-labels';
 import { effectiveModules } from '@coex/shared/core/modules';
 import { subscriptionUsage } from '@/modules/core/services/subscription.service';
@@ -65,8 +66,7 @@ export default async function TenantSettingsPage() {
           </p>
           {tenant.commercial?.accessEndsAt && (
             <p className="mt-2 text-sm">
-              Subscription access through (UTC):{' '}
-              {tenant.commercial.accessEndsAt.toLocaleDateString('en-GB', { timeZone: 'UTC' })}.
+              Subscription access through (UTC): {appDate(tenant.commercial.accessEndsAt, 'UTC')}.
             </p>
           )}
           <p className="text-sm">
@@ -80,11 +80,7 @@ export default async function TenantSettingsPage() {
           />
           {tenant.commercial?.status === 'trialing' && tenant.commercial?.trialEndsAt && (
             <p className="mt-2 text-sm">
-              Trial ends:{' '}
-              {tenant.commercial.trialEndsAt.toLocaleDateString('en-GB', {
-                timeZone: tenant.timezone ?? 'UTC',
-              })}
-              .
+              Trial ends: {appDate(tenant.commercial.trialEndsAt, tenant.timezone ?? 'UTC')}.
             </p>
           )}
           <p className="mt-2 text-sm text-[var(--color-ink-muted)]">

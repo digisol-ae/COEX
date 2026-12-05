@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
 import { listPayroll } from '@/modules/payroll/services/payroll.service';
@@ -97,7 +98,7 @@ export default async function SalarySetupPage() {
                 </p>
                 {latest && (
                   <p className="text-sm text-[var(--color-ink-muted)]">
-                    Latest effective date: {String(latest.effectiveFrom)}
+                    Latest effective date: {appDate(String(latest.effectiveFrom))}
                   </p>
                 )}
               </div>
@@ -150,8 +151,8 @@ export default async function SalarySetupPage() {
                     <div className="mt-3 space-y-2 text-sm">
                       {history.map((a) => (
                         <p key={String(a.id)}>
-                          {String(a.effectiveFrom)} · {String(a.reason ?? 'Salary assignment')}{' '}
-                          <Badge>Saved</Badge>
+                          {appDate(String(a.effectiveFrom))} ·{' '}
+                          {String(a.reason ?? 'Salary assignment')} <Badge>Saved</Badge>
                         </p>
                       ))}
                     </div>

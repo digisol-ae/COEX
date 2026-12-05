@@ -1,3 +1,4 @@
+import { CalendarInput } from './calendar-input';
 import { clsx } from 'clsx';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -157,6 +158,14 @@ const CONTROL_CLASSES =
   'w-full rounded-[var(--radius-control)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-2.5 py-1.5 text-sm text-[var(--color-ink)] outline-none';
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
+  if (props.type === 'date' || props.type === 'month' || props.type === 'datetime-local')
+    return (
+      <CalendarInput
+        {...props}
+        type={props.type as 'date' | 'month' | 'datetime-local'}
+        className={clsx(CONTROL_CLASSES, className)}
+      />
+    );
   return <input {...props} className={clsx(CONTROL_CLASSES, className)} />;
 }
 

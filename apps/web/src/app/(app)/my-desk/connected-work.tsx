@@ -1,4 +1,5 @@
 'use client';
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Badge, EmptyState, Table, Td, Th } from '@/components/ui';
@@ -64,7 +65,7 @@ export function ConnectedWork({ tasks }: { tasks: (TaskSummary & { connections: 
                   </span>
                 </Td>
                 <Td>{task.status}</Td>
-                <Td>{task.endAt ? new Date(task.endAt).toLocaleDateString('en-GB') : '—'}</Td>
+                <Td>{task.endAt ? appDate(new Date(task.endAt)) : '—'}</Td>
               </tr>
             ))}
           </tbody>

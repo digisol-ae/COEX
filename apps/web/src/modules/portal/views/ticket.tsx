@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { portalPath } from '@coex/shared/core/portal-links';
 import { AttachmentItem } from '@/app/(app)/support/tickets/[id]/attachment-item';
 import { formatBytes, PROCESSED_IMAGE_TYPES } from '@/modules/tickets/services/attachment.service';
@@ -63,13 +64,7 @@ export default async function PortalTicketPage({
         <ol className="space-y-3 p-3 sm:p-5">
           {ticket.messages.map((message, index) => {
             const yours = message.direction === 'inbound';
-            const dayOf = (value: Date | string) =>
-              new Intl.DateTimeFormat('en-GB', {
-                timeZone: TASK_TIME_ZONE,
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              }).format(new Date(value));
+            const dayOf = (value: Date | string) => appDate(new Date(value), TASK_TIME_ZONE);
             const day = dayOf(message.sentAt);
             const newDay = index === 0 || day !== dayOf(ticket.messages[index - 1].sentAt);
             return (

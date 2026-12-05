@@ -1,9 +1,8 @@
 import Link from 'next/link';
 export function TeamOverviewTabs({
   active,
-  showActivity,
 }: {
-  active: 'overview' | 'activity';
+  active: 'today' | 'overview';
   showActivity: boolean;
 }) {
   return (
@@ -12,8 +11,8 @@ export function TeamOverviewTabs({
       className="mb-5 flex gap-2 border-b border-[var(--color-line)]"
     >
       {[
-        { href: '/team/overview', label: 'Workload', key: 'overview' },
-        ...(showActivity ? [{ href: '/time/activity', label: 'Activity', key: 'activity' }] : []),
+        { href: '/team/overview', label: 'Today', key: 'today' },
+        { href: '/team/overview?view=overview', label: 'Overview', key: 'overview' },
       ].map((tab) => (
         <Link
           key={tab.key}

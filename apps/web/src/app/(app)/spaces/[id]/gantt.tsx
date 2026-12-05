@@ -1,5 +1,7 @@
 'use client';
 
+import { CalendarInput } from '@/components/ui/calendar-input';
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import {
   useEffect,
   useRef,
@@ -207,7 +209,7 @@ export function Gantt({
   const chartWidth = range.days * dayWidth;
   const offset = (value: string | Date) =>
     ((new Date(value).getTime() - range.start) / GANTT_DAY) * dayWidth;
-  const tickStep = Math.max(1, Math.ceil(44 / dayWidth), Math.ceil(range.days / 800));
+  const tickStep = Math.max(1, Math.ceil(68 / dayWidth), Math.ceil(range.days / 800));
   const ticks = Array.from({ length: Math.ceil(range.days / tickStep) }, (_, i) => i * tickStep);
   const weekendBands: { left: number; width: number }[] = [];
   if (dayWidth >= 4 && range.days <= 5000)
@@ -521,7 +523,7 @@ export function Gantt({
               <div className="flex flex-wrap items-end gap-3">
                 <label className="text-xs">
                   Start (Dubai)
-                  <input
+                  <CalendarInput
                     aria-label="Gantt start date"
                     className={`${control} mt-1 block bg-[var(--color-surface)]`}
                     type="datetime-local"
@@ -532,7 +534,7 @@ export function Gantt({
                 </label>
                 <label className="text-xs">
                   End (Dubai)
-                  <input
+                  <CalendarInput
                     aria-label="Gantt end date"
                     className={`${control} mt-1 block bg-[var(--color-surface)]`}
                     type="datetime-local"
@@ -641,11 +643,7 @@ export function Gantt({
                       className="absolute top-2 whitespace-nowrap pl-1 text-[10px] text-[var(--color-ink-subtle)]"
                       style={{ left: index * dayWidth }}
                     >
-                      {new Intl.DateTimeFormat('en-GB', {
-                        timeZone: TASK_TIME_ZONE,
-                        day: 'numeric',
-                        month: 'short',
-                      }).format(new Date(range.start + index * GANTT_DAY))}
+                      {appDate(new Date(range.start + index * GANTT_DAY), TASK_TIME_ZONE)}
                     </span>
                   ))}
                 </div>

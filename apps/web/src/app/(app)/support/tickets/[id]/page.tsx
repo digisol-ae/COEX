@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { parallel } from '@/lib/parallel';
 import { TicketCustomer } from './ticket-customer';
 import { listOrganisationChoices } from '@/modules/crm/services/organisation.service';
@@ -178,8 +179,8 @@ export default async function TicketPage({
             {contractNotice.state === 'none'
               ? 'This client has no active contract.'
               : contractNotice.state === 'expired'
-                ? `Contract ${contractNotice.contractNumber} ended on ${contractNotice.endDate}. Ask the client about renewing it.`
-                : `Contract ${contractNotice.contractNumber} ends on ${contractNotice.endDate}.`}
+                ? `Contract ${contractNotice.contractNumber} ended on ${appDate(contractNotice.endDate)}. Ask the client about renewing it.`
+                : `Contract ${contractNotice.contractNumber} ends on ${appDate(contractNotice.endDate)}.`}
           </Notice>
         </div>
       ) : null}

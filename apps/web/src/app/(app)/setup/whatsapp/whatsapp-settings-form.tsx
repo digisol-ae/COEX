@@ -1,5 +1,6 @@
 'use client';
 
+import { formatTimestamp as appTimestamp } from '@coex/shared/core/date-format';
 import { RecordList } from '@/components/ui/record-window';
 import { MessageTask } from './message-task';
 import { useActionState, useState, useTransition } from 'react';
@@ -365,7 +366,7 @@ export function WhatsAppSettingsForm({
           <p className="mb-2 text-xs text-[var(--color-ink-subtle)]">
             Waiting to send: {settings.pendingCount} · Failed: {settings.failedCount} · Last
             received:{' '}
-            {settings.lastInboundAt ? new Date(settings.lastInboundAt).toLocaleString() : 'never'}
+            {settings.lastInboundAt ? appTimestamp(new Date(settings.lastInboundAt)) : 'never'}
           </p>
           {messages.length ? (
             <RecordList as="ul" className="divide-y divide-[var(--color-line)] text-sm">
@@ -392,7 +393,7 @@ export function WhatsAppSettingsForm({
                     ) : null}
                     <Badge tone={STATUS_TONE[message.status] ?? 'neutral'}>{message.status}</Badge>
                     <p className="mt-1 text-xs text-[var(--color-ink-subtle)]">
-                      {new Date(message.createdAt).toLocaleString()}
+                      {appTimestamp(new Date(message.createdAt))}
                     </p>
                   </div>
                 </li>

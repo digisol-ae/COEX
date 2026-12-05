@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarInput } from '@/components/ui/calendar-input';
 import { Progress } from './progress';
 
 /** A compact informational summary: no decorative card around a single metric. */
@@ -32,7 +33,7 @@ export function MonthlyTaskCompletion({
         </div>
         <label className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
           Month
-          <input
+          <CalendarInput
             type="month"
             aria-label="Progress month"
             min="1900-01"

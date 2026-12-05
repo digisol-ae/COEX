@@ -64,6 +64,8 @@ export async function alertMentioned(input: {
         input.subject,
         [`${input.authorName} mentioned you on ${input.where}:`, '', input.body, '', input.link],
         {
+          evenIfSelf: true,
+          url: input.link,
           sourceModule: input.link.includes('/tasks/')
             ? 'tasks'
             : input.link.includes('/support/')

@@ -1,3 +1,4 @@
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import { asUser, requireStaffUser } from '@/lib/session';
 import { myContractSigningRequests } from '@/modules/crm/services/agreement-signature.service';
@@ -41,7 +42,7 @@ export default async function ApprovalsPage() {
   for (const request of leave)
     leaveRows.set(request.id, {
       id: request.id,
-      label: `${request.name} · ${request.from} → ${request.to}`,
+      label: `${request.name} · ${appDate(request.from)} → ${appDate(request.to)}`,
       href: `/payroll/leave#leave-${request.id}`,
     });
   // A routed request is actionable only for its assigned approver, even when HR can inspect it.
@@ -50,7 +51,7 @@ export default async function ApprovalsPage() {
   for (const request of decisions.filter((request) => request.kind === 'leave'))
     leaveRows.set(request.id, {
       id: request.id,
-      label: `${request.employeeName} · ${request.from} → ${request.to}`,
+      label: `${request.employeeName} · ${appDate(request.from)} → ${appDate(request.to)}`,
       href: `/approvals/payroll/leave/${request.id}`,
     });
   const expenses = decisions.filter(

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatTimestamp as appTimestamp } from '@coex/shared/core/date-format';
 import { useActionState, useState, useTransition } from 'react';
 import { Button, Card, CardSection, Field, Input, Notice, Select } from '@/components/ui';
 import type { EmailSettingsView, SenderView } from '@/modules/core/services/email.service';
@@ -51,7 +52,7 @@ function Toggle({
 }
 
 function formatDate(value: Date | null): string {
-  return value ? new Date(value).toLocaleString() : 'never';
+  return value ? appTimestamp(new Date(value)) : 'never';
 }
 
 export function EmailSettingsForm({
@@ -366,16 +367,12 @@ export function EmailSettingsForm({
               label="A client replies on my support request"
               defaultChecked={staff.customerReplied}
             />
-            <Toggle
-              name="taskAssigned"
-              label="A task is assigned to me"
-              defaultChecked={staff.taskAssigned}
-            />
-            <Toggle
-              name="mentioned"
-              label="Someone mentions me with @ in a note"
-              defaultChecked={staff.mentioned}
-            />
+            <input type="hidden" name="taskAssigned" value="on" />
+            <input type="hidden" name="mentioned" value="on" />
+            <p className="text-sm text-[var(--color-ink-muted)]">
+              Task assignments, commitments, day-change requests and @mentions always notify
+              recipients in Worktello and by email when outbound email is enabled.
+            </p>
             <Toggle
               name="contractRenewal"
               label="A contract I own is nearing its end date"

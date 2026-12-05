@@ -1,4 +1,5 @@
 'use client';
+import { CalendarInput } from '@/components/ui/calendar-input';
 import { useState } from 'react';
 import { teamsTabRequest } from '@/modules/integrations/teams/tab-client';
 import { toDateKey } from '@coex/shared/time/week';
@@ -97,7 +98,7 @@ export function TaskControls({
       >
         <label>
           Date
-          <input
+          <CalendarInput
             className={control + ' block'}
             name="workDate"
             type="date"

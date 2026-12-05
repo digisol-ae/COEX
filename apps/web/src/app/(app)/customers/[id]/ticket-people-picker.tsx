@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Input, Notice } from '@/components/ui';
 import type { TicketPerson } from '@coex/shared/crm/ticket-people';
@@ -201,7 +202,7 @@ export function TicketPeoplePicker({
                       {person.tickets} support request{person.tickets === 1 ? '' : 's'}
                       {person.ccOnly ? ' (copied)' : ''}
                       {person.lastTicketAt
-                        ? ` · last ${new Date(person.lastTicketAt).toLocaleDateString()}`
+                        ? ` · last ${appDate(new Date(person.lastTicketAt))}`
                         : ''}
                     </span>
                   </span>

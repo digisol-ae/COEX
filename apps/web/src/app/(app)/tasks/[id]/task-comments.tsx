@@ -9,6 +9,7 @@ import { BubbleText } from '../../support/tickets/[id]/bubble-text';
 import { Button, Card, CardSection, Notice, Textarea } from '@/components/ui';
 import { DetailPopup } from '@/components/ui/detail-popup';
 import { IconButton } from '@/components/ui/icon-button';
+import { PostUpdateButton } from '@/components/ui/post-update-button';
 import { MentionTextarea, type MentionPerson } from '@/components/ui/mention-textarea';
 import { FoldedMessages } from '../../support/tickets/[id]/folded-messages';
 import { formatDateTime } from '@coex/shared/tasks/dates';
@@ -239,9 +240,7 @@ export function TaskComments({
                 </div>
               ) : null}
               <div className="mt-2 flex justify-end">
-                <Button type="submit" disabled={pending}>
-                  {pending ? 'Posting…' : 'Post update'}
-                </Button>
+                <PostUpdateButton pending={pending} label="Post update" />
               </div>
             </form>
           ) : null}
