@@ -65,6 +65,7 @@ export function SignaturePanel({
           </p>
           <Field label="Client signer">
             <Select
+              searchable
               value={contactId}
               onChange={(e) => setContact(e.target.value)}
               disabled={pending || active}
@@ -432,6 +433,7 @@ function SignedCopyEmailDialog({
         )}
         <Field label="From">
           <Select
+            searchable
             required
             value={sender}
             disabled={pending || !senders.length}
@@ -589,6 +591,7 @@ function InvitationDialog({
       >
         <Field label="Client signatory">
           <Select
+            searchable
             required
             disabled={pending}
             value={contactId}

@@ -1,7 +1,11 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
+import focusStyles from '../../my-desk/focused-work.module.css';
+import { TaskPicker } from '@/components/tasks/task-picker';
 import { CalendarInput } from '@/components/ui/calendar-input';
 import Link from 'next/link';
-import { IconButton } from '@/components/ui/icon-button';
+import { Icon, IconButton } from '@/components/ui/icon-button';
 import { SettingsDrawer } from '@/components/ui/settings-drawer';
 import { formatMinutes } from '@coex/shared/time/week';
 import { STATUS_LABELS } from '@/modules/tickets/labels';
@@ -35,77 +39,91 @@ function CommitmentRow({
   const change = (action: Parameters<typeof commitmentAction>[0]['action']) =>
     run(() => commitmentAction({ id: row.id, revision: row.revision, action, reason, date }));
   return (
-    <li className="border-t border-[var(--color-line)] py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link className="font-medium hover:underline" href={`/tasks/${row.taskId}`}>
-          {row.number} · {row.title}
+    <li className="grid min-w-0 grid-cols-1 gap-x-3 border-t border-[var(--color-line)] py-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="min-w-0">
+        <Link
+          className="block min-w-0 break-words text-sm font-medium leading-snug hover:underline"
+          href={`/tasks/${row.taskId}`}
+        >
+          <span className="font-normal text-[var(--color-ink-muted)]">{row.number} · </span>
+          {row.title}
         </Link>
-        <span className="text-xs text-[var(--color-ink-muted)]">
-          {row.project} ·{' '}
-          {row.done
-            ? 'Completed'
-            : row.movedTo
-              ? `Moved to ${formatDate(row.movedTo)}`
-              : row.removed
-                ? 'Removed — retained in daily total'
-                : row.status}
-        </span>
-        {row.dueDate ? <span className="text-xs">Due {formatDate(row.dueDate)}</span> : null}
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-ink-muted)]">
+          <span>
+            {row.project} ·{' '}
+            {row.done
+              ? 'Completed'
+              : row.movedTo
+                ? `Moved to ${formatDate(row.movedTo)}`
+                : row.removed
+                  ? 'Removed — retained in daily total'
+                  : row.status}
+          </span>
+          {row.dueDate ? <span className="text-xs">Due {formatDate(row.dueDate)}</span> : null}
+        </div>
+        {activity ? (
+          <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+            {formatMinutes(activity.minutes)} recorded
+            {activity.running ? ' · Timer running' : ''} · Updated{' '}
+            {formatTimestamp(activity.lastRecordedAt)}
+          </p>
+        ) : null}
+        {row.blocker ? (
+          <p className="mt-1 break-words text-sm text-[var(--color-status-warn)]">
+            Blocked: {row.blocker}
+          </p>
+        ) : null}
+        {row.requestStatus !== 'none' ? (
+          <p className="mt-1 text-sm">
+            Day change {row.requestStatus}: {formatDate(row.requestedDate)} · {row.requestReason}
+          </p>
+        ) : null}
       </div>
-      {activity ? (
-        <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-          Recorded time {formatMinutes(activity.minutes)}
-          {activity.running ? ' · Timer running' : ''} · Last recorded{' '}
-          {formatTimestamp(activity.lastRecordedAt)}
-        </p>
-      ) : null}
-      {row.blocker ? (
-        <p className="mt-1 text-sm text-[var(--color-status-warn)]">Blocked: {row.blocker}</p>
-      ) : null}
-      {row.requestStatus !== 'none' ? (
-        <p className="mt-1 text-sm">
-          Day change {row.requestStatus}: {formatDate(row.requestedDate)} · {row.requestReason}
-        </p>
-      ) : null}
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-1 sm:self-start">
         {own && !row.movedTo ? (
           <>
             <button
-              className={control}
+              type="button"
+              className="has-tooltip inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 text-sm hover:bg-[var(--color-surface-muted)] disabled:opacity-50"
+              aria-label={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
+              data-tooltip={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
               disabled={pending}
               onClick={() => change(row.done ? 'reopen' : 'complete')}
             >
-              {row.done ? 'Reopen my commitment' : 'Complete my commitment'}
+              <Icon name={row.done ? 'restore' : 'status'} />
+              {row.done ? 'Reopen' : 'Done'}
             </button>
-            <button
-              className={control}
+            <IconButton
+              icon="alert"
+              label={row.blocker ? 'Edit or clear blocker' : 'Flag a blocker'}
+              className={`!h-11 !w-11 ${row.blocker ? 'text-[var(--color-status-warn)]' : ''}`}
+              aria-expanded={mode === 'block'}
               disabled={pending}
               onClick={() => {
-                setMode('block');
+                setMode(mode === 'block' ? null : 'block');
                 setReason(row.blocker);
               }}
-            >
-              Flag / clear blocker
-            </button>
+            />
             {!row.done && !row.removed && row.requestStatus !== 'pending' ? (
-              <button
-                className={control}
+              <IconButton
+                icon="calendar"
+                label="Request another day"
+                className="!h-11 !w-11"
+                aria-expanded={mode === 'request'}
                 disabled={pending}
                 onClick={() => {
-                  setMode('request');
+                  setMode(mode === 'request' ? null : 'request');
                   setReason('');
                 }}
-              >
-                Request another day
-              </button>
+              />
             ) : null}
-            <button
-              className={control}
+            <IconButton
+              icon={row.removed ? 'restore' : 'close'}
+              label={row.removed ? 'Restore commitment' : 'Remove commitment from today'}
+              className="!h-11 !w-11"
               disabled={pending}
               onClick={() => change(row.removed ? 'restore' : 'remove')}
-            >
-              {row.removed ? 'Restore' : 'Remove'}
-            </button>
+            />
           </>
         ) : null}
         {!own && row.requestStatus === 'pending' ? (
@@ -121,7 +139,7 @@ function CommitmentRow({
       </div>
       {mode ? (
         <form
-          className="mt-2 flex flex-wrap items-center gap-2"
+          className="col-span-full mt-2 flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end"
           onSubmit={(e) => {
             e.preventDefault();
             change(mode);
@@ -129,10 +147,10 @@ function CommitmentRow({
         >
           {mode === 'request' ? (
             <label className="text-sm">
-              Requested day{' '}
+              New day{' '}
               <CalendarInput
                 aria-label="Requested day"
-                className={control}
+                className={`${control} min-h-11`}
                 type="date"
                 required
                 value={date}
@@ -140,27 +158,33 @@ function CommitmentRow({
               />
             </label>
           ) : null}
-          <label className="grow text-sm">
-            {mode === 'block' ? 'Blocker (leave blank to clear)' : 'Reason'}{' '}
+          <label className="min-w-0 grow text-sm">
+            {mode === 'block' ? 'Blocker' : 'Reason'}{' '}
             <input
-              className={`${control} w-full`}
+              className={`${control} min-h-11 w-full`}
               required={mode === 'request'}
               maxLength={1000}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
-          <button className={control} disabled={pending}>
-            Save
-          </button>
-          <button className={control} type="button" onClick={() => setMode(null)}>
-            Cancel
-          </button>
+          <div className="flex gap-2">
+            <button className={`${control} min-h-11`} disabled={pending}>
+              {mode === 'request'
+                ? 'Request'
+                : row.blocker && !reason.trim()
+                  ? 'Clear blocker'
+                  : 'Save'}
+            </button>
+            <button className={`${control} min-h-11`} type="button" onClick={() => setMode(null)}>
+              Cancel
+            </button>
+          </div>
         </form>
       ) : null}
       {row.history.length > 1 ? (
-        <details className="mt-2 text-xs text-[var(--color-ink-muted)]">
-          <summary className="cursor-pointer">Commitment history</summary>
+        <details className="col-span-full mt-1 text-xs text-[var(--color-ink-muted)]">
+          <summary className="cursor-pointer">History</summary>
           <ul>
             {row.history.map((h, i) => (
               <li key={i}>
@@ -243,21 +267,50 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
     });
   }
   return (
-    <section aria-label={personal ? "Today's commitments" : 'Team Today'} className="space-y-4">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <h2 className="text-lg font-semibold">{personal ? "Today's commitments" : 'Today'}</h2>
-        <span className="text-sm text-[var(--color-ink-muted)]">{formatDate(data.workDate)}</span>
-        <span className="text-sm">
-          {total
-            ? `${completed} of ${total} completed · ${Math.round((completed / total) * 100)}%`
-            : 'No commitments set'}
-        </span>
-        {data.activityAvailable ? (
-          <span className="text-sm">
-            Recorded time {formatMinutes(recordedMinutes)} · {running} timers running
+    <section
+      aria-label={personal ? "Today's commitments" : 'Team Today'}
+      className={
+        personal ? `${focusStyles.panel} ${focusStyles.commitments} space-y-3` : 'space-y-4'
+      }
+    >
+      {personal ? (
+        <header className={`${focusStyles.header} !mb-0 !gap-3`}>
+          <span className={focusStyles.symbol} aria-hidden="true">
+            <Icon name="status" size={24} />
           </span>
-        ) : null}
-      </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-semibold tracking-tight">Today’s commitments</h2>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-ink-muted)]">
+              <span>{formatDate(data.workDate)}</span>
+              {total ? (
+                <span className={focusStyles.count}>
+                  {completed}/{total} done · {Math.round((completed / total) * 100)}%
+                </span>
+              ) : null}
+              {recordedMinutes || running ? (
+                <span>
+                  {formatMinutes(recordedMinutes)} recorded{running ? ` · ${running} running` : ''}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </header>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <h2 className="text-lg font-semibold">Today</h2>
+          <span className="text-sm text-[var(--color-ink-muted)]">{formatDate(data.workDate)}</span>
+          <span className="text-sm">
+            {total
+              ? `${completed} of ${total} completed · ${Math.round((completed / total) * 100)}%`
+              : 'No commitments set'}
+          </span>
+          {data.activityAvailable ? (
+            <span className="text-sm">
+              Recorded time {formatMinutes(recordedMinutes)} · {running} timers running
+            </span>
+          ) : null}
+        </div>
+      )}
       {!personal ? (
         <div
           className="flex flex-wrap gap-x-4 gap-y-2 text-sm"
@@ -301,47 +354,27 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
       ) : null}
       {personal ? (
         <form
-          className="flex flex-wrap items-center gap-2"
+          className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (selected && (personal || memberId))
               run(() => commitTodayAction(selected, personal ? undefined : memberId));
           }}
         >
-          {!personal ? (
-            <select
-              className={control}
-              aria-label="Member to assign for today"
-              required
-              value={memberId}
-              onChange={(e) => setMemberId(e.target.value)}
-            >
-              <option value="">Choose a member</option>
-              {data.people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          ) : null}
-          <select
-            className={`${control} max-w-full`}
-            aria-label="Task to commit today"
-            required
+          <TaskPicker
+            tasks={data.availableTasks}
             value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-          >
-            <option value="">Choose a task</option>
-            {data.availableTasks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.number} · {t.title}
-                {personal && !t.assigned ? ' (assign to me)' : ''}
-              </option>
-            ))}
-          </select>
-          <button className={control} disabled={pending || !selected || (!personal && !memberId)}>
-            {personal ? 'Assign to me & commit today' : 'Assign & commit for today'}
-          </button>
+            onChange={setSelected}
+            showAssignment={personal}
+            disabled={pending}
+          />
+          <IconButton
+            icon="add"
+            label="Add selected task to today's commitments"
+            className="!h-11 !w-11 border-[var(--color-line)]"
+            disabled={pending || !selected}
+            type="submit"
+          />
         </form>
       ) : (
         <details className="text-sm">
@@ -356,7 +389,8 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
               }}
             >
               {!personal ? (
-                <select
+                <SearchSelect
+                  searchable
                   className={control}
                   aria-label="Member to assign for today"
                   required
@@ -369,28 +403,20 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                       {p.name}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
               ) : null}
-              <select
-                className={`${control} max-w-full`}
-                aria-label="Task to commit today"
-                required
+              <TaskPicker
+                tasks={data.availableTasks}
                 value={selected}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                <option value="">Choose a task</option>
-                {data.availableTasks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.number} · {t.title}
-                    {personal && !t.assigned ? ' (assign to me)' : ''}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelected}
+                showAssignment={personal}
+                disabled={pending}
+              />
               <button
                 className={control}
                 disabled={pending || !selected || (!personal && !memberId)}
               >
-                {personal ? 'Assign to me & commit today' : 'Assign & commit for today'}
+                {personal ? 'Add to today' : 'Assign for today'}
               </button>
             </form>
           </div>
@@ -470,6 +496,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
           <MemberWork
             key={person.id}
             person={person}
+            showHeading={false}
             actorId={data.actorId}
             run={run}
             pending={pending}
@@ -716,19 +743,21 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
 
 function MemberWork({
   person,
+  showHeading = true,
   actorId,
   run,
   pending,
 }: {
   person: Data['people'][number];
+  showHeading?: boolean;
   actorId: string;
   run: (work: () => Promise<{ error?: string }>) => void;
   pending: boolean;
 }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold">Commitments</h3>
-      <ul className="mt-3">
+      {showHeading ? <h3 className="text-sm font-semibold">Commitments</h3> : null}
+      <ul className={showHeading ? 'mt-2' : ''}>
         {person.commitments.map((row) => (
           <CommitmentRow
             key={row.id}
@@ -772,7 +801,11 @@ function MemberWork({
         <p className="mt-4 text-sm text-[var(--color-ink-muted)]">
           Recorded work requires time reporting access.
         </p>
-      ) : (
+      ) : !showHeading &&
+        !person.recordedWork.some(
+          (item) =>
+            item.kind !== 'task' || !person.commitments.some((row) => row.taskId === item.itemId),
+        ) ? null : (
         <section
           className="mt-5 space-y-2 border-t border-[var(--color-line)] pt-4"
           aria-label="Additional recorded work"

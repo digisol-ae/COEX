@@ -29,7 +29,7 @@ export function ProjectFields({
         <Input name="description" defaultValue={initial?.description ?? ''} />
       </Field>
       <Field label="Client">
-        <Select name="organisationId" defaultValue={initial?.organisationId ?? ''}>
+        <Select searchable name="organisationId" defaultValue={initial?.organisationId ?? ''}>
           <option value="">None</option>
           {customers.map((customer) => (
             <option key={customer.id} value={customer.id}>

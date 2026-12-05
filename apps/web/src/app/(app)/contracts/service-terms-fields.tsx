@@ -80,6 +80,7 @@ export function ServiceTermsFields({
             <div key={index} className="space-y-2 rounded border border-[var(--color-line)] p-2">
               <Field label={`Product / module ${index + 1}`}>
                 <Select
+                  searchable
                   value={line.productId}
                   onChange={(e) =>
                     setLines(

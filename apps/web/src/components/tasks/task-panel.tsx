@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { TeamsShare } from './teams-share';
 import { TaskFilesDrawer } from '@/app/(app)/tasks/[id]/task-files-drawer';
@@ -537,7 +539,7 @@ export function TaskPanel({
                   </label>
 
                   {canManage ? (
-                    <select
+                    <SearchSelect
                       aria-label={`Assign ${subtask.title}`}
                       value={subtask.assigneeId ?? ''}
                       onChange={(event) =>
@@ -551,7 +553,7 @@ export function TaskPanel({
                           {user.name}
                         </option>
                       ))}
-                    </select>
+                    </SearchSelect>
                   ) : subtask.assigneeId ? (
                     <span className="text-[12px] text-[var(--color-ink-subtle)]">
                       {handlers.users.find((user) => user.id === subtask.assigneeId)?.name ?? ''}

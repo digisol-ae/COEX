@@ -106,6 +106,7 @@ export function OpportunityPanel({
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Client">
               <Select
+                searchable
                 key={`organisationId-${text('organisationId')}`}
                 name="organisationId"
                 required
@@ -169,6 +170,7 @@ export function OpportunityPanel({
             )}
             <Field label="Owner" hint="Defaults to the customer's owner">
               <Select
+                searchable
                 key={`owner-${text('ownerId')}`}
                 name="ownerId"
                 defaultValue={text('ownerId', opportunity?.ownerId ?? currentUserId)}

@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { SettingsButton } from '@/components/ui/settings-icon';
 import { SettingsDrawer } from '@/components/ui/settings-drawer';
 
@@ -91,7 +93,8 @@ export function FolderSettings({
           label="Private members"
           hint="Leave empty so everyone in the space can see this folder. Hold command to select several."
         >
-          <select
+          <SearchSelect
+            searchable
             name="memberIds"
             multiple
             defaultValue={folder.memberIds}
@@ -102,7 +105,7 @@ export function FolderSettings({
                 {user.name}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </Field>
 
         {state.error ? <Notice tone="alert">{state.error}</Notice> : null}

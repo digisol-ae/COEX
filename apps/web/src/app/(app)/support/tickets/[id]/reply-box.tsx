@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { ShareResourcesPanel } from '@/modules/resources/share-panel';
 import { useActionState, useRef, useState } from 'react';
@@ -125,7 +126,7 @@ export function ReplyBox({
           </button>
 
           {cannedReplies.length > 0 && visibility === 'public' ? (
-            <select
+            <SearchSelect
               value=""
               onChange={(event) => {
                 const reply = cannedReplies.find(
@@ -142,7 +143,7 @@ export function ReplyBox({
                   {reply.title}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           ) : null}
         </div>
 
@@ -171,7 +172,8 @@ export function ReplyBox({
           {!isInternal ? (
             <label className="block text-xs text-[var(--color-ink-muted)]">
               Send from
-              <select
+              <SearchSelect
+                searchable
                 name="sender"
                 defaultValue=""
                 disabled={pending || !emailTo}
@@ -189,7 +191,7 @@ export function ReplyBox({
                       {sender.name} — {sender.address}
                     </option>
                   ))}
-              </select>
+              </SearchSelect>
             </label>
           ) : null}
 

@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { RecordList } from '@/components/ui/record-window';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -77,7 +78,8 @@ export function SubtaskList({
                 </div>
 
                 {canManage ? (
-                  <select
+                  <SearchSelect
+                    searchable
                     aria-label={`Assign ${subtask.title}`}
                     value={subtask.assigneeId ?? ''}
                     onChange={(event) => {
@@ -104,7 +106,7 @@ export function SubtaskList({
                         {user.name}
                       </option>
                     ))}
-                  </select>
+                  </SearchSelect>
                 ) : subtask.assigneeId ? (
                   <span className="text-xs text-[var(--color-ink-subtle)]">
                     {users.find((user) => user.id === subtask.assigneeId)?.name ?? ''}

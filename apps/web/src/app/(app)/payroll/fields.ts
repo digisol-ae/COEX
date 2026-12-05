@@ -18,6 +18,7 @@ export type PayrollField = {
   step?: string;
   min?: number;
   accept?: string;
+  hint?: string;
 };
 const choices = (...values: string[]) => values.map((value) => ({ value, label: value }));
 export const FIELDS: Record<string, PayrollField[]> = {

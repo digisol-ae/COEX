@@ -2,6 +2,7 @@ import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import styles from './focused-work.module.css';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
+import { AddToToday } from './add-to-today';
 import { EmptyState } from '@/components/ui';
 import { Progress } from '@/components/ui/progress';
 import type { TaskSummary } from '@/modules/tasks/services/task.service';
@@ -15,29 +16,34 @@ export function DeskTaskRows({
 }) {
   if (!tasks.length) return <EmptyState message="No tasks here right now." />;
   return (
-    <ul className="divide-y divide-[var(--color-line)] overflow-hidden rounded-lg border border-[var(--color-line)]">
+    <ul className="divide-y divide-[var(--color-line)]">
       {tasks.map((task) => (
-        <li key={task.id} className="flex items-center gap-3 px-4 py-3">
+        <li key={task.id} className="flex min-w-0 items-center gap-2 py-2">
           <div className="min-w-0 flex-1">
-            <Link href={`/tasks/${task.id}`} className="font-medium hover:underline">
+            <Link
+              href={`/tasks/${task.id}`}
+              className="block break-words text-sm font-medium hover:underline"
+            >
               {task.title}
             </Link>
-            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-              {task.spaceName}
-              {showAssignee ? ` · ${task.assigneeNames.join(', ') || 'Unassigned'}` : ''}
-            </p>
+            <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-[var(--color-ink-muted)]">
+              <span>{task.spaceName}</span>
+              {showAssignee ? <span>{task.assigneeNames.join(', ') || 'Unassigned'}</span> : null}
+              <span>{task.status}</span>
+              {task.endAt ? (
+                <time
+                  className={
+                    task.isOverdue && !task.isClosed ? 'text-[var(--color-status-alert)]' : ''
+                  }
+                  dateTime={new Date(task.endAt).toISOString()}
+                >
+                  {task.isOverdue && !task.isClosed ? 'Overdue · ' : ''}
+                  {appDate(new Date(task.endAt))}
+                </time>
+              ) : null}
+            </div>
           </div>
-          <span className="text-xs text-[var(--color-ink-muted)]">{task.status}</span>
-          {task.endAt ? (
-            <time
-              className={`text-xs ${task.isOverdue && !task.isClosed ? 'text-[var(--color-status-alert)]' : 'text-[var(--color-ink-muted)]'}`}
-              dateTime={new Date(task.endAt).toISOString()}
-            >
-              {task.isOverdue && !task.isClosed ? 'Overdue · ' : ''}
-              {appDate(new Date(task.endAt))}
-            </time>
-          ) : null}
-          <DeskFocusButton kind="task" itemId={task.id} compact />
+          {!task.isClosed ? <AddToToday taskId={task.id} /> : null}
         </li>
       ))}
     </ul>

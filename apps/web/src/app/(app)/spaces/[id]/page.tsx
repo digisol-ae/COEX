@@ -1,4 +1,3 @@
-import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { ledProjectIds } from '@/modules/tasks/services/team-scope.service';
 import { listArchivedFolders } from '@/modules/tasks/services/folder-archive.service';
 import { ArchivedFolders } from '../archived-folders';
@@ -79,7 +78,6 @@ export default async function SpacePage({
           title={space.name}
           titleExtra={
             <span className="flex items-center gap-2">
-              <DeskFocusButton kind="project" itemId={id} />
               {space.memberIds.map((memberId) => (
                 <Avatar
                   key={String(memberId)}

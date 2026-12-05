@@ -205,7 +205,7 @@ export function EntryRow({
             {/* Ticket time stays on its ticket: moving it to a task would change what it means. */}
             <div className={entry.kind === 'ticket' ? 'hidden' : 'sm:col-span-2'}>
               <Field label="Task">
-                <Select name="taskId" defaultValue={entry.taskId}>
+                <Select searchable name="taskId" defaultValue={entry.taskId}>
                   {tasks.some((task) => task.id === entry.taskId) ? null : (
                     <option value={entry.taskId}>
                       {entry.taskNumber} {entry.taskTitle}

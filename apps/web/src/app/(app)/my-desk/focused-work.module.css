@@ -145,3 +145,8 @@
     transition: none;
   }
 }
+
+/* Search results and form controls must stay visible beyond the compact panel. */
+.commitments {
+  overflow: visible;
+}

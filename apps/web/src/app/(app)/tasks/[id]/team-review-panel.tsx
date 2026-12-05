@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { useActionState } from 'react';
 import { Button, Notice } from '@/components/ui';
 import { teamReviewAction } from '../../requests/actions';
@@ -46,7 +48,7 @@ export function TeamReviewPanel({
         >
           <input type="hidden" name="taskId" value={taskId} />
           <input type="hidden" name="requestId" value={requestId} />
-          <select
+          <SearchSelect
             required
             name="teamId"
             aria-label="Review team"
@@ -58,7 +60,7 @@ export function TeamReviewPanel({
                 {team.name} · {team.reviewer ?? 'No eligible primary or backup'}
               </option>
             ))}
-          </select>
+          </SearchSelect>
           <Button type="submit" disabled={saving}>
             {pending ? 'Refresh reviewer' : 'Request team review'}
           </Button>

@@ -93,7 +93,11 @@ export function ConvertButton({
           }}
         >
           <Field label="Add to an existing client" hint="Leave empty to create a new customer">
-            <Select value={existingId} onChange={(event) => setExistingId(event.target.value)}>
+            <Select
+              searchable
+              value={existingId}
+              onChange={(event) => setExistingId(event.target.value)}
+            >
               <option value="">Create a new client</option>
               {customers.map((customer) => (
                 <option key={customer.id} value={customer.id}>

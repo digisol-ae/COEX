@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { ShowMore, useRecordWindow } from '@/components/ui/record-window';
 import { useActionState, useEffect, useState } from 'react';
@@ -178,7 +179,7 @@ function QueueForm({
             </Field>
 
             <Field label="Product" hint="Optional, when a queue serves one product">
-              <Select name="productId" defaultValue={queue?.productId ?? ''}>
+              <Select searchable name="productId" defaultValue={queue?.productId ?? ''}>
                 <option value="">Any product</option>
                 {products.map((product) => (
                   <option key={product.id} value={product.id}>
@@ -195,7 +196,8 @@ function QueueForm({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Members" hint="Hold command to choose several">
-              <select
+              <SearchSelect
+                searchable
                 name="memberIds"
                 multiple
                 defaultValue={queue?.memberIds ?? []}
@@ -206,11 +208,15 @@ function QueueForm({
                     {user.name}
                   </option>
                 ))}
-              </select>
+              </SearchSelect>
             </Field>
 
             <Field label="Default owner" hint="Who picks up a ticket nobody claimed">
-              <Select name="defaultAssigneeId" defaultValue={queue?.defaultAssigneeId ?? ''}>
+              <Select
+                searchable
+                name="defaultAssigneeId"
+                defaultValue={queue?.defaultAssigneeId ?? ''}
+              >
                 <option value="">Nobody</option>
                 {users.map((user) => (
                   <option key={user.id} value={user.id}>

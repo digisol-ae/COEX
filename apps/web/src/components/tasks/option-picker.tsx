@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchMenu } from '@/components/ui/search-menu';
 import type { ReactNode } from 'react';
 import { MenuItem, Popover } from './inline-edit';
 
@@ -54,12 +55,18 @@ export function OptionMultiPicker({
       }
     >
       {() => (
-        <div className="max-h-72 w-56 overflow-y-auto">
-          <MenuItem selected={selectedIds.length === 0} onClick={() => onChange([])}>
-            <span className="flex-1 truncate">{allLabel}</span>
-            {selectedIds.length === 0 ? <Tick /> : null}
-          </MenuItem>
-          {options.map((option) => {
+        <SearchMenu
+          options={options}
+          label={label}
+          text={(option) => option.name}
+          header={
+            <MenuItem selected={selectedIds.length === 0} onClick={() => onChange([])}>
+              <span className="flex-1 truncate">{allLabel}</span>
+              {selectedIds.length === 0 ? <Tick /> : null}
+            </MenuItem>
+          }
+        >
+          {(option) => {
             const isOn = selectedIds.includes(option.id);
             return (
               <MenuItem
@@ -78,8 +85,8 @@ export function OptionMultiPicker({
                 {isOn ? <Tick /> : null}
               </MenuItem>
             );
-          })}
-        </div>
+          }}
+        </SearchMenu>
       )}
     </Popover>
   );

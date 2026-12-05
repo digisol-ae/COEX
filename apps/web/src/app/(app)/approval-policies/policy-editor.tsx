@@ -44,7 +44,7 @@ export function PolicyEditor({
         label="Scope"
         hint="Payroll runs use workspace scope. Team policies override the workspace policy for the employee’s primary reporting team."
       >
-        <Select name="teamId" defaultValue={policy?.teamId ?? ''}>
+        <Select searchable name="teamId" defaultValue={policy?.teamId ?? ''}>
           <option value="">Workspace default</option>
           {teams.map((team) => (
             <option key={team.id} value={team.id}>
@@ -54,7 +54,7 @@ export function PolicyEditor({
         </Select>
       </Field>
       <Field label="Primary approver">
-        <Select name="primaryUserId" required defaultValue={policy?.primaryUserId ?? ''}>
+        <Select searchable name="primaryUserId" required defaultValue={policy?.primaryUserId ?? ''}>
           <option value="">Choose a person</option>
           {people.map((person) => (
             <option key={person.id} value={person.id}>
@@ -64,7 +64,7 @@ export function PolicyEditor({
         </Select>
       </Field>
       <Field label="Backup approver">
-        <Select name="backupUserId" defaultValue={policy?.backupUserId ?? ''}>
+        <Select searchable name="backupUserId" defaultValue={policy?.backupUserId ?? ''}>
           <option value="">No backup</option>
           {people.map((person) => (
             <option key={person.id} value={person.id}>

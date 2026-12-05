@@ -10,9 +10,9 @@ import {
   type RunData,
 } from '@/modules/payroll/services/payroll.service';
 import { payrollAttachments } from '@/modules/payroll/services/files.service';
-import { ITEM_FIELDS } from '../../fields';
-import type { Adjustment } from '@coex/shared/payroll/index';
 import { PayrollForm } from '../../action-form';
+import { PayrollDialog } from '../../payroll-dialog';
+import { RunAdjustments } from '../../run-adjustments';
 export default async function PayrollRunPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const actor = await requirePermission('payroll.read.all');
@@ -204,139 +204,80 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
                         </p>
                       ))}
                       {slip && (
-                        <Table>
-                          <thead>
-                            <tr>
-                              <Th>Salary component / adjustment</Th>
-                              <Th>Amount</Th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {slip.lines.map((line, index) => (
-                              <tr key={index}>
-                                <Td>
-                                  {line.name}
-                                  {line.type === 'deduction' ? ' (deduction)' : ''}
-                                </Td>
-                                <Td>
-                                  {run.currency} {line.amount.toFixed(2)}
-                                </Td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </Table>
-                      )}
-                      {editable && hr && (
-                        <PayrollForm
-                          intent="input"
-                          hidden={{ runId: id, employeeId }}
-                          values={(input ?? {}) as unknown as Record<string, unknown>}
-                          label="Save inputs"
-                          fields={[
-                            {
-                              key: 'overtimeHours',
-                              label: 'Overtime hours',
-                              type: 'number',
-                              value: 0,
-                            },
-                            {
-                              key: 'unpaidDaysOverride',
-                              label: 'Unpaid days override (leave blank to use approved leave)',
-                              type: 'number',
-                            },
-                            {
-                              key: 'hold',
-                              label: 'Hold this employee’s payment',
-                              type: 'checkbox',
-                            },
-                          ]}
-                        />
-                      )}
-                      <div className="mt-4 grid gap-4 md:grid-cols-2">
-                        {(['earning', 'deduction'] as const).map((type) => (
-                          <div key={type}>
-                            <h3 className="mb-2 text-sm font-semibold">
-                              {type === 'earning' ? 'Additions' : 'Deductions'}
-                            </h3>
-                            {(input?.adjustments ?? []).map((item: Adjustment, index: number) =>
-                              item.type === type ? (
-                                <div
-                                  className="mb-2 rounded border border-[var(--color-line)] p-2 text-sm"
-                                  key={index}
-                                >
-                                  <span>
-                                    {item.name} · {run.currency} {item.amount.toFixed(2)}
-                                  </span>
-                                  {item.note && <p>{item.note}</p>}
-                                  {editable && hr && (
-                                    <details>
-                                      <summary className="cursor-pointer underline">
-                                        Edit item
-                                      </summary>
-                                      <PayrollForm
-                                        intent="item"
-                                        hidden={{
-                                          runId: id,
-                                          employeeId,
-                                          index: String(index),
-                                          categoryCode: item.code,
-                                        }}
-                                        values={{ amount: item.amount, note: item.note }}
-                                        fields={ITEM_FIELDS}
-                                      />
-                                      {item.source !== 'auto' && (
-                                        <PayrollForm
-                                          intent="removeItem"
-                                          hidden={{ runId: id, employeeId, index: String(index) }}
-                                          label="Remove item"
-                                        />
-                                      )}
-                                    </details>
-                                  )}
-                                  {item.approval?.required && !item.approval.approvedBy && (
-                                    <>
-                                      <p>Approval required</p>
-                                      {approver && editable && (
-                                        <PayrollForm
-                                          intent="approveItem"
-                                          hidden={{ runId: id, employeeId, index: String(index) }}
-                                          label="Approve item"
-                                        />
-                                      )}
-                                    </>
-                                  )}
-                                </div>
-                              ) : null,
-                            )}
-                            {editable && hr && (
-                              <details>
-                                <summary className="cursor-pointer text-sm underline">
-                                  + Add {type === 'earning' ? 'addition' : 'deduction'}
-                                </summary>
-                                <PayrollForm
-                                  intent="item"
-                                  hidden={{ runId: id, employeeId }}
-                                  fields={[
-                                    {
-                                      key: 'categoryCode',
-                                      label: 'Category',
-                                      type: 'select',
-                                      required: true,
-                                      options: categories
-                                        .filter((c) => c.type === type && c.active !== false)
-                                        .map((c) => ({
-                                          value: String(c.code),
-                                          label: String(c.name),
-                                        })),
-                                    },
-                                    ...ITEM_FIELDS,
-                                  ]}
-                                />
-                              </details>
-                            )}
+                        <details>
+                          <summary className="cursor-pointer text-sm font-medium">
+                            Salary breakup & calculations
+                          </summary>
+                          <div className="mt-3">
+                            <Table>
+                              <thead>
+                                <tr>
+                                  <Th>Salary component / adjustment</Th>
+                                  <Th>Amount</Th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {slip.lines.map((line, index) => (
+                                  <tr key={index}>
+                                    <Td>
+                                      {line.name}
+                                      {line.type === 'deduction' ? ' (deduction)' : ''}
+                                    </Td>
+                                    <Td>
+                                      {run.currency} {line.amount.toFixed(2)}
+                                    </Td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </Table>
                           </div>
-                        ))}
-                      </div>
+                        </details>
+                      )}
+                      <RunAdjustments
+                        runId={id}
+                        employeeId={employeeId}
+                        employeeName={String(employee.name)}
+                        currency={run.currency}
+                        items={input?.adjustments ?? []}
+                        categories={categories}
+                        editable={editable && hr}
+                        approver={editable && approver}
+                        attendance={
+                          editable && hr ? (
+                            <PayrollDialog
+                              label="Attendance & payment"
+                              title="Attendance & payment options"
+                              description={`${employee.name} · This payroll month only`}
+                            >
+                              <PayrollForm
+                                intent="input"
+                                hidden={{ runId: id, employeeId }}
+                                values={(input ?? {}) as unknown as Record<string, unknown>}
+                                label="Save options"
+                                fields={[
+                                  {
+                                    key: 'overtimeHours',
+                                    label: 'Overtime hours',
+                                    type: 'number',
+                                    value: 0,
+                                  },
+                                  {
+                                    key: 'unpaidDaysOverride',
+                                    label: 'Unpaid days',
+                                    type: 'number',
+                                    hint: 'Leave blank to use approved leave.',
+                                  },
+                                  {
+                                    key: 'hold',
+                                    label: 'Hold this employee’s payment',
+                                    type: 'checkbox',
+                                  },
+                                ]}
+                              />
+                            </PayrollDialog>
+                          ) : undefined
+                        }
+                      />
                       {slip && (
                         <p className="mt-3">
                           <a
@@ -345,15 +286,8 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
                             href={`/api/payroll/runs/${id}/payslip?employeeId=${employeeId}`}
                           >
                             {['draft', 'calculated', 'cancelled'].includes(run.status)
-                              ? 'Draft payslip PDF'
-                              : 'Payslip PDF'}
-                          </a>{' '}
-                          ·{' '}
-                          <a
-                            className="text-sm underline"
-                            href={`/api/payroll/runs/${id}/payslip?employeeId=${employeeId}&bank=true`}
-                          >
-                            Bank copy (page 1)
+                              ? 'Download draft payslip'
+                              : 'Download payslip'}
                           </a>
                         </p>
                       )}

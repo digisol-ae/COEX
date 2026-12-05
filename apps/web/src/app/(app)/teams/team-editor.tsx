@@ -204,6 +204,7 @@ export function TeamEditor({
       </div>
       <Field label="Primary manager" hint="Main reporting contact and primary task reviewer.">
         <Select
+          searchable
           name="primaryManagerId"
           value={primary}
           onChange={(event) => setPrimary(event.target.value)}
@@ -223,6 +224,7 @@ export function TeamEditor({
         hint="Used for task reviews when the primary cannot act or is the requester."
       >
         <Select
+          searchable
           name="backupManagerId"
           value={backup}
           onChange={(event) => setBackup(event.target.value)}
@@ -281,7 +283,7 @@ export function TeamProfileEditor({
         </Select>
       </Field>
       <Field label="Primary reporting team" hint="Used for leave and financial request routing.">
-        <Select name="primaryTeamId" defaultValue={person.primaryTeamId ?? ''}>
+        <Select searchable name="primaryTeamId" defaultValue={person.primaryTeamId ?? ''}>
           <option value="">Not assigned</option>
           {teams.map((team) => (
             <option key={team.id} value={team.id}>

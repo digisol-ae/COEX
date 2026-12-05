@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { UI_LABELS } from '@/components/ui/labels';
 
 import { DeskTaskButton } from '@/components/tasks/desk-task-button';
@@ -256,7 +258,7 @@ function BadgeSelect({
       )}
     >
       {icon}
-      <select
+      <SearchSelect
         aria-label={label}
         value={value}
         disabled={disabled}
@@ -269,7 +271,7 @@ function BadgeSelect({
         )}
       >
         {children}
-      </select>
+      </SearchSelect>
     </label>
   );
 }
@@ -459,7 +461,7 @@ function EngineeringBadge({
             <input type="hidden" name="ticketId" value={ticket.id} />
 
             <Field label="Project">
-              <Select name="spaceId" required defaultValue={spaces[0]?.id}>
+              <Select searchable name="spaceId" required defaultValue={spaces[0]?.id}>
                 {spaces.map((space) => (
                   <option key={space.id} value={space.id}>
                     {space.name}
@@ -473,7 +475,7 @@ function EngineeringBadge({
             </Field>
 
             <Field label="Assign to">
-              <Select name="assigneeIds" defaultValue="">
+              <Select searchable name="assigneeIds" defaultValue="">
                 <option value="">Nobody yet</option>
                 {users.map((user) => (
                   <option key={user.id} value={user.id}>

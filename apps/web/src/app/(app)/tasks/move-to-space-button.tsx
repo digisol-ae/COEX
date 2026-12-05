@@ -78,6 +78,7 @@ export function MoveToSpaceButton({ taskId, targets }: { taskId: string; targets
             {folders.length > 0 ? (
               <Field label="Folder" hint="Optional">
                 <Select
+                  searchable
                   value={folderId}
                   onChange={(event) => setFolderId(event.currentTarget.value)}
                 >

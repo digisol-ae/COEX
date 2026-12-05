@@ -189,7 +189,7 @@ export function NewTicketPanel({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Queue">
-                  <Select name="queueId" required defaultValue={queues[0]?.id ?? ''}>
+                  <Select searchable name="queueId" required defaultValue={queues[0]?.id ?? ''}>
                     {queues.map((queue) => (
                       <option key={queue.id} value={queue.id}>
                         {queue.name}
@@ -211,6 +211,7 @@ export function NewTicketPanel({
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Client" hint="Puts the ticket on their timeline">
                   <Select
+                    searchable
                     name="organisationId"
                     value={organisationId}
                     onChange={(event) => {
@@ -240,7 +241,12 @@ export function NewTicketPanel({
                   label="Contact"
                   hint={organisationId ? 'Who reported it' : 'Choose a client first'}
                 >
-                  <Select name="contactId" defaultValue="" disabled={contacts.length === 0}>
+                  <Select
+                    searchable
+                    name="contactId"
+                    defaultValue=""
+                    disabled={contacts.length === 0}
+                  >
                     <option value="">Not recorded</option>
                     {contacts.map((contact) => (
                       <option key={contact.id} value={contact.id}>

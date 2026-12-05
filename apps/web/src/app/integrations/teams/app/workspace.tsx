@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import {
   formatTimestamp as appTimestamp,
   formatDate as appDate,
@@ -368,7 +370,7 @@ export function TeamsWorkspace() {
             <label className="sr-only" htmlFor="teams-filter">
               Personal work
             </label>
-            <select
+            <SearchSelect
               id="teams-filter"
               className={control}
               disabled={agents.some((id) => id !== access?.actorId)}
@@ -378,7 +380,7 @@ export function TeamsWorkspace() {
               <option value="active">Active work</option>
               <option value="done">My subtask done</option>
               <option value="all">All my open tasks</option>
-            </select>
+            </SearchSelect>
             <button className={button} disabled={loading || !ready} onClick={() => void load()}>
               Refresh
             </button>

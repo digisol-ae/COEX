@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { CalendarInput } from '@/components/ui/calendar-input';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -181,7 +182,8 @@ export function TeamsCreateForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm">
               Choose space
-              <select
+              <SearchSelect
+                searchable
                 required
                 value={space}
                 className={control}
@@ -197,11 +199,12 @@ export function TeamsCreateForm({
                     {s.name}
                   </option>
                 ))}
-              </select>
+              </SearchSelect>
             </label>
             <label className="block text-sm">
               Choose folder
-              <select
+              <SearchSelect
+                searchable
                 disabled={!space}
                 value={folder}
                 className={control}
@@ -216,7 +219,7 @@ export function TeamsCreateForm({
                     {f.name}
                   </option>
                 ))}
-              </select>
+              </SearchSelect>
             </label>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -244,7 +247,8 @@ export function TeamsCreateForm({
             ) : (
               <label className="block text-sm">
                 Choose assignee
-                <select
+                <SearchSelect
+                  searchable
                   value={assignee}
                   onChange={(e) => setAssignee(e.target.value)}
                   className={control}
@@ -258,18 +262,18 @@ export function TeamsCreateForm({
                         {p.id === data.actorId ? ' (you)' : ''}
                       </option>
                     ))}
-                </select>
+                </SearchSelect>
               </label>
             )}
             <label className="block text-sm">
               Priority
-              <select name="priority" defaultValue="normal" className={control}>
+              <SearchSelect name="priority" defaultValue="normal" className={control}>
                 {['low', 'normal', 'high', 'urgent'].map((p) => (
                   <option key={p} value={p}>
                     {p[0].toUpperCase() + p.slice(1)}
                   </option>
                 ))}
-              </select>
+              </SearchSelect>
             </label>
             <label className="block text-sm">
               Choose date

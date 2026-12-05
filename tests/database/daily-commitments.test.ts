@@ -446,3 +446,49 @@ it('adopts existing desk selections once without notifications, ownership change
   expect(after.assigneeIds).toEqual(before.assigneeIds);
   expect(after.endAt).toEqual(before.endAt);
 });
+
+it('merges overlapping My Focus and My Desk selections without losing their original records', async () => {
+  const { DeskEntryModel } = await import('@coex/shared/tasks/models/desk-entry.model');
+  const { DeskFocusModel } = await import('@coex/shared/tasks/models/desk-focus.model');
+  const { adoptLegacyDeskSelections } = await import('../../scripts/migrate-daily-commitments');
+  await DeskEntryModel.create({ tenantId, userId: member, taskId });
+  await DeskFocusModel.create({ tenantId, userId: member, kind: 'task', itemId: taskId });
+  const dry = await adoptLegacyDeskSelections(false, officeDate());
+  expect(dry).toMatchObject({
+    selected: 2,
+    uniqueSelections: 1,
+    duplicateSelections: 1,
+    eligible: 1,
+    created: 0,
+  });
+  expect(await DailyCommitmentModel.countDocuments()).toBe(0);
+  expect((await adoptLegacyDeskSelections(true, officeDate())).created).toBe(1);
+  const row = await DailyCommitmentModel.findOne({ tenantId, userId: member, taskId });
+  expect(row!.history[0].action).toContain('My Desk and My Focus');
+  expect((await adoptLegacyDeskSelections(true, officeDate())).created).toBe(0);
+  expect(await DeskFocusModel.countDocuments()).toBe(1);
+  expect(await DeskEntryModel.countDocuments()).toBe(1);
+  expect(await StaffNotificationModel.countDocuments()).toBe(0);
+  expect(await EmailOutboxModel.countDocuments()).toBe(0);
+});
+
+it('adopts focus-only tasks and reports projects and unassigned selections for migration review', async () => {
+  const { DeskFocusModel } = await import('@coex/shared/tasks/models/desk-focus.model');
+  const { adoptLegacyDeskSelections } = await import('../../scripts/migrate-daily-commitments');
+  await DeskFocusModel.create([
+    { tenantId, userId: member, kind: 'task', itemId: taskId },
+    { tenantId, userId: leader, kind: 'task', itemId: taskId },
+    { tenantId, userId: leader, kind: 'project', itemId: spaceId },
+  ]);
+  const result = await adoptLegacyDeskSelections(true, officeDate());
+  expect(result).toMatchObject({
+    created: 1,
+    skipped: 1,
+    review: { focusedProjects: 1, unassignedTasks: 1 },
+  });
+  expect(await DailyCommitmentModel.countDocuments()).toBe(1);
+  expect(await DeskFocusModel.countDocuments()).toBe(3);
+  expect((await TaskModel.findById(taskId))!.assigneeIds.map(String)).not.toContain(String(leader));
+  expect(await StaffNotificationModel.countDocuments()).toBe(0);
+  expect(await EmailOutboxModel.countDocuments()).toBe(0);
+});

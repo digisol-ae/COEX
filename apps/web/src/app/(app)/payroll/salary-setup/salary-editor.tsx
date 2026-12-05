@@ -8,6 +8,8 @@ import {
   type SalaryDefinitionInput,
 } from '@/modules/payroll/salary-definition';
 import { payrollAction } from '../actions';
+import { usePayrollDialogClose } from '../payroll-dialog';
+import { IconButton } from '@/components/ui/icon-button';
 
 export function SalaryEditor({
   initial,
@@ -19,9 +21,13 @@ export function SalaryEditor({
   const [definition, setDefinition] = useState(initial);
   const [state, action, pending] = useActionState(payrollAction, {});
   const router = useRouter();
+  const closeDialog = usePayrollDialogClose();
   useEffect(() => {
-    if (state.success) router.refresh();
-  }, [state, router]);
+    if (state.success) {
+      closeDialog?.();
+      router.refresh();
+    }
+  }, [state, router, closeDialog]);
   const money = (n: number) =>
     `${currency} ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const amounts = definition.parts.map(
@@ -52,6 +58,7 @@ export function SalaryEditor({
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={`Total monthly salary (${currency})`}>
               <Input
+                className="h-10"
                 type="number"
                 min="0.01"
                 step="0.01"
@@ -62,6 +69,7 @@ export function SalaryEditor({
             </Field>
             <Field label="Effective payroll month">
               <Input
+                className="h-10"
                 type="month"
                 required
                 value={definition.effectiveFrom.slice(0, 7)}
@@ -79,9 +87,10 @@ export function SalaryEditor({
           </p>
           {definition.parts.map((p, i) => (
             <div key={p.code} className="space-y-2 border-b border-[var(--color-line)] pb-3">
-              <div className="grid gap-3 sm:grid-cols-[1.3fr_1fr_.8fr]">
+              <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,.7fr)_auto]">
                 <Field label={p.type === 'deduction' ? 'Salary deduction' : 'Component name'}>
                   <Input
+                    className="h-10"
                     aria-label={`Component ${i + 1} name`}
                     required
                     maxLength={80}
@@ -91,16 +100,18 @@ export function SalaryEditor({
                 </Field>
                 <Field label="Calculation">
                   <Select
+                    className="h-10"
                     aria-label={`Component ${i + 1} calculation`}
                     value={p.mode}
                     onChange={(e) => update(i, { mode: e.target.value as 'fixed' | 'percent' })}
                   >
                     <option value="fixed">Fixed amount</option>
-                    <option value="percent">% of total salary</option>
+                    <option value="percent">Percentage</option>
                   </Select>
                 </Field>
-                <Field label={p.mode === 'percent' ? 'Percentage (%)' : `Amount (${currency})`}>
+                <Field label={p.mode === 'percent' ? 'Rate (%)' : 'Amount'}>
                   <Input
+                    className="h-10"
                     aria-label={`Component ${i + 1} value`}
                     type="number"
                     min="0"
@@ -111,19 +122,19 @@ export function SalaryEditor({
                     onChange={(e) => update(i, { value: Number(e.target.value) })}
                   />
                 </Field>
+                <div className="flex justify-end pb-1">
+                  <IconButton
+                    icon="remove"
+                    label={`Remove ${p.name || 'component'}`}
+                    onClick={() =>
+                      setDefinition({
+                        ...definition,
+                        parts: definition.parts.filter((_, j) => i !== j),
+                      })
+                    }
+                  />
+                </div>
               </div>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() =>
-                  setDefinition({
-                    ...definition,
-                    parts: definition.parts.filter((_, j) => i !== j),
-                  })
-                }
-              >
-                Remove component
-              </Button>
             </div>
           ))}
           <Button
@@ -150,6 +161,7 @@ export function SalaryEditor({
           </Button>
           <Field label="Reason for setting or changing salary">
             <Input
+              className="h-10"
               required
               maxLength={500}
               value={definition.reason}
@@ -196,9 +208,16 @@ export function SalaryEditor({
           Salary saved. It will be used when the applicable payroll month is next calculated.
         </Notice>
       )}
-      <Button type="submit" disabled={pending || Boolean(error)} loading={pending}>
-        Save salary &amp; breakup
-      </Button>
+      <div className="flex justify-end gap-2 border-t border-[var(--color-line)] pt-4">
+        {closeDialog && (
+          <Button type="button" variant="secondary" onClick={closeDialog}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" disabled={pending || Boolean(error)} loading={pending}>
+          Save salary &amp; breakup
+        </Button>
+      </div>
     </form>
   );
 }

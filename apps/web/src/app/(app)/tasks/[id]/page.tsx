@@ -1,4 +1,4 @@
-import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
+import { SearchSelect } from '@/components/ui/search-select';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { UserModel } from '@coex/shared/core/models/user.model';
 import { TeamReviewPanel } from './team-review-panel';
@@ -189,7 +189,6 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <div className="space-y-3">
           <section className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-transparent px-3 py-2">
             <div className="coex-filters flex flex-wrap items-center gap-2">
-              <DeskFocusButton kind="task" itemId={id} />
               <DeskTaskButton taskId={id} assigneeIds={taskAssigneeIds(task)} />
               {taskAssigneeIds(task).includes(actor.id) ? (
                 <MySubtaskDone
@@ -392,7 +391,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             {reviewers.length > 0 && (
               <form action={reviewTaskRequest} className="flex flex-wrap gap-2">
                 <input type="hidden" name="taskId" value={id} />
-                <select
+                <SearchSelect
                   required
                   name="reviewerId"
                   aria-label="Administrator"
@@ -404,7 +403,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                       {reviewer.name}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
                 <button className="rounded border px-3 py-2">Request review</button>
               </form>
             )}

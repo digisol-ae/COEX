@@ -51,6 +51,7 @@ export function MetricsFilters({
       </label>
 
       <Select
+        searchable
         defaultValue={queue}
         onChange={(event) => apply({ queue: event.currentTarget.value })}
         className="max-w-52"

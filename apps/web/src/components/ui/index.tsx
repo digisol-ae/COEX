@@ -1,3 +1,4 @@
+import { SearchSelect } from './search-select';
 import { CalendarInput } from './calendar-input';
 import { clsx } from 'clsx';
 import type { ComponentProps, ReactNode } from 'react';
@@ -173,8 +174,11 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea {...props} className={clsx(CONTROL_CLASSES, className)} />;
 }
 
-export function Select({ className, ...props }: ComponentProps<'select'>) {
-  return <select {...props} className={clsx(CONTROL_CLASSES, className)} />;
+export function Select({
+  className,
+  ...props
+}: ComponentProps<'select'> & { searchable?: boolean }) {
+  return <SearchSelect {...props} className={clsx(CONTROL_CLASSES, className)} />;
 }
 
 export { SortableTable as Table } from './sortable-table';

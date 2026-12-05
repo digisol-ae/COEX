@@ -5,7 +5,7 @@ import { listTasks } from '@/modules/tasks/services/task.service';
 import { listSpaces } from '@/modules/tasks/services/space.service';
 import { getRunningTimer } from '@/modules/time/services/time.service';
 import { listStaffUsers } from '@/modules/core/services/staff.service';
-import { PageHeader } from '@/components/ui';
+import { PageHeader, Notice } from '@/components/ui';
 import { TaskFilters } from './filters';
 import { TaskList } from './task-list';
 import { listFolders } from '@/modules/tasks/services/folder.service';
@@ -14,7 +14,7 @@ import { NewTaskPopup } from './new-task-popup';
 export const metadata = { title: 'Tasks & Priorities · Worktello' };
 
 /**
- * Every open task the signed in person is allowed to see, grouped by when it is due.
+ * Every visible task, newest created first, with shareable deadline and creation-date filters.
  *
  * Filters stay in the address bar so a view can be bookmarked. An agent sees their own work; a
  * manager sees the tenant, and the service enforces that rather than the page hiding a link.
@@ -27,6 +27,9 @@ export default async function TasksPage({
     mine?: string;
     personalWork?: string;
     overdue?: string;
+    dueToday?: string;
+    createdFrom?: string;
+    createdTo?: string;
     unassigned?: string;
     assignedByMe?: string;
     createdByMe?: string;
@@ -38,6 +41,17 @@ export default async function TasksPage({
   const actor = await requirePermission('task.read.own');
   const params = await searchParams;
 
+  const validDay = (day?: string) =>
+    !day ||
+    (/^\d{4}-\d{2}-\d{2}$/.test(day) &&
+      Number.isFinite(new Date(day + 'T12:00:00Z').getTime()) &&
+      new Date(day + 'T12:00:00Z').toISOString().slice(0, 10) === day);
+  const creationDateError =
+    !validDay(params.createdFrom) || !validDay(params.createdTo)
+      ? 'Choose valid creation dates.'
+      : params.createdFrom && params.createdTo && params.createdFrom > params.createdTo
+        ? 'Created From must be on or before To.'
+        : '';
   const seesEverything =
     actor.permissions.includes('task.read.all') || (await asUser(actor, hasTeamLeadership));
   const ids = (value: string | string[] | undefined) =>
@@ -58,23 +72,29 @@ export default async function TasksPage({
 
   const { tasks, spaces, users, folders, runningTimer } = await asUser(actor, () =>
     parallel({
-      tasks: listTasks({
-        personalWork: mine
-          ? params.personalWork === 'done'
-            ? 'done'
-            : params.personalWork === 'all'
-              ? 'all'
-              : 'active'
-          : 'all',
-        assigneeId: mine ? actor.id : undefined,
-        assigneeIds,
-        spaceIds,
-        overdueOnly: params.overdue === '1',
-        unassignedOnly: params.unassigned === '1',
-        assignedById: assignedByMe ? actor.id : undefined,
-        createdById: createdByMe ? actor.id : undefined,
-        includeClosed: params.closed === '1',
-      }),
+      tasks: creationDateError
+        ? Promise.resolve([])
+        : listTasks({
+            personalWork: mine
+              ? params.personalWork === 'done'
+                ? 'done'
+                : params.personalWork === 'all'
+                  ? 'all'
+                  : 'active'
+              : 'all',
+            assigneeId: mine ? actor.id : undefined,
+            assigneeIds,
+            spaceIds,
+            overdueOnly: params.overdue === '1' && params.dueToday !== '1',
+            dueTodayOnly: params.dueToday === '1',
+            createdFrom: params.createdFrom,
+            createdTo: params.createdTo,
+            sortBy: 'createdDesc',
+            unassignedOnly: params.unassigned === '1',
+            assignedById: assignedByMe ? actor.id : undefined,
+            createdById: createdByMe ? actor.id : undefined,
+            includeClosed: params.closed === '1',
+          }),
       // Status can be changed from this list, and each space configures its own columns, so the
       // picker needs to know which columns belong to the space the task is in.
       spaces: listSpaces(),
@@ -92,14 +112,19 @@ export default async function TasksPage({
         title="Tasks & Priorities"
         description={
           mine
-            ? params.closed !== '1' && !params.overdue && !params.unassigned
+            ? params.closed !== '1' &&
+              !params.overdue &&
+              !params.dueToday &&
+              !params.createdFrom &&
+              !params.createdTo &&
+              !params.unassigned
               ? `${tasks.length} open task${tasks.length === 1 ? '' : 's'} assigned to you. The Tasks badge counts this list.`
               : 'The work assigned to you, with your selected filters.'
             : createdByMe
               ? 'Tasks you created, so you can follow them up when nobody has answered.'
               : assignedByMe
                 ? 'Tasks you assigned to other people. Assignments made before 1 October 2026 were not recorded.'
-                : 'Everything open across every project, unless you narrow it below. Overdue first.'
+                : 'Open tasks across your projects, newest created first.'
         }
         action={
           actor.permissions.includes('task.manage') ? (
@@ -123,7 +148,10 @@ export default async function TasksPage({
           params.personalWork === 'done' ? 'done' : params.personalWork === 'all' ? 'all' : 'active'
         }
         mine={mine}
-        overdue={params.overdue === '1'}
+        overdue={params.overdue === '1' && params.dueToday !== '1'}
+        dueToday={params.dueToday === '1'}
+        createdFrom={validDay(params.createdFrom) ? (params.createdFrom ?? '') : ''}
+        createdTo={validDay(params.createdTo) ? (params.createdTo ?? '') : ''}
         unassigned={params.unassigned === '1'}
         assignedByMe={assignedByMe}
         createdByMe={createdByMe}
@@ -137,9 +165,11 @@ export default async function TasksPage({
         selectedAssigneeIds={assigneeIds}
       />
 
+      {creationDateError ? <Notice tone="alert">{creationDateError}</Notice> : null}
       <div className="mt-4">
         <TaskList
           tasks={tasks}
+          orderByCreation
           users={users.map((user) => ({ id: user.id, name: user.name }))}
           columnsBySpace={columnsBySpace}
           canManage={actor.permissions.includes('task.manage')}

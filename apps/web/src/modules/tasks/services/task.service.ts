@@ -1,3 +1,4 @@
+import { officeDate, officeInstant, nextOfficeDate } from '@coex/shared/tasks/office-day';
 import { commitAssignedToday, notifySelfAssignment } from './daily-commitment.service';
 import { hasTeamLeadership, ledProjectIds } from './team-scope.service';
 import { actorHasPermission } from './access.service';
@@ -94,6 +95,7 @@ export interface TaskSummary {
   isClosed: boolean;
   isOverdue: boolean;
   lastActivityAt: Date;
+  createdAt?: Date;
 }
 
 export interface TaskFilter {
@@ -110,6 +112,10 @@ export interface TaskFilter {
   status?: string;
   includeClosed?: boolean;
   overdueOnly?: boolean;
+  dueTodayOnly?: boolean;
+  createdFrom?: string;
+  createdTo?: string;
+  sortBy?: 'createdDesc';
   unassignedOnly?: boolean;
   /** Tasks this person assigned to someone else; an assignment to themselves does not count. */
   assignedById?: string;
@@ -203,6 +209,31 @@ export async function listTasks(filter: TaskFilter = {}): Promise<TaskSummary[]>
   if (filter.status) query.status = filter.status;
   if (!filter.includeClosed) query.isClosed = false;
   if (filter.overdueOnly) query.endAt = { $lt: new Date() };
+  if (filter.dueTodayOnly) {
+    const day = officeDate();
+    query.endAt = {
+      $gte: officeInstant(day, 0, 0, 0),
+      $lt: officeInstant(nextOfficeDate(day), 0, 0, 0),
+    };
+  }
+  if (filter.createdFrom || filter.createdTo) {
+    for (const day of [filter.createdFrom, filter.createdTo].filter(Boolean)) {
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(day!) ||
+        !Number.isFinite(new Date(day! + 'T12:00:00Z').getTime()) ||
+        new Date(day! + 'T12:00:00Z').toISOString().slice(0, 10) !== day
+      )
+        throw new Error('Choose valid creation dates.');
+    }
+    if (filter.createdFrom && filter.createdTo && filter.createdFrom > filter.createdTo)
+      throw new Error('Created From must be on or before To.');
+    query.createdAt = {
+      ...(filter.createdFrom ? { $gte: officeInstant(filter.createdFrom, 0, 0, 0) } : {}),
+      ...(filter.createdTo
+        ? { $lt: officeInstant(nextOfficeDate(filter.createdTo), 0, 0, 0) }
+        : {}),
+    };
+  }
   if (filter.unassignedOnly) query.assigneeIds = { $size: 0 };
   if (filter.createdById) query.createdById = toObjectId(filter.createdById);
   if (filter.assignedById) {
@@ -240,7 +271,11 @@ export async function listTasks(filter: TaskFilter = {}): Promise<TaskSummary[]>
   ].filter((condition) => Object.keys(condition).length > 0);
   const found = await tasks()
     .find(conditions.length > 0 ? { $and: conditions } : {})
-    .sort({ sortOrder: 1, endAt: 1, createdAt: -1 });
+    .sort(
+      filter.sortBy === 'createdDesc'
+        ? { createdAt: -1, _id: -1 }
+        : { sortOrder: 1, endAt: 1, createdAt: -1 },
+    );
 
   const spaceNames = new Map(
     (await SpaceModel.find({ tenantId: getContext().tenantId, deletedAt: null })).map((space) => [
@@ -298,6 +333,7 @@ export async function listTasks(filter: TaskFilter = {}): Promise<TaskSummary[]>
   const now = new Date();
 
   return found.map((task) => ({
+    createdAt: task.createdAt,
     sourceTeamsMessageUrl: taskTeamsSource(task.sourceTeamsMessageUrl, task.description),
     id: String(task._id),
     number: task.number,

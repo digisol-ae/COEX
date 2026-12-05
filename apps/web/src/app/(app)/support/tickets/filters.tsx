@@ -133,6 +133,7 @@ export function TicketFilters({
         ) : null}
 
         <Select
+          searchable
           defaultValue={queue}
           onChange={(event) => apply({ queue: event.currentTarget.value })}
           className="max-w-52"
@@ -148,6 +149,7 @@ export function TicketFilters({
 
         {people ? (
           <Select
+            searchable
             value={assignee}
             onChange={(event) => apply({ assignee: event.currentTarget.value })}
             className="max-w-52"

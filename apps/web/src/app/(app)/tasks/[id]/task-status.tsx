@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { useState, useTransition } from 'react';
 import { clsx } from 'clsx';
@@ -53,7 +54,7 @@ export function TaskStatus({
   }
 
   return (
-    <select
+    <SearchSelect
       aria-label="Status"
       title="Change status"
       value={value}
@@ -73,6 +74,6 @@ export function TaskStatus({
           {stage.name}
         </option>
       ))}
-    </select>
+    </SearchSelect>
   );
 }

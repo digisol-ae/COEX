@@ -71,6 +71,7 @@ export function TicketCustomer({
         <input type="hidden" name="ticketId" value={id} />
         <Field label="Client">
           <Select
+            searchable
             name="organisationId"
             value={customer}
             onChange={(e) => {
@@ -91,6 +92,7 @@ export function TicketCustomer({
         </Field>
         <Field label="Contact">
           <Select
+            searchable
             name="contactId"
             value={contact}
             disabled={!customer || loading}
