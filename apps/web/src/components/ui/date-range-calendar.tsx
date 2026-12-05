@@ -33,7 +33,7 @@ export function DateRangeCalendar({
     setHover('');
   };
   return (
-    <div className="w-[21rem] max-w-[calc(100vw-2rem)] p-2 text-sm">
+    <div className="w-[21rem] max-w-full p-2 text-sm">
       <div className="mb-2 flex flex-wrap gap-1 border-b border-[var(--color-line)] pb-2">
         {[
           ['Today', today, today],

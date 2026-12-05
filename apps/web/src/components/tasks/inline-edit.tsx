@@ -74,16 +74,19 @@ export function Popover({
 
     const gap = 4;
     const margin = 8;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+    box.style.maxWidth = `${Math.max(0, viewportWidth - margin * 2)}px`;
     const width = box.offsetWidth;
     const height = box.offsetHeight;
 
     let left = align === 'right' ? trigger.right - width : trigger.left;
-    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+    left = Math.max(margin, Math.min(left, viewportWidth - width - margin));
 
     let top = trigger.bottom + gap;
-    if (top + height > window.innerHeight - margin) {
+    if (top + height > viewportHeight - margin) {
       const above = trigger.top - height - gap;
-      top = above >= margin ? above : Math.max(margin, window.innerHeight - height - margin);
+      top = above >= margin ? above : Math.max(margin, viewportHeight - height - margin);
     }
 
     setCoords({ top, left });
