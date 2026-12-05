@@ -2,7 +2,6 @@
 
 import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
-import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { SpaceSettings } from './[id]/space-settings';
 import type { ProjectTeamChoice } from '@/components/tasks/project-assignment-select';
 import { useState, useTransition } from 'react';
@@ -117,7 +116,6 @@ export function SpacesTable({
           <Th>Progress</Th>
           <Th>Open</Th>
           <Th>Due</Th>
-          <Th>My Desk</Th>
           {canManage && <Th>Settings</Th>}
         </tr>
       </thead>
@@ -226,9 +224,6 @@ export function SpacesTable({
 
               <Td className="text-[var(--color-ink-muted)]">
                 {space.dueDate ? appDate(new Date(space.dueDate)) : '—'}
-              </Td>
-              <Td>
-                <DeskFocusButton kind="project" itemId={space.id} compact />
               </Td>
               {canManage && (
                 <Td>

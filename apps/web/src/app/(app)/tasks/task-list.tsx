@@ -1,7 +1,6 @@
 'use client';
 
 import { formatDate } from '@coex/shared/core/date-format';
-import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 
 import Link from 'next/link';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
@@ -321,7 +320,6 @@ export function TaskList({
                   <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-[var(--color-ink-muted)]">
                     {deskActionLabel === 'Desk' ? (
                       <>
-                        <DeskFocusButton kind="task" itemId={task.id} compact />
                         <DeskTaskButton taskId={task.id} assigneeIds={taskAssigneeIds(task)} />
                       </>
                     ) : null}
@@ -458,7 +456,6 @@ export function TaskList({
                         <span className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-ink-subtle)]">
                           {deskActionLabel === 'Desk' ? (
                             <>
-                              <DeskFocusButton kind="task" itemId={task.id} compact />
                               <DeskTaskButton
                                 taskId={task.id}
                                 assigneeIds={taskAssigneeIds(task)}
