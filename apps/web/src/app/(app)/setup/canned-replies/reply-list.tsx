@@ -178,6 +178,7 @@ function ReplyForm({
 
             <Field label="Queue" hint="Leave open to offer it everywhere">
               <Select
+                searchable
                 name="queueId"
                 value={queueId}
                 onChange={(event) => setQueueId(event.target.value)}

@@ -119,7 +119,11 @@ export function ProductPanel({
               label="Parent product"
               hint="For modules such as dOne modules; otherwise leave empty"
             >
-              <Select name="parentProductId" defaultValue={product?.parentProductId ?? ''}>
+              <Select
+                searchable
+                name="parentProductId"
+                defaultValue={product?.parentProductId ?? ''}
+              >
                 <option value="">No parent product</option>
                 {products
                   .filter(

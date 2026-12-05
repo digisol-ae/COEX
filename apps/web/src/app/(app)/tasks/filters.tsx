@@ -1,4 +1,7 @@
 'use client';
+import { DateRangeCalendar } from '@/components/ui/date-range-calendar';
+import { Popover } from '@/components/tasks/inline-edit';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { clsx } from 'clsx';
 import { useRouter } from 'next/navigation';
@@ -9,6 +12,7 @@ import { OptionMultiPicker } from '@/components/tasks/option-picker';
 
 type FilterIconName =
   | 'mine'
+  | 'dueToday'
   | 'overdue'
   | 'unassigned'
   | 'assignedByMe'
@@ -16,7 +20,8 @@ type FilterIconName =
   | 'closed'
   | 'people'
   | 'spaces';
-type TaskFilterKey = 'mine' | 'overdue' | 'unassigned' | 'assignedByMe' | 'createdByMe' | 'closed';
+type TaskFilterKey =
+  'mine' | 'dueToday' | 'overdue' | 'unassigned' | 'assignedByMe' | 'createdByMe' | 'closed';
 function FilterIcon({ name }: { name: FilterIconName }) {
   return (
     <svg
@@ -34,6 +39,11 @@ function FilterIcon({ name }: { name: FilterIconName }) {
         <>
           <circle cx="8" cy="8" r="5.5" />
           <path d="m5.5 8 1.7 1.7 3.3-3.4" />
+        </>
+      ) : name === 'dueToday' ? (
+        <>
+          <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
+          <path d="M5 2v3m6-3v3M2.5 6.5h11m-8 3 1.5 1.5L10 8" />
         </>
       ) : name === 'overdue' ? (
         <>
@@ -78,6 +88,9 @@ export function TaskFilters({
   personalWork,
   mine,
   overdue,
+  dueToday,
+  createdFrom,
+  createdTo,
   unassigned,
   assignedByMe,
   createdByMe,
@@ -91,6 +104,9 @@ export function TaskFilters({
   personalWork: 'active' | 'done' | 'all';
   mine: boolean;
   overdue: boolean;
+  dueToday: boolean;
+  createdFrom: string;
+  createdTo: string;
   unassigned: boolean;
   assignedByMe: boolean;
   createdByMe: boolean;
@@ -102,12 +118,20 @@ export function TaskFilters({
   selectedAssigneeIds: string[];
 }) {
   const router = useRouter();
-  const current = { mine, overdue, unassigned, assignedByMe, createdByMe, closed };
+  const current = { mine, overdue, dueToday, unassigned, assignedByMe, createdByMe, closed };
 
-  function go(next: { flags?: typeof current; spaceIds?: string[]; assigneeIds?: string[] }) {
+  function go(next: {
+    flags?: typeof current;
+    spaceIds?: string[];
+    assigneeIds?: string[];
+    createdFrom?: string;
+    createdTo?: string;
+  }) {
     const flags = next.flags ?? current;
     const params = new URLSearchParams();
     params.set('personalWork', personalWork);
+    if (next.createdFrom ?? createdFrom) params.set('createdFrom', next.createdFrom ?? createdFrom);
+    if (next.createdTo ?? createdTo) params.set('createdTo', next.createdTo ?? createdTo);
 
     for (const [name, value] of Object.entries(flags)) {
       if (value) params.set(name, '1');
@@ -128,6 +152,8 @@ export function TaskFilters({
     if (flags[key] && (key === 'assignedByMe' || key === 'createdByMe')) flags.mine = false;
     if (flags[key] && key === 'assignedByMe') flags.createdByMe = false;
     if (flags[key] && key === 'createdByMe') flags.assignedByMe = false;
+    if (flags[key] && key === 'overdue') flags.dueToday = false;
+    if (flags[key] && key === 'dueToday') flags.overdue = false;
     go({ flags });
   }
 
@@ -139,6 +165,7 @@ export function TaskFilters({
     { key: 'mine', label: 'Mine', visible: canSeeAll && selectedAssigneeIds.length === 0 },
     { key: 'createdByMe', label: 'Created by me', visible: true },
     { key: 'overdue', label: 'Overdue', visible: true },
+    { key: 'dueToday', label: 'Due today', visible: true },
   ];
 
   const chosenUsers = users.filter((user) => selectedAssigneeIds.includes(user.id));
@@ -146,7 +173,7 @@ export function TaskFilters({
   return (
     <div className="coex-filters flex flex-wrap items-center gap-1.5" aria-label="Task filters">
       {mine ? (
-        <select
+        <SearchSelect
           aria-label="My subtask visibility"
           title="Choose active work, completed subtasks or all your work"
           value={personalWork}
@@ -160,7 +187,7 @@ export function TaskFilters({
           <option value="active">Active</option>
           <option value="done">My subtask done</option>
           <option value="all">All my work</option>
-        </select>
+        </SearchSelect>
       ) : null}
       {options
         .filter((option) => option.key === 'closed' && option.visible)
@@ -251,7 +278,13 @@ export function TaskFilters({
 
       <span className="flex flex-wrap items-center gap-1.5">
         {options
-          .filter((option) => option.visible && option.key !== 'closed' && option.key !== 'overdue')
+          .filter(
+            (option) =>
+              option.visible &&
+              option.key !== 'closed' &&
+              option.key !== 'overdue' &&
+              option.key !== 'dueToday',
+          )
           .map((option) => (
             <TaskFilterButton
               key={option.key}
@@ -262,9 +295,17 @@ export function TaskFilters({
             />
           ))}
       </span>
-      <span className="ml-auto flex items-center border-l border-[var(--color-line)] pl-2">
+      <CreatedDateFilter
+        key={`${createdFrom}-${createdTo}`}
+        from={createdFrom}
+        to={createdTo}
+        onApply={(from, to) => go({ createdFrom: from, createdTo: to })}
+      />
+      <span className="ml-auto flex items-center gap-1.5 border-l border-[var(--color-line)] pl-2">
         {options
-          .filter((option) => option.key === 'overdue' && option.visible)
+          .filter(
+            (option) => (option.key === 'overdue' || option.key === 'dueToday') && option.visible,
+          )
           .map((option) => (
             <TaskFilterButton
               key={option.key}
@@ -303,13 +344,15 @@ function TaskFilterButton({
             : 'Show completed tasks'
           : option.key === 'mine'
             ? 'Tasks assigned to me'
-            : option.key === 'overdue'
-              ? 'Tasks past their due date'
-              : option.key === 'unassigned'
-                ? 'Tasks with no assignee'
-                : option.key === 'assignedByMe'
-                  ? 'Tasks I assigned to other people'
-                  : 'Tasks I created'
+            : option.key === 'dueToday'
+              ? 'Tasks due today in office time'
+              : option.key === 'overdue'
+                ? 'Tasks past their due date'
+                : option.key === 'unassigned'
+                  ? 'Tasks with no assignee'
+                  : option.key === 'assignedByMe'
+                    ? 'Tasks I assigned to other people'
+                    : 'Tasks I created'
       }
       dataTooltip={
         option.key === 'closed'
@@ -322,5 +365,44 @@ function TaskFilterButton({
     >
       {option.key === 'closed' ? 'Done' : null}
     </FilterToggleButton>
+  );
+}
+
+function CreatedDateFilter({
+  from,
+  to,
+  onApply,
+}: {
+  from: string;
+  to: string;
+  onApply: (from: string, to: string) => void;
+}) {
+  return (
+    <Popover
+      label="Filter by creation date"
+      maxHeight="min(36rem, calc(100dvh - 1rem))"
+      trigger={
+        <span
+          className={`${filterButton} ${from || to ? 'bg-[var(--color-surface-muted)] font-semibold' : ''}`}
+        >
+          Created date{from || to ? ' •' : ''}
+        </span>
+      }
+    >
+      {(close) => (
+        <DateRangeCalendar
+          from={from}
+          to={to}
+          onConfirm={(start, end) => {
+            onApply(start, end);
+            close();
+          }}
+          onClear={() => {
+            onApply('', '');
+            close();
+          }}
+        />
+      )}
+    </Popover>
   );
 }

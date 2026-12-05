@@ -32,7 +32,7 @@ export function TeamHistory({
       >
         <input type="hidden" name="view" value="team" />
         <Field label="Person">
-          <Select name="person" defaultValue={personId ?? ''}>
+          <Select searchable name="person" defaultValue={personId ?? ''}>
             <option value="">Everyone</option>
             {people.map((candidate) => (
               <option key={candidate.id} value={candidate.id}>

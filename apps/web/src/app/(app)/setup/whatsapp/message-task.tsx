@@ -35,7 +35,7 @@ export function MessageTask({
             />
           </Field>
           <Field label="Project">
-            <Select name="spaceId" required defaultValue="">
+            <Select searchable name="spaceId" required defaultValue="">
               <option value="" disabled>
                 Choose a project
               </option>

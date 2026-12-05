@@ -1,14 +1,10 @@
 import { TodayCommitments } from '../team/overview/today';
 import { loadDailyCommitments } from '@/modules/tasks/services/daily-commitment.service';
-import { loadMyFocus } from '@/modules/tasks/services/desk-focus.service';
-import { DeskTaskRows, MyFocus } from './focused-work';
+import { DeskTaskRows } from './focused-work';
 import { DeskIcon } from '@/components/ui/desk-icon';
 import { officeDate } from '@coex/shared/tasks/office-day';
 import { asUser, requirePermission } from '@/lib/session';
 import { listTasks } from '@/modules/tasks/services/task.service';
-import { listSpaces } from '@/modules/tasks/services/space.service';
-import { listStaffUsers } from '@/modules/core/services/staff.service';
-import { getRunningTimer } from '@/modules/time/services/time.service';
 import { listMyDeskHistory } from '@/modules/tasks/services/desk.service';
 import { PageHeader } from '@/components/ui';
 import { MyDeskTabs } from './my-desk-tabs';
@@ -24,7 +20,6 @@ export default async function MyDeskPage({
 
   const view = params.view === 'history' ? 'history' : 'today';
   const data = await asUser(user, async () => ({
-    focus: await loadMyFocus(),
     daily: await loadDailyCommitments(true),
     history: await listMyDeskHistory(),
     assignedTasks: await listTasks({
@@ -32,13 +27,12 @@ export default async function MyDeskPage({
       includeClosed: true,
       personalWork: 'all',
     }),
-    spaces: await listSpaces(),
-    users: await listStaffUsers(),
-    runningTimer: await getRunningTimer(),
   }));
-  const focusedIds = new Set(data.focus.tasks.map((task) => task.id));
+  const committedIds = new Set(
+    data.daily.people.flatMap((person) => person.commitments.map((row) => row.taskId)),
+  );
   const openAssigned = data.assignedTasks.filter(
-    (task) => !task.isClosed && !focusedIds.has(task.id),
+    (task) => !task.isClosed && !committedIds.has(task.id),
   );
   const today = officeDate();
   const upcoming = openAssigned.filter(
@@ -53,13 +47,7 @@ export default async function MyDeskPage({
         (a.endAt ? new Date(a.endAt).getTime() : Infinity) -
           (b.endAt ? new Date(b.endAt).getTime() : Infinity),
     );
-  const completed = [
-    ...new Map(
-      [...data.assignedTasks, ...data.focus.tasks]
-        .filter((task) => task.isClosed)
-        .map((task) => [task.id, task]),
-    ).values(),
-  ];
+  const completed = data.assignedTasks.filter((task) => task.isClosed);
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
@@ -69,7 +57,7 @@ export default async function MyDeskPage({
             <DeskIcon size={36} />
           </span>
         }
-        description="Your tasks and the work you choose to focus on."
+        description="Today’s commitments and your assigned tasks."
       />
       <MyDeskTabs
         initialTab={view}
@@ -84,10 +72,6 @@ export default async function MyDeskPage({
           <>
             <div className="space-y-6">
               <TodayCommitments data={data.daily} personal />
-              <MyFocus
-                tasks={data.focus.tasks.filter((task) => !task.isClosed)}
-                projects={data.focus.projects}
-              />
               <section className="space-y-3" aria-labelledby="my-tasks-title">
                 <h2 id="my-tasks-title" className="text-lg font-semibold">
                   My Tasks

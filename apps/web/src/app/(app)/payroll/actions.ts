@@ -44,7 +44,7 @@ export async function payrollAction(
         if (!type || !refId) throw new Error('Use a contract, deal, ticket or space link.');
         ref = { type, id: refId };
       }
-      const intent = text(form, 'intent'),
+      const intent = text(form, 'submitIntent') || text(form, 'intent'),
         kind = text(form, 'recordKind'),
         runId = text(form, 'runId'),
         employeeId = text(form, 'employeeId');

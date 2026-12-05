@@ -55,7 +55,25 @@ export const TEAM_TODAY_RELEASE: ReleaseNote = {
   ],
 };
 
+export const COMPACT_WORK_RELEASE: ReleaseNote = {
+  id: '2026-12-05-compact-planning',
+  date: '05-12-2026',
+  title: 'Faster task planning and easier selection',
+  sections: [
+    {
+      heading: 'What changed',
+      items: [
+        'My Desk now centres on compact Today’s commitments. Complete work, flag blockers or request another day from the action icons.',
+        'Type to search tasks, people, clients and other long selection lists across Worktello.',
+        'Tasks & Priorities opens newest first, with Created dates, Due Today and a calendar filter for one creation date or a range. Select dates, then Confirm.',
+        'Payroll setup and monthly adjustments use clearer dialogs. Support lists show Contact and Client in a dedicated column.',
+      ],
+    },
+  ],
+};
+
 export const RELEASE_NOTES: ReleaseNote[] = [
+  COMPACT_WORK_RELEASE,
   TEAM_TODAY_RELEASE,
   {
     id: '2026-11-30-fixed-salary',

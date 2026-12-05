@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { Table } from '@/components/ui';
 import { useState, useTransition } from 'react';
 import { ENTITIES, columns, type Entity } from '@/modules/data-transfer/spec';
@@ -45,7 +47,7 @@ export function TransferPanel() {
       </p>
       <label className="block font-medium">
         Record type{' '}
-        <select
+        <SearchSelect
           aria-label="Record type"
           className={`${control} ml-2 capitalize`}
           value={entity}
@@ -64,7 +66,7 @@ export function TransferPanel() {
               {value[0].toUpperCase() + value.slice(1)}
             </option>
           ))}
-        </select>
+        </SearchSelect>
       </label>
       <section className="rounded-xl border border-[var(--color-line)] p-4 space-y-3">
         <h2 className="font-semibold">1. Prepare your file</h2>
@@ -289,7 +291,8 @@ export function TransferPanel() {
                     {!result.committed ? (
                       <td className="p-2 align-top">
                         {row.matches?.length ? (
-                          <select
+                          <SearchSelect
+                            searchable
                             aria-label={`Decision for record ${row.record}`}
                             className={control}
                             disabled={pending}
@@ -333,7 +336,7 @@ export function TransferPanel() {
                                   ))}
                               </>
                             ) : null}
-                          </select>
+                          </SearchSelect>
                         ) : (
                           <span>New record</span>
                         )}

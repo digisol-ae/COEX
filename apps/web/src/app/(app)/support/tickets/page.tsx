@@ -248,6 +248,9 @@ export default async function TicketsPage({
                     <th className="border-b border-[var(--color-line)] px-3 py-2 text-left font-medium">
                       Subject
                     </th>
+                    <th className="w-48 border-b border-[var(--color-line)] px-3 py-2 text-left font-medium">
+                      Contact | Client
+                    </th>
                     <th className="w-52 border-b border-[var(--color-line)] px-3 py-2 text-left font-medium">
                       Status
                     </th>
@@ -275,6 +278,9 @@ export default async function TicketsPage({
                       sortValues={[
                         ticket.number,
                         ticket.subject,
+                        [ticket.contactName ?? ticket.requester, ticket.organisationName]
+                          .filter(Boolean)
+                          .join(' · '),
                         STATUS_LABELS[ticket.status],
                         ticket.priority,
                         ticket.firstResponseDueAt
@@ -303,15 +309,26 @@ export default async function TicketsPage({
                             </TicketSubjectLink>
 
                             <p className="truncate text-[11px] text-[var(--color-ink-subtle)]">
-                              {[
-                                ticket.organisationName,
-                                ticket.contactName ?? ticket.requester,
-                                ticket.queueName,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
+                              {ticket.queueName}
                             </p>
                           </div>
+                        </div>
+                      </td>
+
+                      <td className="px-3 py-2 align-top">
+                        <div className="w-48 max-w-48">
+                          <p
+                            className="truncate text-[12px] text-[var(--color-ink)]"
+                            title={ticket.contactName ?? ticket.requester ?? undefined}
+                          >
+                            {ticket.contactName ?? ticket.requester ?? '—'}
+                          </p>
+                          <p
+                            className="truncate text-[11px] text-[var(--color-ink-subtle)]"
+                            title={ticket.organisationName ?? undefined}
+                          >
+                            {ticket.organisationName ?? '—'}
+                          </p>
                         </div>
                       </td>
 

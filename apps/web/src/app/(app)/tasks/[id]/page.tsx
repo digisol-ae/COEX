@@ -1,3 +1,4 @@
+import { SearchSelect } from '@/components/ui/search-select';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { UserModel } from '@coex/shared/core/models/user.model';
@@ -392,7 +393,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             {reviewers.length > 0 && (
               <form action={reviewTaskRequest} className="flex flex-wrap gap-2">
                 <input type="hidden" name="taskId" value={id} />
-                <select
+                <SearchSelect
                   required
                   name="reviewerId"
                   aria-label="Administrator"
@@ -404,7 +405,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                       {reviewer.name}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
                 <button className="rounded border px-3 py-2">Request review</button>
               </form>
             )}

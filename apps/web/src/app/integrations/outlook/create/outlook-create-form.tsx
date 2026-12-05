@@ -199,6 +199,7 @@ export function OutlookCreateForm({ allowSample = false }: { allowSample?: boole
           </Field>
           <Field label="Space / project">
             <Select
+              searchable
               required
               value={spaceId}
               onChange={(e) => {
@@ -215,7 +216,7 @@ export function OutlookCreateForm({ allowSample = false }: { allowSample?: boole
             </Select>
           </Field>
           <Field label="Folder">
-            <Select value={folderId} onChange={(e) => setFolder(e.target.value)}>
+            <Select searchable value={folderId} onChange={(e) => setFolder(e.target.value)}>
               <option value="">No folder</option>
               {choices?.folders
                 .filter((f) => f.spaceId === spaceId)
@@ -227,7 +228,7 @@ export function OutlookCreateForm({ allowSample = false }: { allowSample?: boole
             </Select>
           </Field>
           <Field label="Customer">
-            <Select name="organisationId">
+            <Select searchable name="organisationId">
               <option value="">Use space customer</option>
               {choices?.customers.map((c) => (
                 <option key={c.id} value={c.id}>

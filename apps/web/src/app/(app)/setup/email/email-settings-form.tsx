@@ -145,6 +145,7 @@ export function EmailSettingsForm({
             </div>
             <Field label="New email support requests go to">
               <Select
+                searchable
                 name="inboundQueueId"
                 value={intakeQueueId}
                 onChange={(event) => setIntakeQueueId(event.target.value)}

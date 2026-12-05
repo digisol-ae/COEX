@@ -1,5 +1,6 @@
 /** One-time, idempotent release adoption. Existing selections, ownership and deadlines stay intact. */
 import mongoose from 'mongoose';
+import { DeskFocusModel } from '@coex/shared/tasks/models/desk-focus.model';
 import { DeskEntryModel } from '@coex/shared/tasks/models/desk-entry.model';
 import { DailyCommitmentModel } from '@coex/shared/tasks/models/daily-commitment.model';
 import { UserModel } from '@coex/shared/core/models/user.model';
@@ -14,16 +15,60 @@ import { getTask } from '@/modules/tasks/services/task.service';
 export async function adoptLegacyDeskSelections(apply: boolean, expectedDate: string) {
   if (expectedDate !== officeDate()) throw new Error('Expected office date must match today.');
   await connectToDatabase();
-  const entries = await DeskEntryModel.find({}).lean();
+  const [desk, focus] = await Promise.all([
+    DeskEntryModel.find({}).lean(),
+    DeskFocusModel.find({}).lean(),
+  ]);
+  const selections = [
+    ...desk.map((entry) => ({ ...entry, source: 'My Desk' })),
+    ...focus
+      .filter((entry) => entry.kind === 'task')
+      .map((entry) => ({ ...entry, taskId: entry.itemId, source: 'My Focus' })),
+  ];
+  const entries = new Map<
+    string,
+    {
+      tenantId: mongoose.Types.ObjectId;
+      userId: mongoose.Types.ObjectId;
+      taskId: mongoose.Types.ObjectId;
+      sources: string[];
+      originalDates: Date[];
+    }
+  >();
+  for (const entry of selections) {
+    const key = `${entry.tenantId}:${entry.userId}:${entry.taskId}`;
+    const existing = entries.get(key);
+    if (existing) {
+      existing.sources.push(entry.source);
+      existing.originalDates.push(entry.createdAt);
+    } else
+      entries.set(key, {
+        tenantId: entry.tenantId,
+        userId: entry.userId,
+        taskId: entry.taskId,
+        sources: [entry.source],
+        originalDates: [entry.createdAt],
+      });
+  }
   const result = {
     date: expectedDate,
-    selected: entries.length,
+    selected: selections.length,
+    uniqueSelections: entries.size,
+    duplicateSelections: selections.length - entries.size,
+    sources: {
+      myDesk: desk.length,
+      myFocusTasks: focus.filter((entry) => entry.kind === 'task').length,
+    },
+    review: {
+      focusedProjects: focus.filter((entry) => entry.kind === 'project').length,
+      unassignedTasks: 0,
+    },
     eligible: 0,
     existing: 0,
     created: 0,
     skipped: 0,
   };
-  for (const entry of entries) {
+  for (const entry of entries.values()) {
     const person = await UserModel.findOne({
       _id: entry.userId,
       tenantId: entry.tenantId,
@@ -51,10 +96,14 @@ export async function adoptLegacyDeskSelections(apply: boolean, expectedDate: st
         if (
           !task ||
           task.isClosed ||
-          !taskAssigneeIds(task).includes(String(entry.userId)) ||
           task.mySubtaskDoneByIds?.some((id) => String(id) === String(entry.userId))
         ) {
           result.skipped++;
+          return;
+        }
+        if (!taskAssigneeIds(task).includes(String(entry.userId))) {
+          result.skipped++;
+          result.review.unassignedTasks++;
           return;
         }
         const filter = {
@@ -78,10 +127,10 @@ export async function adoptLegacyDeskSelections(apply: boolean, expectedDate: st
               addedById: entry.userId,
               history: [
                 {
-                  action: 'carried over existing My Desk selection',
+                  action: `carried over existing ${[...new Set(entry.sources)].join(' and ')} selection`,
                   actorId: entry.userId,
                   at: new Date(),
-                  detail: `Original selection recorded ${entry.createdAt.toISOString()}; ownership and deadline unchanged.`,
+                  detail: `Original selections recorded ${entry.originalDates.map((date) => date.toISOString()).join(', ')}; ownership and deadline unchanged.`,
                 },
               ],
             },

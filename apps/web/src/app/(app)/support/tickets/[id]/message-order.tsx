@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
@@ -12,7 +13,7 @@ export function MessageOrder({ order }: { order: 'asc' | 'desc' }) {
   return (
     <label className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
       Message order
-      <select
+      <SearchSelect
         aria-label="Message order"
         value={order}
         disabled={pending}
@@ -25,7 +26,7 @@ export function MessageOrder({ order }: { order: 'asc' | 'desc' }) {
       >
         <option value="asc">Ascending · Oldest first</option>
         <option value="desc">Descending · Newest first</option>
-      </select>
+      </SearchSelect>
     </label>
   );
 }

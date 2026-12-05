@@ -1,3 +1,4 @@
+import { SearchSelect } from '@/components/ui/search-select';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import { asUser, requirePermission } from '@/lib/session';
@@ -186,7 +187,7 @@ export default async function OpportunitiesPage({
 
         <form action="/opportunities" className="coex-filters ml-auto flex flex-wrap gap-1.5">
           {status ? <input type="hidden" name="status" value={status} /> : null}
-          <select
+          <SearchSelect
             name="stage"
             defaultValue={params.stage ?? ''}
             aria-label="Stage"
@@ -198,9 +199,10 @@ export default async function OpportunitiesPage({
                 {stage.name}
               </option>
             ))}
-          </select>
+          </SearchSelect>
           {seesEveryone ? (
-            <select
+            <SearchSelect
+              searchable
               name="owner"
               defaultValue={params.owner ?? ''}
               aria-label="Owner"
@@ -212,7 +214,7 @@ export default async function OpportunitiesPage({
                   {owner.name}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           ) : null}
           <input
             name="q"

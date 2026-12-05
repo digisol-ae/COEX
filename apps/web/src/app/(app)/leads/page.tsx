@@ -1,3 +1,4 @@
+import { SearchSelect } from '@/components/ui/search-select';
 import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
 import { apiEnabledFor, apiRequest } from '@/lib/api-client';
@@ -173,7 +174,7 @@ export default async function LeadsPage({
 
         <form action="/leads" className="coex-filters ml-auto flex flex-wrap gap-1.5">
           {status ? <input type="hidden" name="status" value={status} /> : null}
-          <select
+          <SearchSelect
             name="source"
             defaultValue={params.source ?? ''}
             aria-label="Source"
@@ -183,9 +184,10 @@ export default async function LeadsPage({
             {sources.map((source) => (
               <option key={source}>{source}</option>
             ))}
-          </select>
+          </SearchSelect>
           {seesEveryone ? (
-            <select
+            <SearchSelect
+              searchable
               name="owner"
               defaultValue={params.owner ?? ''}
               aria-label="Owner"
@@ -197,7 +199,7 @@ export default async function LeadsPage({
                   {owner.name}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           ) : null}
           <input
             name="q"

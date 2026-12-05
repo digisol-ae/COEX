@@ -7,6 +7,7 @@ import { resolveComponents } from '@coex/shared/payroll/engine';
 import type { SalaryComponent } from '@coex/shared/payroll/schemas';
 import type { SalaryDefinitionInput } from '@/modules/payroll/salary-definition';
 import { SalaryEditor } from './salary-editor';
+import { PayrollDialog } from '../payroll-dialog';
 
 export default async function SalarySetupPage() {
   const actor = await requirePermission('payroll.read.all');
@@ -103,63 +104,68 @@ export default async function SalarySetupPage() {
                 )}
               </div>
             </div>
-            <details>
-              <summary className="cursor-pointer text-sm font-medium underline">
-                {canEdit
-                  ? latest
-                    ? 'View / change salary'
-                    : 'Set salary & breakup'
-                  : 'View salary breakup'}
-              </summary>
-              <div className="mt-4 space-y-4">
-                {latest && (
-                  <Table>
-                    <thead>
-                      <tr>
-                        <Th>Component</Th>
-                        <Th>Monthly amount</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {components.map((c) => (
-                        <tr key={c.code}>
-                          <Td>
-                            {c.name}
-                            {c.type === 'deduction' ? ' (deduction)' : ''}
-                          </Td>
-                          <Td>
-                            {String(employee.currency)}{' '}
-                            {(Number(resolved.get(c.code) ?? 0) / 100).toFixed(2)}
-                          </Td>
+            {canEdit && (
+              <PayrollDialog
+                label={latest ? 'Change salary' : 'Set salary & breakup'}
+                title={`${employee.name} · Salary breakup`}
+                description="Fixed amounts or percentages within the total monthly salary."
+                wide
+              >
+                <SalaryEditor
+                  key={String(latest?.id ?? employee.id)}
+                  initial={initial}
+                  currency={String(employee.currency)}
+                />
+              </PayrollDialog>
+            )}
+            {latest && (
+              <details>
+                <summary className="cursor-pointer text-sm font-medium underline">
+                  View salary breakup & history
+                </summary>
+                <div className="mt-4 space-y-4">
+                  {latest && (
+                    <Table>
+                      <thead>
+                        <tr>
+                          <Th>Component</Th>
+                          <Th>Monthly amount</Th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                )}
-                {canEdit && (
-                  <SalaryEditor
-                    key={String(latest?.id ?? employee.id)}
-                    initial={initial}
-                    currency={String(employee.currency)}
-                  />
-                )}
-                {!!history.length && (
-                  <details>
-                    <summary className="cursor-pointer text-sm underline">
-                      Salary history ({history.length})
-                    </summary>
-                    <div className="mt-3 space-y-2 text-sm">
-                      {history.map((a) => (
-                        <p key={String(a.id)}>
-                          {appDate(String(a.effectiveFrom))} ·{' '}
-                          {String(a.reason ?? 'Salary assignment')} <Badge>Saved</Badge>
-                        </p>
-                      ))}
-                    </div>
-                  </details>
-                )}
-              </div>
-            </details>
+                      </thead>
+                      <tbody>
+                        {components.map((c) => (
+                          <tr key={c.code}>
+                            <Td>
+                              {c.name}
+                              {c.type === 'deduction' ? ' (deduction)' : ''}
+                            </Td>
+                            <Td>
+                              {String(employee.currency)}{' '}
+                              {(Number(resolved.get(c.code) ?? 0) / 100).toFixed(2)}
+                            </Td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                  )}
+                  {!!history.length && (
+                    <details>
+                      <summary className="cursor-pointer text-sm underline">
+                        Salary history ({history.length})
+                      </summary>
+                      <div className="mt-3 space-y-2 text-sm">
+                        {history.map((a) => (
+                          <p key={String(a.id)}>
+                            {appDate(String(a.effectiveFrom))} ·{' '}
+                            {String(a.reason ?? 'Salary assignment')} <Badge>Saved</Badge>
+                          </p>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </div>
+              </details>
+            )}
           </section>
         );
       })}

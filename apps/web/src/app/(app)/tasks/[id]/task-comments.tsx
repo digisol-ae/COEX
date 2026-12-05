@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { TicketAttachmentPicker } from '@/components/ui/ticket-attachment-picker';
 import { AttachmentItem } from '@/app/(app)/support/tickets/[id]/attachment-item';
 import { UI_LABELS } from '@/components/ui/labels';
@@ -268,7 +270,7 @@ export function TaskComments({
             <h3 className="text-xs font-semibold text-[var(--color-ink-muted)]">Conversation</h3>
             <label className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
               Message order
-              <select
+              <SearchSelect
                 aria-label="Message order"
                 value={order}
                 onChange={(event) => setOrder(event.target.value as 'asc' | 'desc')}
@@ -276,7 +278,7 @@ export function TaskComments({
               >
                 <option value="asc">Ascending · Oldest first</option>
                 <option value="desc">Descending · Newest first</option>
-              </select>
+              </SearchSelect>
             </label>
           </div>
           {updates.length ? (

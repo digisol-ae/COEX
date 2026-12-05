@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 import { UI_LABELS } from '@/components/ui/labels';
 
 import { useState } from 'react';
@@ -124,7 +126,8 @@ export function TaskForm({
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={UI_LABELS.assignedTo}>
-            <select
+            <SearchSelect
+              searchable
               name="assigneeIds"
               multiple
               value={assigneeIds}
@@ -140,7 +143,7 @@ export function TaskForm({
                   {user.name}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </Field>
 
           <div className="space-y-3">
@@ -181,6 +184,7 @@ export function TaskForm({
             {folders.length > 0 ? (
               <Field label="Folder">
                 <Select
+                  searchable
                   name="folderId"
                   value={folderId}
                   onChange={(event) => setFolderId(event.target.value)}

@@ -126,6 +126,7 @@ export function ContractPanel({
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Client">
               <Select
+                searchable
                 key={`organisationId-${text('organisationId')}`}
                 name="organisationId"
                 required

@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchMenu } from '@/components/ui/search-menu';
 import { CalendarInput } from '@/components/ui/calendar-input';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -42,6 +43,7 @@ export function Popover({
   align = 'left',
   disabled,
   className,
+  maxHeight = 'min(20rem,80vh)',
 }: {
   label: string;
   trigger: React.ReactNode;
@@ -49,6 +51,7 @@ export function Popover({
   align?: 'left' | 'right';
   disabled?: boolean;
   className?: string;
+  maxHeight?: string;
 }) {
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLSpanElement>(null);
@@ -103,12 +106,15 @@ export function Popover({
       if (event.key === 'Escape') setOpen(false);
     }
 
+    const observer = new ResizeObserver(place);
+    if (panel.current) observer.observe(panel.current);
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
 
     return () => {
+      observer.disconnect();
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', place);
@@ -139,11 +145,12 @@ export function Popover({
               ref={panel}
               style={{
                 position: 'fixed',
+                maxHeight,
                 top: coords?.top ?? 0,
                 left: coords?.left ?? 0,
                 visibility: coords ? 'visible' : 'hidden',
               }}
-              className="z-50 max-h-[min(20rem,80vh)] min-w-44 overflow-y-auto rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-pop)]"
+              className="z-50 min-w-44 overflow-y-auto rounded-[var(--radius-card)] border border-[var(--color-line)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-pop)]"
             >
               {children(() => setOpen(false))}
             </div>,
@@ -351,8 +358,17 @@ export function AssigneePicker({
   return (
     <Popover label="Assign people" disabled={disabled} trigger={trigger}>
       {() => (
-        <div className="max-h-64 overflow-y-auto">
-          {users.map((user) => {
+        <SearchMenu
+          options={users}
+          label="people"
+          text={(user) => user.name}
+          footer={
+            selectedIds.length > 0 ? (
+              <MenuItem onClick={() => onChange([])}>Clear everyone</MenuItem>
+            ) : null
+          }
+        >
+          {(user) => {
             const isOn = selectedIds.includes(user.id);
 
             return (
@@ -380,12 +396,8 @@ export function AssigneePicker({
                 ) : null}
               </MenuItem>
             );
-          })}
-
-          {selectedIds.length > 0 ? (
-            <MenuItem onClick={() => onChange([])}>Clear everyone</MenuItem>
-          ) : null}
-        </div>
+          }}
+        </SearchMenu>
       )}
     </Popover>
   );

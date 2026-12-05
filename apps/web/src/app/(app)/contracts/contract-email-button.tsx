@@ -124,7 +124,7 @@ export function ContractEmailButton({
               </Notice>
             ) : null}
             <Field label="From" hint="Add or remove sending identities in Setup → Email.">
-              <Select value={sender} onChange={(e) => setSender(e.target.value)}>
+              <Select searchable value={sender} onChange={(e) => setSender(e.target.value)}>
                 <option value="" disabled>
                   Choose sender
                 </option>

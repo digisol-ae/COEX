@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { ReleaseContentModel } from '@coex/shared/core/models/release-content.model';
 import { connectToDatabase } from '@/lib/db';
 import { getContext } from '@/lib/tenant-context';
-import { RELEASE_NOTES, MAJOR_RELEASE, TEAM_TODAY_RELEASE } from '../release-notes';
+import {
+  RELEASE_NOTES,
+  MAJOR_RELEASE,
+  TEAM_TODAY_RELEASE,
+  COMPACT_WORK_RELEASE,
+} from '../release-notes';
 import {
   applyReleaseCommand,
   publishedContent,
@@ -26,12 +31,10 @@ export async function getReleaseContent(): Promise<ReleaseContentState> {
   // Strip Mongoose internals before sending content to a client component.
   const entries: ReleaseContentState['entries'] = JSON.parse(JSON.stringify(content.entries));
   // Existing tenant topics stay intact. An explicitly managed draft/unpublished entry is respected.
-  if (!entries.some((entry) => entry.draft.id === TEAM_TODAY_RELEASE.id))
-    entries.unshift({
-      draft: TEAM_TODAY_RELEASE,
-      published: TEAM_TODAY_RELEASE,
-      revision: TEAM_TODAY_RELEASE.id,
-    });
+  for (const release of [TEAM_TODAY_RELEASE, COMPACT_WORK_RELEASE]) {
+    if (!entries.some((entry) => entry.draft.id === release.id))
+      entries.unshift({ draft: release, published: release, revision: release.id });
+  }
   return { version: content.version, entries };
 }
 
@@ -39,9 +42,16 @@ export async function getPublishedReleases() {
   const content = publishedContent(await getReleaseContent());
   if (content.releases.some((release) => release.id === MAJOR_RELEASE.id)) return content;
   // The owner-requested platform release announcement also reaches workspaces with custom notes.
-  if (content.releases[0]?.id === TEAM_TODAY_RELEASE.id)
+  const announcements = content.releases.filter((release) =>
+    [COMPACT_WORK_RELEASE.id, TEAM_TODAY_RELEASE.id].includes(release.id),
+  );
+  if (announcements.length)
     return {
-      releases: [content.releases[0], MAJOR_RELEASE, ...content.releases.slice(1)],
+      releases: [
+        ...announcements,
+        MAJOR_RELEASE,
+        ...content.releases.filter((release) => !announcements.includes(release)),
+      ],
       latestId: content.latestId,
     };
   return { releases: [MAJOR_RELEASE, ...content.releases], latestId: MAJOR_RELEASE.id };

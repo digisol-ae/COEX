@@ -106,6 +106,7 @@ export function Timesheet({
         <div className="flex flex-wrap items-center gap-2">
           {canSeeOthers ? (
             <Select
+              searchable
               value={timesheet.userId}
               onChange={(event) =>
                 router.push(`/time?week=${toDateKey(weekStart)}&user=${event.currentTarget.value}`)

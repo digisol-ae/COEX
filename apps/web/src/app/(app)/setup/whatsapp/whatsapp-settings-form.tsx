@@ -175,7 +175,11 @@ export function WhatsAppSettingsForm({
                     />
                   </Field>
                   <Field label="New WhatsApp support requests go to">
-                    <Select name="supportQueueId" defaultValue={settings.support.queueId ?? ''}>
+                    <Select
+                      searchable
+                      name="supportQueueId"
+                      defaultValue={settings.support.queueId ?? ''}
+                    >
                       <option value="">Choose a queue</option>
                       {queues.map((queue) => (
                         <option key={queue.id} value={queue.id}>

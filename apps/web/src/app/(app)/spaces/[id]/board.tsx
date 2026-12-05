@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { DeskTaskButton } from '@/components/tasks/desk-task-button';
 import { Table } from '@/components/ui';
@@ -425,7 +426,8 @@ export function Board({
               </div>
 
               <Field label="Assign to" hint="Hold command to choose more than one">
-                <select
+                <SearchSelect
+                  searchable
                   name="assigneeIds"
                   multiple
                   className="h-28 w-full rounded-[var(--radius-control)] border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1.5 text-sm text-[var(--color-ink)]"
@@ -435,7 +437,7 @@ export function Board({
                       {user.name}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
               </Field>
 
               <Field label="Priority">
@@ -469,7 +471,7 @@ export function Board({
 
               {folders.length > 0 ? (
                 <Field label="Folder">
-                  <Select name="folderId" defaultValue={activeFolderId ?? ''}>
+                  <Select searchable name="folderId" defaultValue={activeFolderId ?? ''}>
                     <option value="">No folder</option>
                     {folders.map((folder) => (
                       <option key={folder.id} value={folder.id}>

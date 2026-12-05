@@ -127,6 +127,7 @@ export function LeadPanel({
           </Field>
           <Field label="Owner" hint="The salesperson responsible">
             <Select
+              searchable
               key={`owner-${text('ownerId')}`}
               name="ownerId"
               defaultValue={text('ownerId', lead?.ownerId ?? currentUserId)}

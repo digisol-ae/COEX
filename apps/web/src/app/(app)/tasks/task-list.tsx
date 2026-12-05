@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate } from '@coex/shared/core/date-format';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 
 import Link from 'next/link';
@@ -44,9 +45,10 @@ import { MoveToSpaceButton, type MoveTarget } from './move-to-space-button';
  * form per change stops being kept up to date within a week.
  */
 
-type Group = 'overdue' | 'today' | 'week' | 'later' | 'none';
+type Group = 'all' | 'overdue' | 'today' | 'week' | 'later' | 'none';
 
 const GROUP_LABELS: Record<Group, string> = {
+  all: 'Tasks',
   overdue: 'Overdue',
   today: 'Today',
   week: 'This week',
@@ -91,8 +93,10 @@ export function TaskList({
   deskActionLabel = 'Desk',
   hideAssignees = false,
   moveTargets,
+  orderByCreation = false,
 }: {
   tasks: TaskSummary[];
+  orderByCreation?: boolean;
   users: { id: string; name: string }[];
   columnsBySpace: Record<string, TaskColumn[]>;
   canManage: boolean;
@@ -247,9 +251,9 @@ export function TaskList({
   const now = new Date();
   const openTask = openTaskId ? (shown.find((task) => task.id === openTaskId) ?? null) : null;
 
-  const groups: Group[] = ['overdue', 'today', 'week', 'later', 'none'];
+  const groups: Group[] = orderByCreation ? ['all'] : ['overdue', 'today', 'week', 'later', 'none'];
   const orderedTasks = groups.flatMap((group) =>
-    shown.filter((task) => groupOf(task, now) === group),
+    shown.filter((task) => group === 'all' || groupOf(task, now) === group),
   );
   const page = useRecordWindow(orderedTasks, orderedTasks.map((task) => task.id).join('|'));
 
@@ -266,26 +270,30 @@ export function TaskList({
       {error ? <Notice tone="alert">{error}</Notice> : null}
 
       {groups.map((group) => {
-        const inGroup = page.items.filter((task) => groupOf(task, now) === group);
+        const inGroup = page.items.filter(
+          (task) => group === 'all' || groupOf(task, now) === group,
+        );
         if (inGroup.length === 0) return null;
 
         return (
           <div key={group}>
-            <div className="flex items-center gap-2 py-1.5">
-              <h2
-                className={clsx(
-                  'text-[11px] font-semibold tracking-[0.06em] uppercase',
-                  group === 'overdue'
-                    ? 'text-[var(--color-status-alert)]'
-                    : 'text-[var(--color-ink-subtle)]',
-                )}
-              >
-                {GROUP_LABELS[group]}
-              </h2>
-              <span className="text-xs text-[var(--color-ink-subtle)] tabular-nums">
-                {shown.filter((task) => groupOf(task, now) === group).length}
-              </span>
-            </div>
+            {group !== 'all' ? (
+              <div className="flex items-center gap-2 py-1.5">
+                <h2
+                  className={clsx(
+                    'text-[11px] font-semibold tracking-[0.06em] uppercase',
+                    group === 'overdue'
+                      ? 'text-[var(--color-status-alert)]'
+                      : 'text-[var(--color-ink-subtle)]',
+                  )}
+                >
+                  {GROUP_LABELS[group]}
+                </h2>
+                <span className="text-xs text-[var(--color-ink-subtle)] tabular-nums">
+                  {shown.filter((task) => groupOf(task, now) === group).length}
+                </span>
+              </div>
+            ) : null}
 
             <div className="space-y-2 md:hidden">
               {inGroup.map((task) => (
@@ -382,6 +390,9 @@ export function TaskList({
                         {task.subtasksDone}/{task.subtaskCount} subtasks
                       </span>
                     ) : null}
+                    {orderByCreation && task.createdAt ? (
+                      <span>Created {formatDate(task.createdAt)}</span>
+                    ) : null}
                     <DocumentBadge links={task.documentLinks} />
                   </div>
                 </Card>
@@ -395,6 +406,7 @@ export function TaskList({
                     <Th>Status</Th>
                     <Th>Task</Th>
                     <Th>Due</Th>
+                    {orderByCreation ? <Th>Created</Th> : null}
                     <Th>My time</Th>
                     {!hideAssignees ? <Th>Assigned to</Th> : null}
                     <Th>Priority</Th>
@@ -408,6 +420,9 @@ export function TaskList({
                         task.status,
                         task.title,
                         task.endAt ? new Date(task.endAt).getTime() : null,
+                        ...(orderByCreation
+                          ? [task.createdAt ? new Date(task.createdAt).getTime() : null]
+                          : []),
                         task.loggedMinutes,
                         ...(!hideAssignees
                           ? [
@@ -510,6 +525,17 @@ export function TaskList({
                         />
                       </td>
 
+                      {orderByCreation ? (
+                        <td className="whitespace-nowrap px-2 py-2 align-middle text-xs text-[var(--color-ink-muted)] tabular-nums">
+                          <time
+                            dateTime={
+                              task.createdAt ? new Date(task.createdAt).toISOString() : undefined
+                            }
+                          >
+                            {task.createdAt ? formatDate(task.createdAt) : '—'}
+                          </time>
+                        </td>
+                      ) : null}
                       <td className="w-20 px-2 py-2 align-middle text-[12px] text-[var(--color-ink-muted)] tabular-nums">
                         {task.estimateMinutes ? formatMinutes(task.estimateMinutes) : ''}
                       </td>

@@ -1,4 +1,5 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
 
 import { CalendarInput } from '@/components/ui/calendar-input';
 import { formatDate as appDate } from '@coex/shared/core/date-format';
@@ -490,7 +491,7 @@ export function Gantt({
                 className="ml-auto flex items-center gap-2 text-xs"
               >
                 Snap
-                <select
+                <SearchSelect
                   className={control}
                   aria-label="Schedule snap"
                   title="Snap rounds dragged or resized dates to the selected interval"
@@ -501,7 +502,7 @@ export function Gantt({
                   <option value={GANTT_DAY}>1 day</option>
                   <option value={3600000}>1 hour</option>
                   <option value={1800000}>30 minutes</option>
-                </select>
+                </SearchSelect>
               </label>
             ) : null}
           </div>

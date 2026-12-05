@@ -119,6 +119,7 @@ export function AgreementEditor({
           <div className="flex flex-wrap items-end gap-3">
             <Field label="Contract template">
               <Select
+                searchable
                 value={templateId}
                 onChange={(e) => {
                   setTemplateId(e.target.value);

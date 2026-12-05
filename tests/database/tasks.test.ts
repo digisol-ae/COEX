@@ -45,6 +45,113 @@ import { AuditLogModel } from '@coex/shared/core/models/audit-log.model';
 import { TaskModel } from '@coex/shared/tasks/models/task.model';
 import { TaskCommentModel } from '@coex/shared/tasks/models/task-comment.model';
 import { loadDashboard } from '@/modules/tasks/services/dashboard.service';
+import { officeDate, officeInstant, nextOfficeDate } from '@coex/shared/tasks/office-day';
+
+it('filters due today using office midnight boundaries and retains creation timestamps', async () => {
+  const spaceId = await aSpace();
+  const day = officeDate();
+  const start = officeInstant(day, 0, 0, 0);
+  const next = officeInstant(nextOfficeDate(day), 0, 0, 0);
+  const rows = await TaskModel.create([
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'BOUNDARY-1',
+      title: 'Before today',
+      endAt: new Date(start.getTime() - 1),
+      createdById: userId,
+    },
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'BOUNDARY-2',
+      title: 'Midnight',
+      endAt: start,
+      createdById: userId,
+    },
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'BOUNDARY-3',
+      title: 'Last instant',
+      endAt: new Date(next.getTime() - 1),
+      createdById: userId,
+    },
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'BOUNDARY-4',
+      title: 'Tomorrow',
+      endAt: next,
+      createdById: userId,
+    },
+  ]);
+  const found = await runWithContext(context, () => listTasks({ dueTodayOnly: true }));
+  expect(found.map((task) => task.title).sort()).toEqual(['Last instant', 'Midnight']);
+  expect(found.find((task) => task.title === 'Midnight')!.createdAt).toEqual(rows[1].createdAt);
+});
+
+it('filters creation dates inclusively in office time and sorts newest first independently of deadline/order', async () => {
+  const spaceId = await aSpace();
+  const start = officeInstant('2026-11-15', 0, 0, 0);
+  const next = officeInstant('2026-11-16', 0, 0, 0);
+  await TaskModel.create([
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'CREATED-1',
+      title: 'Earlier',
+      createdAt: new Date(start.getTime() - 1),
+      createdById: userId,
+    },
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'CREATED-2',
+      title: 'First',
+      createdAt: start,
+      sortOrder: -100,
+      createdById: userId,
+    },
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'CREATED-3',
+      title: 'Newest',
+      createdAt: new Date(next.getTime() - 1),
+      sortOrder: 100,
+      createdById: userId,
+    },
+    {
+      tenantId,
+      status: 'To do',
+      spaceId,
+      number: 'CREATED-4',
+      title: 'Following day',
+      createdAt: next,
+      createdById: userId,
+    },
+  ]);
+  const found = await runWithContext(context, () =>
+    listTasks({ createdFrom: '2026-11-15', createdTo: '2026-11-15', sortBy: 'createdDesc' }),
+  );
+  expect(found.map((task) => task.title)).toEqual(['Newest', 'First']);
+  await expect(
+    runWithContext(context, () =>
+      listTasks({ createdFrom: '2026-11-16', createdTo: '2026-11-15' }),
+    ),
+  ).rejects.toThrow(/From/);
+  await expect(
+    runWithContext(context, () => listTasks({ createdFrom: '2026-99-99' })),
+  ).rejects.toThrow(/valid creation dates/);
+});
 
 const tenantId = new Types.ObjectId();
 const otherTenantId = new Types.ObjectId();

@@ -1,4 +1,6 @@
 'use client';
+import { SearchSelect } from '@/components/ui/search-select';
+
 /* eslint-disable @next/next/no-img-element -- Locally preview and display a private signature image. */
 import { useRef, useState, useTransition, type PointerEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -243,7 +245,7 @@ export function SignatureForm({
         <div hidden={method !== 'typed'} className="space-y-3">
           <label className="block space-y-2 text-sm">
             Signature style
-            <select
+            <SearchSelect
               aria-label="Signature style"
               className="min-h-12 w-full rounded border bg-white px-3 text-base"
               value={styleIndex}
@@ -254,7 +256,7 @@ export function SignatureForm({
                   {s.name}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </label>
           <div
             aria-label="Typed signature preview"

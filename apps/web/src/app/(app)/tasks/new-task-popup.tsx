@@ -140,6 +140,7 @@ export function NewTaskPopup({
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Where">
             <Select
+              searchable
               value={spaceId}
               onChange={(event) => {
                 setSpaceId(event.target.value);

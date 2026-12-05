@@ -132,7 +132,12 @@ export function AgentControl({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 popup-backdrop">
           <div className="popup-glass w-full max-w-sm p-4">
             <h2 className="font-medium">Assign agent</h2>
-            <Select className="mt-3 w-full" value={next} onChange={(e) => setNext(e.target.value)}>
+            <Select
+              searchable
+              className="mt-3 w-full"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            >
               <option value="">Unassigned</option>
               {users.map((user) => (
                 <option key={user.id} value={user.id}>
