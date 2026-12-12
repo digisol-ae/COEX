@@ -105,11 +105,11 @@ const GLYPHS: Record<DeskGlyphName, ReactNode> = {
       <path d="M3.5 3.5v5h5" />
     </>
   ),
-  // Blocker: a stop sign.
+  // Blocker: a raised flag, "something is holding this up".
   blocker: (
     <>
-      <path d="M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z" />
-      <path d="M8.5 12h7" />
+      <path d="M5 21.5V3.5" />
+      <path d="M5 4h11.5l-2.5 4.25L16.5 12.5H5" />
     </>
   ),
   // Request another day: a calendar with a sideways arrow.
