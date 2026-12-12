@@ -1,6 +1,7 @@
 'use client';
 import { useTransition } from 'react';
-import { IconButton } from '@/components/ui/icon-button';
+import { Icon } from '@/components/ui/icon-button';
+import { deskStyles } from './desk-styles';
 import { useToast } from '@/components/ui/toast';
 import { commitTodayAction } from '../team/overview/today-actions';
 
@@ -8,10 +9,11 @@ export function AddToToday({ taskId }: { taskId: string }) {
   const [pending, start] = useTransition();
   const { showToast } = useToast();
   return (
-    <IconButton
-      icon="add"
-      label="Add to today's commitments"
-      className="!h-11 !w-11"
+    <button
+      type="button"
+      aria-label="Add to today's commitments"
+      data-tooltip="Add to today's commitments"
+      className={`has-tooltip ${deskStyles.iconAction}`}
       disabled={pending}
       onClick={() =>
         start(async () => {
@@ -23,6 +25,8 @@ export function AddToToday({ taskId }: { taskId: string }) {
           }
         })
       }
-    />
+    >
+      <Icon name="add" />
+    </button>
   );
 }

@@ -1,51 +1,76 @@
 import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import styles from './focused-work.module.css';
+import { deskStyles } from './desk-styles';
+import { officeDate } from '@coex/shared/tasks/office-day';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { AddToToday } from './add-to-today';
-import { EmptyState } from '@/components/ui';
 import { Progress } from '@/components/ui/progress';
 import type { TaskSummary } from '@/modules/tasks/services/task.service';
 
 export function DeskTaskRows({
   tasks,
   showAssignee = false,
+  today,
 }: {
   tasks: TaskSummary[];
   showAssignee?: boolean;
+  /** Office date (YYYY-MM-DD); tasks due on it get a Due today tag. */
+  today?: string;
 }) {
-  if (!tasks.length) return <EmptyState message="No tasks here right now." />;
+  if (!tasks.length)
+    return (
+      <div className={deskStyles.empty}>
+        <span>No tasks here right now.</span>
+      </div>
+    );
   return (
-    <ul className="divide-y divide-[var(--color-line)]">
-      {tasks.map((task) => (
-        <li key={task.id} className="flex min-w-0 items-center gap-2 py-2">
-          <div className="min-w-0 flex-1">
-            <Link
-              href={`/tasks/${task.id}`}
-              className="block break-words text-sm font-medium hover:underline"
-            >
-              {task.title}
-            </Link>
-            <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-[var(--color-ink-muted)]">
-              <span>{task.spaceName}</span>
-              {showAssignee ? <span>{task.assigneeNames.join(', ') || 'Unassigned'}</span> : null}
-              <span>{task.status}</span>
-              {task.endAt ? (
-                <time
-                  className={
-                    task.isOverdue && !task.isClosed ? 'text-[var(--color-status-alert)]' : ''
-                  }
-                  dateTime={new Date(task.endAt).toISOString()}
-                >
-                  {task.isOverdue && !task.isClosed ? 'Overdue · ' : ''}
-                  {appDate(new Date(task.endAt))}
-                </time>
-              ) : null}
+    <ul className={deskStyles.list}>
+      {tasks.map((task) => {
+        const overdue = task.isOverdue && !task.isClosed;
+        const dueToday =
+          !overdue && !task.isClosed && today && task.endAt
+            ? officeDate(new Date(task.endAt)) === today
+            : false;
+        return (
+          <li key={task.id} className={`${deskStyles.row} ${overdue ? deskStyles.rowOverdue : ''}`}>
+            <div className="min-w-0">
+              <Link href={`/tasks/${task.id}`} className={deskStyles.rowTitle}>
+                {task.title}
+              </Link>
+              <div className={deskStyles.rowMeta}>
+                <span className="min-w-0 truncate">{task.spaceName}</span>
+                {showAssignee ? (
+                  <span className="min-w-0 truncate">
+                    · {task.assigneeNames.join(', ') || 'Unassigned'}
+                  </span>
+                ) : null}
+                <span className={deskStyles.chip}>{task.status}</span>
+                {task.endAt ? (
+                  <time
+                    className={
+                      overdue
+                        ? `${deskStyles.chip} ${deskStyles.chipAlert}`
+                        : dueToday
+                          ? `${deskStyles.chip} ${deskStyles.chipWarn}`
+                          : undefined
+                    }
+                    dateTime={new Date(task.endAt).toISOString()}
+                  >
+                    {overdue ? 'Overdue · ' : dueToday ? 'Due today' : 'Due '}
+                    {dueToday ? null : appDate(new Date(task.endAt))}
+                  </time>
+                ) : null}
+              </div>
             </div>
-          </div>
-          {!task.isClosed ? <AddToToday taskId={task.id} /> : null}
-        </li>
-      ))}
+            {!task.isClosed ? (
+              <div className={deskStyles.rowActions}>
+                <AddToToday taskId={task.id} />
+              </div>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }

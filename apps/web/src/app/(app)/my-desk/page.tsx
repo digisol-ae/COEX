@@ -1,12 +1,14 @@
 import { TodayCommitments } from '../team/overview/today';
 import { loadDailyCommitments } from '@/modules/tasks/services/daily-commitment.service';
 import { DeskTaskRows } from './focused-work';
+import { deskStyles, glassPanel } from './desk-styles';
+import { formatDate } from '@coex/shared/core/date-format';
+import { formatMinutes } from '@coex/shared/time/week';
 import { DeskIcon } from '@/components/ui/desk-icon';
 import { officeDate } from '@coex/shared/tasks/office-day';
 import { asUser, requirePermission } from '@/lib/session';
 import { listTasks } from '@/modules/tasks/services/task.service';
 import { listMyDeskHistory } from '@/modules/tasks/services/desk.service';
-import { PageHeader } from '@/components/ui';
 import { MyDeskTabs } from './my-desk-tabs';
 
 export const metadata = { title: 'My Desk · Worktello' };
@@ -48,45 +50,132 @@ export default async function MyDeskPage({
           (b.endAt ? new Date(b.endAt).getTime() : Infinity),
     );
   const completed = data.assignedTasks.filter((task) => task.isClosed);
+  const overdueCount = todayTasks.filter((task) => task.isOverdue).length;
+  const commitmentTotal = data.daily.people.reduce((sum, person) => sum + person.total, 0);
+  const commitmentDone = data.daily.people.reduce((sum, person) => sum + person.completed, 0);
+  const recordedMinutes = data.daily.people.reduce(
+    (sum, person) =>
+      sum + (person.recordedWork ?? []).reduce((total, item) => total + item.minutes, 0),
+    0,
+  );
+  const percent = commitmentTotal ? Math.round((commitmentDone / commitmentTotal) * 100) : 0;
+  const officeZone = process.env.OFFICE_TZ ?? 'Asia/Dubai';
+  const now = new Date();
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      hour: 'numeric',
+      hourCycle: 'h23',
+      timeZone: officeZone,
+    }).format(now),
+  );
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const weekday = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    timeZone: officeZone,
+  }).format(now);
+  const firstName = user.name.trim().split(/\s+/)[0] || user.name;
+  const summary = summarizeDay({
+    committed: commitmentTotal,
+    done: commitmentDone,
+    open: todayTasks.length,
+    overdue: overdueCount,
+  });
+
   return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader
-        title="My Desk"
-        action={
-          <span className="ml-auto inline-flex -scale-x-110 text-[var(--color-ink)]">
-            <DeskIcon size={36} />
-          </span>
-        }
-        description="Today’s commitments and your assigned tasks."
-      />
+    <div className={`${deskStyles.desk} mx-auto max-w-6xl`}>
       <MyDeskTabs
         initialTab={view}
         history={data.history}
+        heading={
+          <div className="flex min-w-0 items-center gap-3">
+            <span className={`${deskStyles.appIcon} ${glassPanel}`}>
+              <span className="inline-flex -scale-x-100">
+                <DeskIcon size={20} />
+              </span>
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-xl leading-tight font-semibold tracking-tight text-[var(--color-ink)]">
+                My Desk
+              </h1>
+              <p className="text-xs text-[var(--color-ink-muted)]">
+                Your commitments, tasks and finished days
+              </p>
+            </div>
+          </div>
+        }
         historyContent={
-          <section className="mb-5 space-y-3">
-            <h2 className="text-lg font-semibold">Completed work</h2>
-            <DeskTaskRows tasks={completed} showAssignee />
+          <section className={`${glassPanel} mb-4`} aria-labelledby="completed-work-title">
+            <header className={deskStyles.panelHeader}>
+              <h2 id="completed-work-title" className={deskStyles.panelTitle}>
+                Completed work
+              </h2>
+              {completed.length ? (
+                <span className={deskStyles.chip}>{completed.length}</span>
+              ) : null}
+            </header>
+            <div className={deskStyles.panelBody}>
+              <DeskTaskRows tasks={completed} showAssignee />
+            </div>
           </section>
         }
         today={
           <>
-            <div className="space-y-6">
-              <TodayCommitments data={data.daily} personal />
-              <section className="space-y-3" aria-labelledby="my-tasks-title">
-                <h2 id="my-tasks-title" className="text-lg font-semibold">
-                  My Tasks
-                </h2>
-                <DeskTaskRows tasks={todayTasks} />
-                {upcoming.length ? (
-                  <details className="rounded-lg border border-[var(--color-line)] p-3">
-                    <summary className="cursor-pointer text-sm font-medium">
-                      Upcoming ({upcoming.length})
-                    </summary>
-                    <div className="mt-3">
-                      <DeskTaskRows tasks={upcoming} />
-                    </div>
-                  </details>
+            <section className={`${glassPanel} ${deskStyles.hero}`} aria-label="Today at a glance">
+              <div className={deskStyles.heroMain}>
+                <div className="min-w-0 flex-1">
+                  <p className={deskStyles.eyebrow}>
+                    {weekday} · {formatDate(data.daily.workDate)}
+                  </p>
+                  <h2 className={deskStyles.greeting}>
+                    {greeting}, {firstName}
+                  </h2>
+                  <p className={deskStyles.summary}>{summary}</p>
+                </div>
+                <ProgressRing done={commitmentDone} total={commitmentTotal} percent={percent} />
+              </div>
+              <dl className={deskStyles.metrics}>
+                <Metric label="Open tasks" value={String(todayTasks.length)} />
+                <Metric
+                  label="Overdue"
+                  value={String(overdueCount)}
+                  tone={overdueCount ? 'alert' : undefined}
+                />
+                <Metric label="Upcoming" value={String(upcoming.length)} />
+                {data.daily.activityAvailable ? (
+                  <Metric label="Time recorded" value={formatMinutes(recordedMinutes)} />
                 ) : null}
+              </dl>
+            </section>
+            <div className={deskStyles.todayGrid}>
+              <TodayCommitments data={data.daily} personal />
+              <section className={glassPanel} aria-labelledby="my-tasks-title">
+                <header className={deskStyles.panelHeader}>
+                  <div className="min-w-0 flex-1">
+                    <h2 id="my-tasks-title" className={deskStyles.panelTitle}>
+                      My tasks
+                    </h2>
+                    <p className={deskStyles.panelSubtitle}>Not committed today · overdue first</p>
+                  </div>
+                  {overdueCount ? (
+                    <span className={`${deskStyles.chip} ${deskStyles.chipAlert}`}>
+                      {overdueCount} overdue
+                    </span>
+                  ) : null}
+                  {todayTasks.length ? (
+                    <span className={deskStyles.chip}>{todayTasks.length}</span>
+                  ) : null}
+                </header>
+                <div className={deskStyles.panelBody}>
+                  <DeskTaskRows tasks={todayTasks} today={today} />
+                  {upcoming.length ? (
+                    <details className={`${deskStyles.disclosure} mt-1`}>
+                      <summary>
+                        Upcoming <span className={deskStyles.chip}>{upcoming.length}</span>
+                      </summary>
+                      <DeskTaskRows tasks={upcoming} />
+                    </details>
+                  ) : null}
+                </div>
               </section>
             </div>
           </>
@@ -94,4 +183,71 @@ export default async function MyDeskPage({
       />
     </div>
   );
+}
+
+function Metric({ label, value, tone }: { label: string; value: string; tone?: 'alert' }) {
+  return (
+    <div className={deskStyles.metric}>
+      <dt className={deskStyles.metricLabel}>{label}</dt>
+      <dd className={`${deskStyles.metricValue} ${tone === 'alert' ? deskStyles.metricAlert : ''}`}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+/** Today's commitment completion as a ring: calmer than a bar and readable at a glance. */
+function ProgressRing({ done, total, percent }: { done: number; total: number; percent: number }) {
+  const radius = 30;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <div className={deskStyles.ring}>
+      <svg
+        width="76"
+        height="76"
+        viewBox="0 0 76 76"
+        role="img"
+        aria-label={`${done} of ${total} commitments done`}
+      >
+        <circle cx="38" cy="38" r={radius} className={deskStyles.ringTrack} />
+        <circle
+          cx="38"
+          cy="38"
+          r={radius}
+          className={deskStyles.ringValue}
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - percent / 100)}
+          transform="rotate(-90 38 38)"
+        />
+      </svg>
+      <div className={deskStyles.ringCenter} aria-hidden="true">
+        <span className={deskStyles.ringPercent}>{percent}%</span>
+        <span className={deskStyles.ringCaption}>
+          {done}/{total} done
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** One plain sentence about the day, so the numbers below need no interpretation. */
+function summarizeDay({
+  committed,
+  done,
+  open,
+  overdue,
+}: {
+  committed: number;
+  done: number;
+  open: number;
+  overdue: number;
+}) {
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  if (committed && done === committed) return 'Every commitment is done. Well finished.';
+  const parts = [
+    committed ? `${done} of ${plural(committed, 'commitment')} done` : 'Nothing committed yet',
+    open ? `${plural(open, 'open task')} waiting` : 'no open tasks waiting',
+  ];
+  const sentence = parts.join(', ');
+  return overdue ? `${sentence}. ${plural(overdue, 'task')} overdue, start there.` : `${sentence}.`;
 }

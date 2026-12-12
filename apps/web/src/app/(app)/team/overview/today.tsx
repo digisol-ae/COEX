@@ -1,7 +1,7 @@
 'use client';
 import { SearchSelect } from '@/components/ui/search-select';
 
-import focusStyles from '../../my-desk/focused-work.module.css';
+import { deskStyles, glassPanel } from '../../my-desk/desk-styles';
 import { TaskPicker } from '@/components/tasks/task-picker';
 import { CalendarInput } from '@/components/ui/calendar-input';
 import Link from 'next/link';
@@ -38,119 +38,134 @@ function CommitmentRow({
   const [date, setDate] = useState('');
   const change = (action: Parameters<typeof commitmentAction>[0]['action']) =>
     run(() => commitmentAction({ id: row.id, revision: row.revision, action, reason, date }));
+  const iconAction = `has-tooltip ${deskStyles.iconAction}`;
+  const stateLabel = row.done
+    ? 'Completed'
+    : row.movedTo
+      ? `Moved to ${formatDate(row.movedTo)}`
+      : row.removed
+        ? 'Removed — retained in daily total'
+        : row.status;
   return (
-    <li className="grid min-w-0 grid-cols-1 gap-x-3 border-t border-[var(--color-line)] py-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <li className={`${deskStyles.row} ${row.done ? deskStyles.done : ''}`}>
       <div className="min-w-0">
-        <Link
-          className="block min-w-0 break-words text-sm font-medium leading-snug hover:underline"
-          href={`/tasks/${row.taskId}`}
-        >
-          <span className="font-normal text-[var(--color-ink-muted)]">{row.number} · </span>
+        <Link className={deskStyles.rowTitle} href={`/tasks/${row.taskId}`}>
+          <span className={deskStyles.rowNumber}>{row.number} · </span>
           {row.title}
         </Link>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-ink-muted)]">
-          <span>
-            {row.project} ·{' '}
-            {row.done
-              ? 'Completed'
-              : row.movedTo
-                ? `Moved to ${formatDate(row.movedTo)}`
-                : row.removed
-                  ? 'Removed — retained in daily total'
-                  : row.status}
+        <div className={deskStyles.rowMeta}>
+          <span className="min-w-0 truncate">{row.project}</span>
+          <span className={`${deskStyles.chip} ${row.done ? deskStyles.chipOk : ''}`}>
+            {stateLabel}
           </span>
-          {row.dueDate ? <span className="text-xs">Due {formatDate(row.dueDate)}</span> : null}
+          {row.dueDate ? <span>Due {formatDate(row.dueDate)}</span> : null}
+          {activity ? (
+            <span>
+              {formatMinutes(activity.minutes)} recorded
+              {activity.running ? ' · Timer running' : ''} · Updated{' '}
+              {formatTimestamp(activity.lastRecordedAt)}
+            </span>
+          ) : null}
         </div>
-        {activity ? (
-          <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-            {formatMinutes(activity.minutes)} recorded
-            {activity.running ? ' · Timer running' : ''} · Updated{' '}
-            {formatTimestamp(activity.lastRecordedAt)}
-          </p>
-        ) : null}
-        {row.blocker ? (
-          <p className="mt-1 break-words text-sm text-[var(--color-status-warn)]">
-            Blocked: {row.blocker}
-          </p>
-        ) : null}
-        {row.requestStatus !== 'none' ? (
-          <p className="mt-1 text-sm">
-            Day change {row.requestStatus}: {formatDate(row.requestedDate)} · {row.requestReason}
-          </p>
-        ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-1 sm:self-start">
+      <div className={deskStyles.rowActions}>
         {own && !row.movedTo ? (
           <>
             <button
               type="button"
-              className="has-tooltip inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 text-sm hover:bg-[var(--color-surface-muted)] disabled:opacity-50"
+              className={`${iconAction} ${row.done ? '' : deskStyles.iconActionOk}`}
               aria-label={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
               data-tooltip={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
               disabled={pending}
               onClick={() => change(row.done ? 'reopen' : 'complete')}
             >
-              <Icon name={row.done ? 'restore' : 'status'} />
-              {row.done ? 'Reopen' : 'Done'}
+              <Icon name={row.done ? 'restore' : 'status'} size={17} />
             </button>
-            <IconButton
-              icon="alert"
-              label={row.blocker ? 'Edit or clear blocker' : 'Flag a blocker'}
-              className={`!h-11 !w-11 ${row.blocker ? 'text-[var(--color-status-warn)]' : ''}`}
+            <button
+              type="button"
+              className={`${iconAction} ${row.blocker ? deskStyles.iconActionWarn : ''}`}
+              aria-label={row.blocker ? 'Edit or clear blocker' : 'Flag a blocker'}
+              data-tooltip={row.blocker ? 'Edit or clear blocker' : 'Flag a blocker'}
               aria-expanded={mode === 'block'}
               disabled={pending}
               onClick={() => {
                 setMode(mode === 'block' ? null : 'block');
                 setReason(row.blocker);
               }}
-            />
+            >
+              <Icon name="alert" />
+            </button>
             {!row.done && !row.removed && row.requestStatus !== 'pending' ? (
-              <IconButton
-                icon="calendar"
-                label="Request another day"
-                className="!h-11 !w-11"
+              <button
+                type="button"
+                className={iconAction}
+                aria-label="Request another day"
+                data-tooltip="Request another day"
                 aria-expanded={mode === 'request'}
                 disabled={pending}
                 onClick={() => {
                   setMode(mode === 'request' ? null : 'request');
                   setReason('');
                 }}
-              />
+              >
+                <Icon name="calendar" />
+              </button>
             ) : null}
-            <IconButton
-              icon={row.removed ? 'restore' : 'close'}
-              label={row.removed ? 'Restore commitment' : 'Remove commitment from today'}
-              className="!h-11 !w-11"
+            <button
+              type="button"
+              className={iconAction}
+              aria-label={row.removed ? 'Restore commitment' : 'Remove commitment from today'}
+              data-tooltip={row.removed ? 'Restore commitment' : 'Remove commitment from today'}
               disabled={pending}
               onClick={() => change(row.removed ? 'restore' : 'remove')}
-            />
+            >
+              <Icon name={row.removed ? 'restore' : 'close'} />
+            </button>
           </>
         ) : null}
         {!own && row.requestStatus === 'pending' ? (
-          <>
-            <button className={control} disabled={pending} onClick={() => change('accept')}>
+          <span className="flex flex-wrap gap-1">
+            <button
+              type="button"
+              className={`${deskStyles.button} ${deskStyles.buttonPrimary}`}
+              disabled={pending}
+              onClick={() => change('accept')}
+            >
               Accept new day
             </button>
-            <button className={control} disabled={pending} onClick={() => change('decline')}>
+            <button
+              type="button"
+              className={`${deskStyles.button} ${deskStyles.buttonQuiet}`}
+              disabled={pending}
+              onClick={() => change('decline')}
+            >
               Keep current day
             </button>
-          </>
+          </span>
         ) : null}
       </div>
+      {row.blocker ? (
+        <p className={`${deskStyles.rowNote} ${deskStyles.rowNoteWarn}`}>Blocked: {row.blocker}</p>
+      ) : null}
+      {row.requestStatus !== 'none' ? (
+        <p className={deskStyles.rowNote}>
+          Day change {row.requestStatus}: {formatDate(row.requestedDate)} · {row.requestReason}
+        </p>
+      ) : null}
       {mode ? (
         <form
-          className="col-span-full mt-2 flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end"
+          className={deskStyles.inlineForm}
           onSubmit={(e) => {
             e.preventDefault();
             change(mode);
           }}
         >
           {mode === 'request' ? (
-            <label className="text-sm">
-              New day{' '}
+            <label className="min-w-36">
+              <span className={deskStyles.fieldLabel}>New day</span>
               <CalendarInput
                 aria-label="Requested day"
-                className={`${control} min-h-11`}
+                className={`${deskStyles.field} w-full`}
                 type="date"
                 required
                 value={date}
@@ -158,34 +173,43 @@ function CommitmentRow({
               />
             </label>
           ) : null}
-          <label className="min-w-0 grow text-sm">
-            {mode === 'block' ? 'Blocker' : 'Reason'}{' '}
+          <label className="min-w-48 flex-1">
+            <span className={deskStyles.fieldLabel}>{mode === 'block' ? 'Blocker' : 'Reason'}</span>
             <input
-              className={`${control} min-h-11 w-full`}
+              className={`${deskStyles.field} w-full`}
               required={mode === 'request'}
               maxLength={1000}
               value={reason}
+              autoFocus
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
-          <div className="flex gap-2">
-            <button className={`${control} min-h-11`} disabled={pending}>
+          <div className="flex gap-1.5">
+            <button
+              type="submit"
+              className={`${deskStyles.button} ${deskStyles.buttonPrimary}`}
+              disabled={pending}
+            >
               {mode === 'request'
                 ? 'Request'
                 : row.blocker && !reason.trim()
                   ? 'Clear blocker'
                   : 'Save'}
             </button>
-            <button className={`${control} min-h-11`} type="button" onClick={() => setMode(null)}>
+            <button
+              type="button"
+              className={`${deskStyles.button} ${deskStyles.buttonQuiet}`}
+              onClick={() => setMode(null)}
+            >
               Cancel
             </button>
           </div>
         </form>
       ) : null}
       {row.history.length > 1 ? (
-        <details className="col-span-full mt-1 text-xs text-[var(--color-ink-muted)]">
-          <summary className="cursor-pointer">History</summary>
-          <ul>
+        <details className={`${deskStyles.disclosure} col-span-full`}>
+          <summary>History</summary>
+          <ul className={deskStyles.timeline}>
             {row.history.map((h, i) => (
               <li key={i}>
                 {formatTimestamp(h.at)} · {h.action} {h.detail}
@@ -270,30 +294,26 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
     <section
       aria-label={personal ? "Today's commitments" : 'Team Today'}
       className={
-        personal ? `${focusStyles.panel} ${focusStyles.commitments} space-y-3` : 'space-y-4'
+        personal
+          ? `${glassPanel} ${deskStyles.overflowVisible} space-y-3 px-4 pt-3.5 pb-3`
+          : 'space-y-4'
       }
     >
       {personal ? (
-        <header className={`${focusStyles.header} !mb-0 !gap-3`}>
-          <span className={focusStyles.symbol} aria-hidden="true">
-            <Icon name="status" size={24} />
-          </span>
+        <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-semibold tracking-tight">Today’s commitments</h2>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-ink-muted)]">
-              <span>{formatDate(data.workDate)}</span>
-              {total ? (
-                <span className={focusStyles.count}>
-                  {completed}/{total} done · {Math.round((completed / total) * 100)}%
-                </span>
-              ) : null}
-              {recordedMinutes || running ? (
-                <span>
-                  {formatMinutes(recordedMinutes)} recorded{running ? ` · ${running} running` : ''}
-                </span>
-              ) : null}
-            </div>
+            <h2 className={deskStyles.panelTitle}>Today’s commitments</h2>
+            <p className={deskStyles.panelSubtitle}>
+              {recordedMinutes || running
+                ? `${formatMinutes(recordedMinutes)} recorded${running ? ` · ${running} running` : ''}`
+                : 'What you plan to finish today'}
+            </p>
           </div>
+          {total ? (
+            <span className={`${deskStyles.chip} ${completed === total ? deskStyles.chipOk : ''}`}>
+              {completed}/{total} done · {Math.round((completed / total) * 100)}%
+            </span>
+          ) : null}
         </header>
       ) : (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -344,7 +364,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
           ))}
         </div>
       ) : null}
-      {total ? (
+      {total && !personal ? (
         <progress
           aria-label="Commitment completion"
           value={completed}
@@ -354,7 +374,8 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
       ) : null}
       {personal ? (
         <form
-          className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
+          className="flex w-full items-center gap-1.5"
+          aria-label="Add a task to today's commitments"
           onSubmit={(e) => {
             e.preventDefault();
             if (selected && (personal || memberId))
@@ -367,14 +388,17 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
             onChange={setSelected}
             showAssignment={personal}
             disabled={pending}
+            className={`${deskStyles.field} w-full`}
           />
-          <IconButton
-            icon="add"
-            label="Add selected task to today's commitments"
-            className="!h-11 !w-11 border-[var(--color-line)]"
-            disabled={pending || !selected}
+          <button
             type="submit"
-          />
+            className={`has-tooltip ${deskStyles.iconAction} ${deskStyles.iconActionAccent}`}
+            aria-label="Add selected task to today's commitments"
+            data-tooltip="Add selected task to today's commitments"
+            disabled={pending || !selected}
+          >
+            <Icon name="add" />
+          </button>
         </form>
       ) : (
         <details className="text-sm">
@@ -423,7 +447,14 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
         </details>
       )}
       {error && !selectedMember ? (
-        <p role="alert" className="text-sm text-[var(--color-status-alert)]">
+        <p
+          role="alert"
+          className={
+            personal
+              ? `${deskStyles.rowNote} ${deskStyles.rowNoteAlert}`
+              : 'text-sm text-[var(--color-status-alert)]'
+          }
+        >
           {error}
         </p>
       ) : null}
@@ -754,10 +785,15 @@ function MemberWork({
   run: (work: () => Promise<{ error?: string }>) => void;
   pending: boolean;
 }) {
+  // On My Desk (no heading) the "My tasks" panel already lists due-today tasks that can be
+  // committed, so only those that cannot be committed again are repeated here.
+  const dueUncommitted = showHeading
+    ? person.dueUncommitted
+    : person.dueUncommitted.filter((task) => !task.canCommit);
   return (
     <div>
       {showHeading ? <h3 className="text-sm font-semibold">Commitments</h3> : null}
-      <ul className={showHeading ? 'mt-2' : ''}>
+      <ul className={`${deskStyles.list} ${showHeading ? 'mt-2' : ''}`}>
         {person.commitments.map((row) => (
           <CommitmentRow
             key={row.id}
@@ -771,29 +807,42 @@ function MemberWork({
           />
         ))}
       </ul>
-      {person.dueUncommitted.length ? (
+      {!person.commitments.length ? (
+        showHeading ? (
+          <p className="mt-3 text-sm text-[var(--color-ink-muted)]">No commitments set.</p>
+        ) : (
+          <p className={deskStyles.empty}>
+            No commitments yet. Search for a task above and add it to today.
+          </p>
+        )
+      ) : null}
+      {dueUncommitted.length ? (
         <div className="mt-2 text-sm">
-          <p className="font-medium">Due today, uncommitted</p>
-          {person.dueUncommitted.map((t) => (
-            <div key={t.id} className="mt-1 flex flex-wrap items-center gap-3">
-              <Link href={`/tasks/${t.id}`} className="hover:underline">
-                {t.number} · {t.title}
-              </Link>
-              {t.canCommit ? (
-                <button
-                  className={control}
-                  disabled={pending}
-                  onClick={() => run(() => commitTodayAction(t.id, person.id))}
-                >
-                  Commit for today
-                </button>
-              ) : (
-                <span className="text-xs text-[var(--color-ink-muted)]">
-                  Commitment moved; task deadline unchanged
-                </span>
-              )}
-            </div>
-          ))}
+          <p className={deskStyles.sectionLabel}>Due today, uncommitted</p>
+          <ul className={deskStyles.list}>
+            {dueUncommitted.map((t) => (
+              <li key={t.id} className={deskStyles.row}>
+                <Link href={`/tasks/${t.id}`} className={deskStyles.rowTitle}>
+                  <span className={deskStyles.rowNumber}>{t.number} · </span>
+                  {t.title}
+                </Link>
+                {t.canCommit ? (
+                  <button
+                    type="button"
+                    className={`${deskStyles.button} ${deskStyles.buttonQuiet}`}
+                    disabled={pending}
+                    onClick={() => run(() => commitTodayAction(t.id, person.id))}
+                  >
+                    Commit for today
+                  </button>
+                ) : (
+                  <span className="text-xs text-[var(--color-ink-muted)]">
+                    Commitment moved; task deadline unchanged
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 
@@ -806,12 +855,9 @@ function MemberWork({
           (item) =>
             item.kind !== 'task' || !person.commitments.some((row) => row.taskId === item.itemId),
         ) ? null : (
-        <section
-          className="mt-5 space-y-2 border-t border-[var(--color-line)] pt-4"
-          aria-label="Additional recorded work"
-        >
-          <h3 className="text-sm font-semibold">Additional recorded work</h3>
-          <p className="text-xs text-[var(--color-ink-muted)]">
+        <section className="mt-2" aria-label="Additional recorded work">
+          <h3 className={deskStyles.sectionLabel}>Additional recorded work</h3>
+          <p className="mb-1 text-xs text-[var(--color-ink-muted)]">
             Timers and logged time for this day. This does not measure online presence or change
             commitment completion.
           </p>
@@ -819,7 +865,7 @@ function MemberWork({
             (item) =>
               item.kind !== 'task' || !person.commitments.some((row) => row.taskId === item.itemId),
           ).length ? (
-            <ul className="divide-y divide-[var(--color-line)]">
+            <ul className={deskStyles.list}>
               {person.recordedWork
                 .filter(
                   (item) =>
@@ -827,9 +873,9 @@ function MemberWork({
                     !person.commitments.some((row) => row.taskId === item.itemId),
                 )
                 .map((item) => (
-                  <li key={`${item.kind}:${item.itemId}`} className="py-3 text-sm">
+                  <li key={`${item.kind}:${item.itemId}`} className={deskStyles.row}>
                     <Link
-                      className="font-medium hover:underline"
+                      className={deskStyles.rowTitle}
                       href={
                         item.kind === 'task'
                           ? `/tasks/${item.itemId}`
@@ -838,7 +884,7 @@ function MemberWork({
                     >
                       {item.number} · {item.title}
                     </Link>
-                    <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                    <p className={deskStyles.rowMeta}>
                       {item.kind === 'task' ? 'Task' : 'Support request'} ·{' '}
                       {item.kind === 'ticket'
                         ? ((STATUS_LABELS as Record<string, string>)[item.status] ?? item.status)
@@ -861,9 +907,6 @@ function MemberWork({
           )}
         </section>
       )}
-      {!person.commitments.length ? (
-        <p className="mt-3 text-sm text-[var(--color-ink-muted)]">No commitments set.</p>
-      ) : null}
     </div>
   );
 }
