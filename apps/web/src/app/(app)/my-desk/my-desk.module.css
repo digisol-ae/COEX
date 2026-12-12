@@ -563,14 +563,35 @@
 
 .empty {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   margin: 4px 0;
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px dashed color-mix(in srgb, var(--color-line-strong) 70%, transparent);
+  padding: 22px 16px;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--color-line-strong) 60%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 2%, transparent);
   font-size: 13px;
+  text-align: center;
   color: var(--color-ink-muted);
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border-radius: 10px;
+  color: var(--color-ink-muted);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+
+.emptyTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 /* ---------- Layout ---------- */
@@ -578,7 +599,7 @@
 .todayGrid {
   display: grid;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 @media (min-width: 1100px) {
@@ -920,6 +941,136 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ringValue {
+    transition: none;
+  }
+}
+
+/* ---------- Icon tiles ---------- */
+
+.panelIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 45%),
+    0 1px 2px rgb(20 20 20 / 6%);
+}
+
+:global(html[data-theme='dark']) .panelIcon,
+:global(html[data-theme='dark']) .emptyIcon {
+  background: rgb(255 255 255 / 6%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    0 1px 2px rgb(0 0 0 / 30%);
+}
+
+.metricLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.metricIcon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: var(--color-ink-muted);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.metricAlert {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-status-alert) 45%, transparent);
+}
+
+.metric {
+  transition: background-color 140ms ease;
+}
+
+.metric:hover {
+  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
+}
+
+/* ---------- Task groups ---------- */
+
+/* "Focus now" is a fixed heading; later groups are disclosures closed by default. */
+.groupLabel,
+.group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-subtle);
+}
+
+.groupEmpty {
+  padding: 6px 0 10px;
+  font-size: 13px;
+  color: var(--color-ink-muted);
+}
+
+.group {
+  margin-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  padding-top: 4px;
+}
+
+.group > summary {
+  cursor: pointer;
+  list-style: none;
+  border-radius: 6px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.group > summary:hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+}
+
+/* The chevron sits at the end of the row and turns when the group opens. */
+.group > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  margin-right: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 140ms ease;
+}
+
+.group[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+@media (pointer: coarse) {
+  .group > summary {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group > summary,
+  .group > summary::after {
     transition: none;
   }
 }

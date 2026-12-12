@@ -301,6 +301,9 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
     >
       {personal ? (
         <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span className={deskStyles.panelIcon} aria-hidden="true">
+            <Icon name="status" />
+          </span>
           <div className="min-w-0 flex-1">
             <h2 className={deskStyles.panelTitle}>Today’s commitments</h2>
             <p className={deskStyles.panelSubtitle}>
@@ -811,9 +814,13 @@ function MemberWork({
         showHeading ? (
           <p className="mt-3 text-sm text-[var(--color-ink-muted)]">No commitments set.</p>
         ) : (
-          <p className={deskStyles.empty}>
-            No commitments yet. Search for a task above and add it to today.
-          </p>
+          <div className={deskStyles.empty}>
+            <span className={deskStyles.emptyIcon} aria-hidden="true">
+              <Icon name="status" size={18} />
+            </span>
+            <span className={deskStyles.emptyTitle}>Plan your day</span>
+            <span>No commitments yet. Search for a task above and add it to today.</span>
+          </div>
         )
       ) : null}
       {dueUncommitted.length ? (

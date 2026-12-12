@@ -10,6 +10,7 @@ import { asUser, requirePermission } from '@/lib/session';
 import { listTasks } from '@/modules/tasks/services/task.service';
 import { listMyDeskHistory } from '@/modules/tasks/services/desk.service';
 import { MyDeskTabs } from './my-desk-tabs';
+import { Icon, type IconName } from '@/components/ui/icon-button';
 
 export const metadata = { title: 'My Desk · Worktello' };
 export default async function MyDeskPage({
@@ -51,6 +52,9 @@ export default async function MyDeskPage({
     );
   const completed = data.assignedTasks.filter((task) => task.isClosed);
   const overdueCount = todayTasks.filter((task) => task.isOverdue).length;
+  // Overdue and due-today work stays in view; work without a date folds away until wanted.
+  const focusTasks = todayTasks.filter((task) => task.endAt);
+  const undatedTasks = todayTasks.filter((task) => !task.endAt);
   const commitmentTotal = data.daily.people.reduce((sum, person) => sum + person.total, 0);
   const commitmentDone = data.daily.people.reduce((sum, person) => sum + person.completed, 0);
   const recordedMinutes = data.daily.people.reduce(
@@ -106,7 +110,10 @@ export default async function MyDeskPage({
         historyContent={
           <section className={`${glassPanel} mb-4`} aria-labelledby="completed-work-title">
             <header className={deskStyles.panelHeader}>
-              <h2 id="completed-work-title" className={deskStyles.panelTitle}>
+              <span className={deskStyles.panelIcon} aria-hidden="true">
+                <Icon name="archive" />
+              </span>
+              <h2 id="completed-work-title" className={`${deskStyles.panelTitle} flex-1`}>
                 Completed work
               </h2>
               {completed.length ? (
@@ -134,15 +141,20 @@ export default async function MyDeskPage({
                 <ProgressRing done={commitmentDone} total={commitmentTotal} percent={percent} />
               </div>
               <dl className={deskStyles.metrics}>
-                <Metric label="Open tasks" value={String(todayTasks.length)} />
+                <Metric icon="inbox" label="Open tasks" value={String(todayTasks.length)} />
                 <Metric
+                  icon="alert"
                   label="Overdue"
                   value={String(overdueCount)}
                   tone={overdueCount ? 'alert' : undefined}
                 />
-                <Metric label="Upcoming" value={String(upcoming.length)} />
+                <Metric icon="calendar" label="Upcoming" value={String(upcoming.length)} />
                 {data.daily.activityAvailable ? (
-                  <Metric label="Time recorded" value={formatMinutes(recordedMinutes)} />
+                  <Metric
+                    icon="clock"
+                    label="Time recorded"
+                    value={formatMinutes(recordedMinutes)}
+                  />
                 ) : null}
               </dl>
             </section>
@@ -150,6 +162,9 @@ export default async function MyDeskPage({
               <TodayCommitments data={data.daily} personal />
               <section className={glassPanel} aria-labelledby="my-tasks-title">
                 <header className={deskStyles.panelHeader}>
+                  <span className={deskStyles.panelIcon} aria-hidden="true">
+                    <Icon name="queue" />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <h2 id="my-tasks-title" className={deskStyles.panelTitle}>
                       My tasks
@@ -166,13 +181,31 @@ export default async function MyDeskPage({
                   ) : null}
                 </header>
                 <div className={deskStyles.panelBody}>
-                  <DeskTaskRows tasks={todayTasks} today={today} />
-                  {upcoming.length ? (
-                    <details className={`${deskStyles.disclosure} mt-1`}>
+                  <h3 className={deskStyles.groupLabel}>
+                    Focus now
+                    <span className={deskStyles.chip}>{focusTasks.length}</span>
+                  </h3>
+                  {focusTasks.length ? (
+                    <DeskTaskRows tasks={focusTasks} today={today} />
+                  ) : (
+                    <p className={deskStyles.groupEmpty}>Nothing overdue or due today.</p>
+                  )}
+                  {undatedTasks.length ? (
+                    <details className={deskStyles.group}>
                       <summary>
-                        Upcoming <span className={deskStyles.chip}>{upcoming.length}</span>
+                        No due date
+                        <span className={deskStyles.chip}>{undatedTasks.length}</span>
                       </summary>
-                      <DeskTaskRows tasks={upcoming} />
+                      <DeskTaskRows tasks={undatedTasks} today={today} />
+                    </details>
+                  ) : null}
+                  {upcoming.length ? (
+                    <details className={deskStyles.group}>
+                      <summary>
+                        Upcoming
+                        <span className={deskStyles.chip}>{upcoming.length}</span>
+                      </summary>
+                      <DeskTaskRows tasks={upcoming} today={today} />
                     </details>
                   ) : null}
                 </div>
@@ -185,10 +218,25 @@ export default async function MyDeskPage({
   );
 }
 
-function Metric({ label, value, tone }: { label: string; value: string; tone?: 'alert' }) {
+function Metric({
+  icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: IconName;
+  label: string;
+  value: string;
+  tone?: 'alert';
+}) {
   return (
     <div className={deskStyles.metric}>
-      <dt className={deskStyles.metricLabel}>{label}</dt>
+      <dt className={deskStyles.metricLabel}>
+        <span className={deskStyles.metricIcon} aria-hidden="true">
+          <Icon name={icon} size={13} />
+        </span>
+        {label}
+      </dt>
       <dd className={`${deskStyles.metricValue} ${tone === 'alert' ? deskStyles.metricAlert : ''}`}>
         {value}
       </dd>
@@ -207,7 +255,7 @@ function ProgressRing({ done, total, percent }: { done: number; total: number; p
         height="76"
         viewBox="0 0 76 76"
         role="img"
-        aria-label={`${done} of ${total} commitments done`}
+        aria-label={total ? `${done} of ${total} commitments done` : 'No commitments planned yet'}
       >
         <circle cx="38" cy="38" r={radius} className={deskStyles.ringTrack} />
         <circle
@@ -221,10 +269,16 @@ function ProgressRing({ done, total, percent }: { done: number; total: number; p
         />
       </svg>
       <div className={deskStyles.ringCenter} aria-hidden="true">
-        <span className={deskStyles.ringPercent}>{percent}%</span>
-        <span className={deskStyles.ringCaption}>
-          {done}/{total} done
-        </span>
+        {total ? (
+          <>
+            <span className={deskStyles.ringPercent}>{percent}%</span>
+            <span className={deskStyles.ringCaption}>
+              {done}/{total} done
+            </span>
+          </>
+        ) : (
+          <span className={deskStyles.ringCaption}>No plan</span>
+        )}
       </div>
     </div>
   );

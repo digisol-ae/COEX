@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import type { DeskHistoryItem } from '@/modules/tasks/services/desk.service';
 import { formatDeskDate } from './format-desk-date';
 import { deskStyles, glassPanel } from './desk-styles';
+import { Icon } from '@/components/ui/icon-button';
 
 type Tab = 'today' | 'history' | 'team';
 
@@ -81,6 +82,9 @@ export function DeskHistory({
   return (
     <section className={glassPanel} aria-label={title}>
       <header className={deskStyles.panelHeader}>
+        <span className={deskStyles.panelIcon} aria-hidden="true">
+          <Icon name="history" />
+        </span>
         <div className="min-w-0 flex-1">
           <h2 className={deskStyles.panelTitle}>{title}</h2>
           <p className={deskStyles.panelSubtitle}>{description}</p>
@@ -90,6 +94,9 @@ export function DeskHistory({
       <div className={deskStyles.panelBody}>
         {!history.length ? (
           <div className={deskStyles.empty}>
+            <span className={deskStyles.emptyIcon} aria-hidden="true">
+              <Icon name="history" size={18} />
+            </span>
             <span>
               {emptyMessage ?? (
                 <>
