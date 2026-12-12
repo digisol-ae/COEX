@@ -13,6 +13,7 @@ import { DeskIcon } from '@/components/ui/desk-icon';
 import { TodayLayout } from './today-layout';
 import { DeskGlyph } from './desk-icons';
 import { HeroCard } from './hero-card';
+import { CollapsiblePanel } from './collapsible-panel';
 
 export const metadata = { title: 'My Desk · Worktello' };
 export default async function MyDeskPage({
@@ -116,22 +117,17 @@ export default async function MyDeskPage({
           </div>
         }
         historyContent={
-          <section className={`${glassPanel} mb-4`} aria-labelledby="completed-work-title">
-            <header className={deskStyles.panelHeader}>
-              <span className={deskStyles.panelIcon} aria-hidden="true">
-                <DeskGlyph name="completed" />
-              </span>
-              <h2 id="completed-work-title" className={`${deskStyles.panelTitle} flex-1`}>
-                Completed work
-              </h2>
-              {completed.length ? (
-                <span className={deskStyles.chip}>{completed.length}</span>
-              ) : null}
-            </header>
-            <div className={deskStyles.panelBody}>
-              <DeskTaskRows tasks={completed} showAssignee />
-            </div>
-          </section>
+          <CollapsiblePanel
+            storageKey="completedWorkCollapsed"
+            icon="completed"
+            title="Completed work"
+            className="mb-4"
+            badge={
+              completed.length ? <span className={deskStyles.chip}>{completed.length}</span> : null
+            }
+          >
+            <DeskTaskRows tasks={completed} showAssignee />
+          </CollapsiblePanel>
         }
         today={
           <>

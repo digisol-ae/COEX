@@ -19,19 +19,20 @@ function subscribe(listener: () => void) {
   };
 }
 
-function read(key: string) {
+function read(key: string, fallback: boolean) {
   try {
-    return window.localStorage.getItem(key) === '1';
+    const saved = window.localStorage.getItem(key);
+    return saved === null ? fallback : saved === '1';
   } catch {
-    return false;
+    return fallback;
   }
 }
 
-export function useDeskFlag(key: string): [boolean, (next: boolean) => void] {
+export function useDeskFlag(key: string, fallback = false): [boolean, (next: boolean) => void] {
   const value = useSyncExternalStore(
     subscribe,
-    () => read(key),
-    () => false,
+    () => read(key, fallback),
+    () => fallback,
   );
   const set = (next: boolean) => {
     try {

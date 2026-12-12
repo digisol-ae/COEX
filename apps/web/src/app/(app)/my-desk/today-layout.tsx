@@ -22,7 +22,9 @@ export function TodayLayout({
   sideCount: number;
   children: ReactNode;
 }) {
-  const [collapsed, toggle] = useDeskFlag('worktello.myDesk.tasksCollapsed');
+  // Collapsed until opened, so today's commitments get the width first. A new key, so browsers
+  // that saved the earlier open-by-default choice start collapsed too.
+  const [collapsed, toggle] = useDeskFlag('worktello.myDesk.tasksPanelCollapsed', true);
 
   return (
     <div className={`${deskStyles.todayGrid} ${collapsed ? deskStyles.todayGridCollapsed : ''}`}>

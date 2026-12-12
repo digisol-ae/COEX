@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { DeskGlyph, type DeskGlyphName } from './desk-icons';
 import { useDeskFlag } from './desk-preference';
+import { Chevron } from './collapsible-panel';
 import { deskStyles, glassPanel } from './desk-styles';
 
 export type HeroMetric = {
@@ -120,23 +121,5 @@ export function HeroCard({
         ))}
       </dl>
     </section>
-  );
-}
-
-function Chevron({ down = false }: { down?: boolean }) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={down ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'} />
-    </svg>
   );
 }

@@ -259,6 +259,11 @@
   padding: 0 16px 12px;
 }
 
+/* A collapsed panel's body; its own display rule would otherwise override `hidden`. */
+.panelBody[hidden] {
+  display: none;
+}
+
 .divider {
   height: 1px;
   margin: 0 16px;

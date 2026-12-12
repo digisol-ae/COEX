@@ -67,6 +67,7 @@ export function TeamHistory({
             title={`Performance history: ${person.name}`}
             description={`Every day ${person.name} finished on My Work, newest first.`}
             emptyMessage={`${person.name} has not saved a day on My Work yet.`}
+            storageKey="teamPersonHistoryCollapsed"
           />
         </>
       ) : rows.length === 0 ? (

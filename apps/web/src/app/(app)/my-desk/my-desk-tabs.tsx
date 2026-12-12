@@ -4,8 +4,9 @@ import { RecordList } from '@/components/ui/record-window';
 import { useState, type ReactNode } from 'react';
 import type { DeskHistoryItem } from '@/modules/tasks/services/desk.service';
 import { formatDeskDate } from './format-desk-date';
-import { deskStyles, glassPanel } from './desk-styles';
+import { deskStyles } from './desk-styles';
 import { DeskGlyph, type DeskGlyphName } from './desk-icons';
+import { CollapsiblePanel } from './collapsible-panel';
 
 type Tab = 'today' | 'history' | 'team';
 
@@ -74,61 +75,57 @@ export function DeskHistory({
   title = 'Work history',
   description = 'A record of the work you chose in My Desk when you finished the day. The score will return after its algorithm is approved.',
   emptyMessage,
+  storageKey = 'workHistoryCollapsed',
 }: {
   history: DeskHistoryItem[];
+  storageKey?: string;
   title?: string;
   description?: string;
   emptyMessage?: string;
 }) {
   return (
-    <section className={glassPanel} aria-label={title}>
-      <header className={deskStyles.panelHeader}>
-        <span className={deskStyles.panelIcon} aria-hidden="true">
-          <DeskGlyph name="history" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className={deskStyles.panelTitle}>{title}</h2>
-          <p className={deskStyles.panelSubtitle}>{description}</p>
+    <CollapsiblePanel
+      storageKey={storageKey}
+      icon="history"
+      title={title}
+      subtitle={description}
+      badge={history.length ? <span className={deskStyles.chip}>{history.length} days</span> : null}
+    >
+      {!history.length ? (
+        <div className={deskStyles.empty}>
+          <span>
+            {emptyMessage ?? (
+              <>
+                No daily snapshot yet. In My Desk, select your tasks and choose <b>I am done</b> to
+                save the first one.
+              </>
+            )}
+          </span>
         </div>
-        {history.length ? <span className={deskStyles.chip}>{history.length} days</span> : null}
-      </header>
-      <div className={deskStyles.panelBody}>
-        {!history.length ? (
-          <div className={deskStyles.empty}>
-            <span>
-              {emptyMessage ?? (
-                <>
-                  No daily snapshot yet. In My Desk, select your tasks and choose <b>I am done</b>{' '}
-                  to save the first one.
-                </>
-              )}
-            </span>
-          </div>
-        ) : (
-          <RecordList className={deskStyles.list}>
-            {history.map((item) => (
-              <article key={item.id} className={`${deskStyles.row} ${deskStyles.rowWithTile}`}>
-                <DateTile workDate={item.workDate} />
-                <div className="min-w-0">
-                  <time className={deskStyles.rowTitle} dateTime={item.workDate}>
-                    {formatDeskDate(item.workDate)}
-                  </time>
-                  <div className={deskStyles.rowMeta}>
-                    <Metric label="On time" value={item.completedOnTime} tone="ok" />
-                    <Metric label="Overdue" value={item.overdue} tone="alert" />
-                    <Metric label="Tomorrow" value={item.dueTomorrowNotStarted} />
-                    <Metric label="Due soon" value={item.dueSoonInProgress} tone="warn" />
-                  </div>
+      ) : (
+        <RecordList className={deskStyles.list}>
+          {history.map((item) => (
+            <article key={item.id} className={`${deskStyles.row} ${deskStyles.rowWithTile}`}>
+              <DateTile workDate={item.workDate} />
+              <div className="min-w-0">
+                <time className={deskStyles.rowTitle} dateTime={item.workDate}>
+                  {formatDeskDate(item.workDate)}
+                </time>
+                <div className={deskStyles.rowMeta}>
+                  <Metric label="On time" value={item.completedOnTime} tone="ok" />
+                  <Metric label="Overdue" value={item.overdue} tone="alert" />
+                  <Metric label="Tomorrow" value={item.dueTomorrowNotStarted} />
+                  <Metric label="Due soon" value={item.dueSoonInProgress} tone="warn" />
                 </div>
-                <span className={deskStyles.chip}>
-                  {item.taskCount} task{item.taskCount === 1 ? '' : 's'}
-                </span>
-              </article>
-            ))}
-          </RecordList>
-        )}
-      </div>
-    </section>
+              </div>
+              <span className={deskStyles.chip}>
+                {item.taskCount} task{item.taskCount === 1 ? '' : 's'}
+              </span>
+            </article>
+          ))}
+        </RecordList>
+      )}
+    </CollapsiblePanel>
   );
 }
 
