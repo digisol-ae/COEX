@@ -2,7 +2,6 @@ import { formatDate as appDate } from '@coex/shared/core/date-format';
 import Link from 'next/link';
 import styles from './focused-work.module.css';
 import { deskStyles } from './desk-styles';
-import { Icon } from '@/components/ui/icon-button';
 import { officeDate } from '@coex/shared/tasks/office-day';
 import { DeskFocusButton } from '@/components/tasks/desk-focus-button';
 import { AddToToday } from './add-to-today';
@@ -22,9 +21,6 @@ export function DeskTaskRows({
   if (!tasks.length)
     return (
       <div className={deskStyles.empty}>
-        <span className={deskStyles.emptyIcon} aria-hidden="true">
-          <Icon name="inbox" size={18} />
-        </span>
         <span>No tasks here right now.</span>
       </div>
     );

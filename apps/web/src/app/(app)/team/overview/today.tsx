@@ -2,10 +2,11 @@
 import { SearchSelect } from '@/components/ui/search-select';
 
 import { deskStyles, glassPanel } from '../../my-desk/desk-styles';
+import { DeskGlyph } from '../../my-desk/desk-icons';
 import { TaskPicker } from '@/components/tasks/task-picker';
 import { CalendarInput } from '@/components/ui/calendar-input';
 import Link from 'next/link';
-import { Icon, IconButton } from '@/components/ui/icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 import { SettingsDrawer } from '@/components/ui/settings-drawer';
 import { formatMinutes } from '@coex/shared/time/week';
 import { STATUS_LABELS } from '@/modules/tickets/labels';
@@ -79,7 +80,7 @@ function CommitmentRow({
               disabled={pending}
               onClick={() => change(row.done ? 'reopen' : 'complete')}
             >
-              <Icon name={row.done ? 'restore' : 'status'} size={17} />
+              <DeskGlyph name={row.done ? 'reopen' : 'complete'} />
             </button>
             <button
               type="button"
@@ -93,7 +94,7 @@ function CommitmentRow({
                 setReason(row.blocker);
               }}
             >
-              <Icon name="alert" />
+              <DeskGlyph name="blocker" />
             </button>
             {!row.done && !row.removed && row.requestStatus !== 'pending' ? (
               <button
@@ -108,7 +109,7 @@ function CommitmentRow({
                   setReason('');
                 }}
               >
-                <Icon name="calendar" />
+                <DeskGlyph name="moveDay" />
               </button>
             ) : null}
             <button
@@ -119,7 +120,7 @@ function CommitmentRow({
               disabled={pending}
               onClick={() => change(row.removed ? 'restore' : 'remove')}
             >
-              <Icon name={row.removed ? 'restore' : 'close'} />
+              <DeskGlyph name={row.removed ? 'restore' : 'remove'} />
             </button>
           </>
         ) : null}
@@ -302,21 +303,12 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
       {personal ? (
         <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <span className={deskStyles.panelIcon} aria-hidden="true">
-            <Icon name="status" />
+            <DeskGlyph name="plan" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className={deskStyles.panelTitle}>Today’s commitments</h2>
-            <p className={deskStyles.panelSubtitle}>
-              {recordedMinutes || running
-                ? `${formatMinutes(recordedMinutes)} recorded${running ? ` · ${running} running` : ''}`
-                : 'What you plan to finish today'}
-            </p>
+            <p className={deskStyles.panelSubtitle}>What you plan to finish today</p>
           </div>
-          {total ? (
-            <span className={`${deskStyles.chip} ${completed === total ? deskStyles.chipOk : ''}`}>
-              {completed}/{total} done · {Math.round((completed / total) * 100)}%
-            </span>
-          ) : null}
         </header>
       ) : (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -400,7 +392,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
             data-tooltip="Add selected task to today's commitments"
             disabled={pending || !selected}
           >
-            <Icon name="add" />
+            <DeskGlyph name="add" />
           </button>
         </form>
       ) : (
@@ -815,10 +807,6 @@ function MemberWork({
           <p className="mt-3 text-sm text-[var(--color-ink-muted)]">No commitments set.</p>
         ) : (
           <div className={deskStyles.empty}>
-            <span className={deskStyles.emptyIcon} aria-hidden="true">
-              <Icon name="status" size={18} />
-            </span>
-            <span className={deskStyles.emptyTitle}>Plan your day</span>
             <span>No commitments yet. Search for a task above and add it to today.</span>
           </div>
         )

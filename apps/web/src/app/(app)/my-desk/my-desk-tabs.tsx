@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react';
 import type { DeskHistoryItem } from '@/modules/tasks/services/desk.service';
 import { formatDeskDate } from './format-desk-date';
 import { deskStyles, glassPanel } from './desk-styles';
-import { Icon } from '@/components/ui/icon-button';
+import { DeskGlyph, type DeskGlyphName } from './desk-icons';
 
 type Tab = 'today' | 'history' | 'team';
 
@@ -26,10 +26,10 @@ export function MyDeskTabs({
   heading?: ReactNode;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab === 'team' && !team ? 'today' : initialTab);
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'today', label: 'Today' },
-    { id: 'history', label: 'History' },
-    ...(team ? [{ id: 'team' as const, label: 'Team history' }] : []),
+  const tabs: { id: Tab; label: string; icon: DeskGlyphName }[] = [
+    { id: 'today', label: 'Today', icon: 'plan' },
+    { id: 'history', label: 'History', icon: 'history' },
+    ...(team ? [{ id: 'team' as const, label: 'Team history', icon: 'team' as const }] : []),
   ];
   return (
     <>
@@ -47,6 +47,7 @@ export function MyDeskTabs({
               onClick={() => setTab(item.id)}
               className={`${deskStyles.segment} focus-visible:outline-2 focus-visible:outline-offset-2`}
             >
+              <DeskGlyph name={item.icon} size={15} />
               {item.label}
             </button>
           ))}
@@ -83,7 +84,7 @@ export function DeskHistory({
     <section className={glassPanel} aria-label={title}>
       <header className={deskStyles.panelHeader}>
         <span className={deskStyles.panelIcon} aria-hidden="true">
-          <Icon name="history" />
+          <DeskGlyph name="history" />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className={deskStyles.panelTitle}>{title}</h2>
@@ -94,9 +95,6 @@ export function DeskHistory({
       <div className={deskStyles.panelBody}>
         {!history.length ? (
           <div className={deskStyles.empty}>
-            <span className={deskStyles.emptyIcon} aria-hidden="true">
-              <Icon name="history" size={18} />
-            </span>
             <span>
               {emptyMessage ?? (
                 <>

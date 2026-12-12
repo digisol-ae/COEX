@@ -149,6 +149,25 @@
 
 /* ---------- Page header ---------- */
 
+.infoButton {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.infoButton:hover,
+.infoButton:focus-visible {
+  color: var(--color-ink);
+  background: var(--color-surface-sunken);
+}
+
 .pageHeader {
   display: flex;
   flex-wrap: wrap;
@@ -173,42 +192,45 @@
 .segmented {
   display: inline-flex;
   gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-line) 60%, transparent);
+  padding: 3px;
+  border-radius: 10px;
 }
 
 .segment {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 6px;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 7px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--color-ink-muted);
   transition:
-    background-color 140ms ease,
-    color 140ms ease;
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.segment svg {
+  opacity: 0.75;
 }
 
 .segment:hover {
   color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
 }
 
 .segment[aria-selected='true'] {
-  background: var(--color-surface);
   color: var(--color-ink);
-  box-shadow:
-    0 1px 2px rgb(20 20 20 / 10%),
-    0 0 0 0.5px rgb(20 20 20 / 6%);
+  font-weight: 600;
 }
 
-:global(html[data-theme='dark']) .segment[aria-selected='true'] {
-  background: color-mix(in srgb, var(--color-surface-muted) 90%, white 6%);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+.segment[aria-selected='true'] svg {
+  opacity: 1;
 }
 
 /* ---------- Panels ---------- */
@@ -576,30 +598,13 @@
   color: var(--color-ink-muted);
 }
 
-.emptyIcon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 2px;
-  border-radius: 10px;
-  color: var(--color-ink-muted);
-  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-}
-
-.emptyTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
 /* ---------- Layout ---------- */
 
 .todayGrid {
   display: grid;
   gap: 16px;
-  align-items: stretch;
+  /* Each panel keeps its own height; stretching left the shorter one with empty space. */
+  align-items: start;
 }
 
 @media (min-width: 1100px) {
@@ -777,39 +782,120 @@
   color: var(--color-ink-muted);
 }
 
-/* Metrics sit in one hairline-divided bar instead of separate boxes. */
+/* Each metric is a small card of its own inside the hero. */
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  margin: 0 -22px;
-  border-top: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  padding-bottom: 20px;
 }
 
 .metric {
-  padding: 12px 22px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    0 1px 2px rgb(20 20 20 / 4%);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 
-.metric + .metric {
-  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--color-line) 65%, transparent);
+.metric:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    0 6px 16px -8px rgb(20 20 20 / 25%);
+}
+
+:global(html[data-theme='dark']) .metric {
+  border-color: rgb(255 255 255 / 7%);
+  background: rgb(255 255 255 / 3%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+:global(html[data-theme='dark']) .metric:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 6%),
+    0 8px 20px -10px rgb(0 0 0 / 70%);
+}
+
+/* Overdue keeps the same card as the others; only its number turns red. */
+.metricCardAlert .metricValue {
+  color: var(--color-status-alert);
+}
+
+.metricIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+:global(html[data-theme='dark']) .metricIcon {
+  background: rgb(255 255 255 / 7%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+
+/* Label on top, number below, matching the order in the markup. */
+.metricText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .metricLabel {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--color-ink-muted);
 }
 
 .metricValue {
-  margin-top: 2px;
   font-size: 20px;
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
-.metricAlert {
-  color: var(--color-status-alert);
+/* Collapse control in the hero's top right, and the collapsed one-line hero. */
+.heroToggle {
+  align-self: flex-start;
+}
+
+.heroCompact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+  padding: 10px 12px 10px 18px;
+}
+
+.heroCompactTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.heroCompactMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .ring {
@@ -932,10 +1018,13 @@
     gap: 14px;
   }
   .metrics {
-    margin: 0 -16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-bottom: 16px;
   }
   .metric {
-    padding: 10px 16px 12px;
+    gap: 10px;
+    padding: 10px 12px;
   }
 }
 
@@ -961,40 +1050,11 @@
     0 1px 2px rgb(20 20 20 / 6%);
 }
 
-:global(html[data-theme='dark']) .panelIcon,
-:global(html[data-theme='dark']) .emptyIcon {
+:global(html[data-theme='dark']) .panelIcon {
   background: rgb(255 255 255 / 6%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 10%),
     0 1px 2px rgb(0 0 0 / 30%);
-}
-
-.metricLabel {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.metricIcon {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  color: var(--color-ink-muted);
-  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
-}
-
-.metricAlert {
-  text-shadow: 0 0 18px color-mix(in srgb, var(--color-status-alert) 45%, transparent);
-}
-
-.metric {
-  transition: background-color 140ms ease;
-}
-
-.metric:hover {
-  background: color-mix(in srgb, var(--color-ink) 3%, transparent);
 }
 
 /* ---------- Task groups ---------- */
@@ -1072,5 +1132,113 @@
   .group > summary,
   .group > summary::after {
     transition: none;
+  }
+}
+
+/* ---------- Collapsible My tasks ---------- */
+
+.sideRail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: var(--color-ink);
+  text-align: left;
+  transition: transform 140ms ease;
+}
+
+.sideRail:hover {
+  transform: translateY(-1px);
+}
+
+.sideRailLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sideRailIcon {
+  position: relative;
+}
+
+/* The count comes first, so it reads "2 My tasks". */
+.sideRailBadge {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-inverse);
+  background: var(--color-ink);
+}
+
+/* On wide screens the collapsed panel becomes a slim vertical strip beside the commitments. */
+@media (min-width: 1100px) {
+  .todayGridCollapsed {
+    grid-template-columns: minmax(0, 1fr) 56px;
+  }
+
+  .todayGridCollapsed .sideRail {
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 0;
+  }
+
+  /* The name runs down the strip under the icon, read top to bottom. */
+  .todayGridCollapsed .sideRailLabel {
+    writing-mode: vertical-rl;
+    letter-spacing: 0.02em;
+    color: var(--color-ink-muted);
+  }
+
+  .todayGridCollapsed .sideRailBadge {
+    writing-mode: horizontal-tb;
+  }
+
+  .todayGridCollapsed .sideRail:hover .sideRailLabel {
+    color: var(--color-ink);
+  }
+
+  .sideRail:hover {
+    transform: translateX(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sideRail,
+  .sideRail:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Greeting name ---------- */
+
+/* Only the person's name carries colour; built from brand and theme tokens so each theme adapts. */
+.greetingName {
+  /* A clear coral to violet to blue sweep; the theme's muted person colours read as muddy here. */
+  background: linear-gradient(95deg, #f0506e 0%, #9b5cf6 55%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Lighter stops keep the same sweep readable on the dark glass. */
+:global(html[data-theme='dark']) .greetingName {
+  background-image: linear-gradient(95deg, #ff7a93 0%, #b794ff 55%, #6ea8ff 100%);
+}
+
+@media (forced-colors: active) {
+  .greetingName {
+    background: none;
+    color: CanvasText;
   }
 }

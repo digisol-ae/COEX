@@ -1,7 +1,7 @@
 'use client';
 import { useTransition } from 'react';
-import { Icon } from '@/components/ui/icon-button';
 import { deskStyles } from './desk-styles';
+import { DeskGlyph } from './desk-icons';
 import { useToast } from '@/components/ui/toast';
 import { commitTodayAction } from '../team/overview/today-actions';
 
@@ -26,7 +26,7 @@ export function AddToToday({ taskId }: { taskId: string }) {
         })
       }
     >
-      <Icon name="add" />
+      <DeskGlyph name="addToday" />
     </button>
   );
 }

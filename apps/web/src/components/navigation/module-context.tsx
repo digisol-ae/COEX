@@ -42,6 +42,12 @@ const PAGES: Record<string, string> = {
   '/setup/fields': 'Workspace Settings · Custom fields',
   '/setup/tenants': 'Workspace Settings · Workspaces',
 };
+/*
+ * Pages that already show their own visible title naming the page, so the context line would
+ * only repeat it. Page identity is still met by that title.
+ */
+const OWN_TITLE = new Set(['/my-desk']);
+
 const RECORDS: Record<string, string> = {
   tasks: 'Task',
   customers: 'Client',
@@ -55,6 +61,7 @@ const RECORDS: Record<string, string> = {
 /** Always-visible page context, independent of record titles and collapsed/mobile navigation. */
 export function ModuleContext() {
   const pathname = usePathname();
+  if (OWN_TITLE.has(pathname)) return null;
   const segments = pathname.split('/').filter(Boolean);
   const label =
     GROUPS.flatMap((group) => group.items).find((item) => item.href === pathname)?.label ??
