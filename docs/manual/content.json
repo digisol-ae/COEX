@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.03",
-  "updated": "2026-12-03",
+  "version": "2026.12.08",
+  "updated": "2026-12-08",
   "title": "Worktello field guide",
   "chapters": [
     {
@@ -1999,11 +1999,11 @@
         "Admin",
         "Agent"
       ],
-      "intro": "The 29–30 November release records describe focused personal work, scoped teams and account guidance.",
+      "intro": "Daily commitments, Team Today and searchable planning are described in the December release records.",
       "steps": [
         {
           "title": "Find personal and team work",
-          "text": "Use Overview, My Tasks and My Focus for personal work. Team and project assignments use your permitted scope; Approvals is a separate destination."
+          "text": "Use My Desk and Today’s commitments for daily planning. My Focus has been replaced; original bookmark records and history are preserved. Team and project assignments use your permitted scope; Approvals is separate."
         },
         {
           "title": "Replay the introduction",
@@ -2012,10 +2012,18 @@
         {
           "title": "Manage guidance",
           "text": "Platform Owners edit, preview and publish walkthrough content in Setup → Tutorials. Workspace Admins preview published content and enable or disable tours for their workspace. Major content updates offer voluntary replay."
+        },
+        {
+          "title": "Review Team Today",
+          "text": "Team Overview Today combines daily commitments and recorded work, completion ranking, attention filters and member drawers. Card/List controls retain your choice. Activity remains available with report filters and sharing."
+        },
+        {
+          "title": "Search and filter work",
+          "text": "Search supported record selectors by typing. Tasks & Priorities starts newest-created first, shows Created dates and offers Due Today beside Overdue. Select one creation date or an inclusive range in the calendar, then Confirm; creation filters combine with other filters. Due Today and Overdue are mutually exclusive."
         }
       ],
       "notes": [
-        "Dated release records report deployment acceptance. Full journey interactions were tested locally with synthetic accounts; the real account journey was left for owner review. No fresh live acceptance is claimed here."
+        "December release records report authenticated read-only live acceptance. Real inbox/email receipt, production business submissions and physical-device acceptance were not verified. Calendar single-day and reverse-range confirmation were exercised locally. No fresh runtime acceptance was performed by this manual run."
       ],
       "sources": [
         [
@@ -2025,6 +2033,14 @@
         [
           "Walkthrough release",
           "../../ai/RELEASE-2026-11-30-GUIDED-WALKTHROUGHS.md"
+        ],
+        [
+          "Team Today release",
+          "../../ai/RELEASE-2026-12-05-TEAM-TODAY.md"
+        ],
+        [
+          "Compact planning release",
+          "../../ai/RELEASE-2026-12-05-COMPACT-WORK.md"
         ]
       ],
       "images": [],
