@@ -1,4 +1,5 @@
 'use client';
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { DateRangeCalendar } from '@/components/ui/date-range-calendar';
 import { Popover } from '@/components/tasks/inline-edit';
 import { SearchSelect } from '@/components/ui/search-select';
@@ -171,152 +172,158 @@ export function TaskFilters({
   const chosenUsers = users.filter((user) => selectedAssigneeIds.includes(user.id));
 
   return (
-    <div className="coex-filters flex flex-wrap items-center gap-1.5" aria-label="Task filters">
-      {mine ? (
-        <SearchSelect
-          aria-label="My subtask visibility"
-          title="Choose active work, completed subtasks or all your work"
-          value={personalWork}
-          className="rounded-[var(--radius-control)] border border-[var(--color-line)] bg-transparent px-2 py-1 text-xs"
-          onChange={(event) => {
-            const params = new URLSearchParams(window.location.search);
-            params.set('personalWork', event.target.value);
-            router.push(`/tasks?${params}`);
-          }}
-        >
-          <option value="active">Active</option>
-          <option value="done">My subtask done</option>
-          <option value="all">All my work</option>
-        </SearchSelect>
-      ) : null}
-      {options
-        .filter((option) => option.key === 'closed' && option.visible)
-        .map((option) => (
-          <TaskFilterButton
-            key={option.key}
-            option={option}
-            current={current}
-            closed={closed}
-            toggle={toggle}
-          />
-        ))}
-      <OptionMultiPicker
-        trigger={
-          <span
-            className={clsx(
-              filterButton,
-              'border-[var(--color-line)] text-[var(--color-ink-muted)]',
-            )}
+    <CollapsibleDetails
+      title="Task filters"
+      summary={`${Object.values(current).filter(Boolean).length + selectedSpaceIds.length + selectedAssigneeIds.length + Number(Boolean(createdFrom)) + Number(Boolean(createdTo))} active filters`}
+      className="mb-2"
+    >
+      <div className="coex-filters flex flex-wrap items-center gap-1.5" aria-label="Task filters">
+        {mine ? (
+          <SearchSelect
+            aria-label="My subtask visibility"
+            title="Choose active work, completed subtasks or all your work"
+            value={personalWork}
+            className="rounded-[var(--radius-control)] border border-[var(--color-line)] bg-transparent px-2 py-1 text-xs"
+            onChange={(event) => {
+              const params = new URLSearchParams(window.location.search);
+              params.set('personalWork', event.target.value);
+              router.push(`/tasks?${params}`);
+            }}
           >
-            <FilterIcon name="spaces" />
-            <span>Projects</span>
-            {selectedSpaceIds.length ? (
-              <span className="font-semibold">{selectedSpaceIds.length}</span>
-            ) : null}
-          </span>
-        }
-        label="Filter by project"
-        allLabel="All spaces"
-        noun="spaces"
-        options={spaces.map((space) => ({
-          id: space.id,
-          name: space.name,
-          icon: <Monogram name={space.name} size="small" />,
-        }))}
-        selectedIds={selectedSpaceIds}
-        onChange={(ids) => go({ spaceIds: ids })}
-      />
-
-      {canSeeAll ? (
+            <option value="active">Active</option>
+            <option value="done">My subtask done</option>
+            <option value="all">All my work</option>
+          </SearchSelect>
+        ) : null}
+        {options
+          .filter((option) => option.key === 'closed' && option.visible)
+          .map((option) => (
+            <TaskFilterButton
+              key={option.key}
+              option={option}
+              current={current}
+              closed={closed}
+              toggle={toggle}
+            />
+          ))}
         <OptionMultiPicker
           trigger={
             <span
               className={clsx(
                 filterButton,
-                'border-[var(--color-line)]',
-                chosenUsers.length
-                  ? 'bg-[var(--color-surface-muted)] text-[var(--color-ink)]'
-                  : 'text-[var(--color-ink-muted)]',
+                'border-[var(--color-line)] text-[var(--color-ink-muted)]',
               )}
             >
-              {chosenUsers.length ? (
-                <>
-                  <span className="flex -space-x-1">
-                    {chosenUsers.slice(0, 2).map((user) => (
-                      <Avatar key={user.id} name={user.name} size="small" />
-                    ))}
-                  </span>
-                  {chosenUsers.length > 1 ? (
-                    <span className="font-semibold">{chosenUsers.length}</span>
-                  ) : null}
-                </>
-              ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-surface-muted)]">
-                  <FilterIcon name="people" />
-                </span>
-              )}
+              <FilterIcon name="spaces" />
+              <span>Projects</span>
+              {selectedSpaceIds.length ? (
+                <span className="font-semibold">{selectedSpaceIds.length}</span>
+              ) : null}
             </span>
           }
-          label="Filter by assignee"
-          allLabel="All assignees"
-          noun="people"
-          options={users.map((user) => ({
-            id: user.id,
-            name: user.name,
-            icon: <Avatar name={user.name} size="small" />,
+          label="Filter by project"
+          allLabel="All spaces"
+          noun="spaces"
+          options={spaces.map((space) => ({
+            id: space.id,
+            name: space.name,
+            icon: <Monogram name={space.name} size="small" />,
           }))}
-          selectedIds={selectedAssigneeIds}
-          onChange={(ids) =>
-            go({
-              assigneeIds: ids,
-              // "Mine" and a chosen set of people are alternatives.
-              flags: ids.length ? { ...current, mine: false } : current,
-            })
-          }
+          selectedIds={selectedSpaceIds}
+          onChange={(ids) => go({ spaceIds: ids })}
         />
-      ) : null}
 
-      <span className="flex flex-wrap items-center gap-1.5">
-        {options
-          .filter(
-            (option) =>
-              option.visible &&
-              option.key !== 'closed' &&
-              option.key !== 'overdue' &&
-              option.key !== 'dueToday',
-          )
-          .map((option) => (
-            <TaskFilterButton
-              key={option.key}
-              option={option}
-              current={current}
-              closed={closed}
-              toggle={toggle}
-            />
-          ))}
-      </span>
-      <CreatedDateFilter
-        key={`${createdFrom}-${createdTo}`}
-        from={createdFrom}
-        to={createdTo}
-        onApply={(from, to) => go({ createdFrom: from, createdTo: to })}
-      />
-      <span className="ml-auto flex items-center gap-1.5 border-l border-[var(--color-line)] pl-2">
-        {options
-          .filter(
-            (option) => (option.key === 'overdue' || option.key === 'dueToday') && option.visible,
-          )
-          .map((option) => (
-            <TaskFilterButton
-              key={option.key}
-              option={option}
-              current={current}
-              closed={closed}
-              toggle={toggle}
-            />
-          ))}
-      </span>
-    </div>
+        {canSeeAll ? (
+          <OptionMultiPicker
+            trigger={
+              <span
+                className={clsx(
+                  filterButton,
+                  'border-[var(--color-line)]',
+                  chosenUsers.length
+                    ? 'bg-[var(--color-surface-muted)] text-[var(--color-ink)]'
+                    : 'text-[var(--color-ink-muted)]',
+                )}
+              >
+                {chosenUsers.length ? (
+                  <>
+                    <span className="flex -space-x-1">
+                      {chosenUsers.slice(0, 2).map((user) => (
+                        <Avatar key={user.id} name={user.name} size="small" />
+                      ))}
+                    </span>
+                    {chosenUsers.length > 1 ? (
+                      <span className="font-semibold">{chosenUsers.length}</span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-surface-muted)]">
+                    <FilterIcon name="people" />
+                  </span>
+                )}
+              </span>
+            }
+            label="Filter by assignee"
+            allLabel="All assignees"
+            noun="people"
+            options={users.map((user) => ({
+              id: user.id,
+              name: user.name,
+              icon: <Avatar name={user.name} size="small" />,
+            }))}
+            selectedIds={selectedAssigneeIds}
+            onChange={(ids) =>
+              go({
+                assigneeIds: ids,
+                // "Mine" and a chosen set of people are alternatives.
+                flags: ids.length ? { ...current, mine: false } : current,
+              })
+            }
+          />
+        ) : null}
+
+        <span className="flex flex-wrap items-center gap-1.5">
+          {options
+            .filter(
+              (option) =>
+                option.visible &&
+                option.key !== 'closed' &&
+                option.key !== 'overdue' &&
+                option.key !== 'dueToday',
+            )
+            .map((option) => (
+              <TaskFilterButton
+                key={option.key}
+                option={option}
+                current={current}
+                closed={closed}
+                toggle={toggle}
+              />
+            ))}
+        </span>
+        <CreatedDateFilter
+          key={`${createdFrom}-${createdTo}`}
+          from={createdFrom}
+          to={createdTo}
+          onApply={(from, to) => go({ createdFrom: from, createdTo: to })}
+        />
+        <span className="ml-auto flex items-center gap-1.5 border-l border-[var(--color-line)] pl-2">
+          {options
+            .filter(
+              (option) => (option.key === 'overdue' || option.key === 'dueToday') && option.visible,
+            )
+            .map((option) => (
+              <TaskFilterButton
+                key={option.key}
+                option={option}
+                current={current}
+                closed={closed}
+                toggle={toggle}
+              />
+            ))}
+        </span>
+      </div>
+    </CollapsibleDetails>
   );
 }
 

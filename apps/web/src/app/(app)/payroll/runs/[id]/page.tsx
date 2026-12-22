@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { formatMonth as appMonth } from '@coex/shared/core/date-format';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -45,28 +46,34 @@ export default async function PayrollRunPage({ params }: { params: Promise<{ id:
         </span>
       </div>
       {!!run.payslips.length && (
-        <dl className="flex flex-wrap gap-x-8 gap-y-3 py-4 text-sm tabular-nums">
-          {[
-            ['Employees', String(run.payslips.length)],
-            ['Gross earnings', run.payslips.reduce((s, p) => s + p.gross, 0).toFixed(2)],
-            ['Deductions', run.payslips.reduce((s, p) => s + p.totalDeductions, 0).toFixed(2)],
-            [
-              'Net payable',
-              run.payslips
-                .filter((p) => !p.hold)
-                .reduce((s, p) => s + p.net, 0)
-                .toFixed(2),
-            ],
-          ].map(([name, value]) => (
-            <div key={name}>
-              <dt className="text-[var(--color-ink-muted)]">{name}</dt>
-              <dd className="mt-1 text-lg font-semibold">
-                {name === 'Employees' ? '' : `${run.currency} `}
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <CollapsibleDetails
+          title="Payroll totals"
+          summary={`${run.payslips.length} employees · ${run.currency}`}
+          className="my-3"
+        >
+          <dl className="flex flex-wrap gap-x-8 gap-y-3 py-4 text-sm tabular-nums">
+            {[
+              ['Employees', String(run.payslips.length)],
+              ['Gross earnings', run.payslips.reduce((s, p) => s + p.gross, 0).toFixed(2)],
+              ['Deductions', run.payslips.reduce((s, p) => s + p.totalDeductions, 0).toFixed(2)],
+              [
+                'Net payable',
+                run.payslips
+                  .filter((p) => !p.hold)
+                  .reduce((s, p) => s + p.net, 0)
+                  .toFixed(2),
+              ],
+            ].map(([name, value]) => (
+              <div key={name}>
+                <dt className="text-[var(--color-ink-muted)]">{name}</dt>
+                <dd className="mt-1 text-lg font-semibold">
+                  {name === 'Employees' ? '' : `${run.currency} `}
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </CollapsibleDetails>
       )}
       {approvalRoute && (
         <Notice>

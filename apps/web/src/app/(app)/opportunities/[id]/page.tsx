@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { DetailPopup } from '@/components/ui/detail-popup';
 import { notFound } from 'next/navigation';
@@ -100,57 +101,59 @@ export default async function OpportunityPage({
           <Notice tone="alert">The next step was due on {opportunity.nextStepDate}.</Notice>
         ) : null}
 
-        <Card className="!bg-transparent !shadow-none">
-          <CardSection>
-            <FactRow>
-              <FactBadge
-                icon="building"
-                label="Client"
-                href={`/customers/${opportunity.organisationId}`}
-              >
-                {opportunity.organisationName}
-                {opportunity.contactName ? ` · ${opportunity.contactName}` : ''}
-              </FactBadge>
-              <FactBadge icon="percent" label="Chance of winning">
-                {opportunity.probability}%
-              </FactBadge>
-              <FactBadge icon="money" label="One-off value">
-                {opportunity.currency} {fromMinorUnits(opportunity.oneOffMinorUnits)} one-off
-              </FactBadge>
-              <FactBadge icon="money" label="Recurring value per year">
-                {opportunity.currency} {fromMinorUnits(opportunity.recurringMinorUnits)} / year
-              </FactBadge>
-              <FactBadge icon="calendar" label="Expected close">
-                {opportunity.expectedCloseDate ?? 'No close date'}
-              </FactBadge>
-              <FactBadge icon="receipt" label="Zoho Books quote">
-                {opportunity.quoteReference ?? 'No quote'}
-              </FactBadge>
-              <FactBadge
-                icon="step"
-                label="Next step"
-                tone={nextStepOverdue(opportunity, todayKey()) ? 'alert' : undefined}
-              >
-                {opportunity.nextStep ?? 'No next step'}
-                {opportunity.nextStepDate ? ` (${opportunity.nextStepDate})` : ''}
-              </FactBadge>
-              <FactBadge
-                icon="box"
-                label={productNames.length ? `Products: ${productNames.join(', ')}` : 'Products'}
-              >
-                {productNames.length ? productNames.join(', ') : 'No products'}
-              </FactBadge>
-              {opportunity.lostReason ? (
-                <FactBadge icon="alert" label="Lost because" tone="warn">
-                  {opportunity.lostReason}
+        <CollapsibleDetails title="Opportunity details" summary={opportunity.organisationName}>
+          <Card className="!bg-transparent !shadow-none">
+            <CardSection>
+              <FactRow>
+                <FactBadge
+                  icon="building"
+                  label="Client"
+                  href={`/customers/${opportunity.organisationId}`}
+                >
+                  {opportunity.organisationName}
+                  {opportunity.contactName ? ` · ${opportunity.contactName}` : ''}
                 </FactBadge>
+                <FactBadge icon="percent" label="Chance of winning">
+                  {opportunity.probability}%
+                </FactBadge>
+                <FactBadge icon="money" label="One-off value">
+                  {opportunity.currency} {fromMinorUnits(opportunity.oneOffMinorUnits)} one-off
+                </FactBadge>
+                <FactBadge icon="money" label="Recurring value per year">
+                  {opportunity.currency} {fromMinorUnits(opportunity.recurringMinorUnits)} / year
+                </FactBadge>
+                <FactBadge icon="calendar" label="Expected close">
+                  {opportunity.expectedCloseDate ?? 'No close date'}
+                </FactBadge>
+                <FactBadge icon="receipt" label="Zoho Books quote">
+                  {opportunity.quoteReference ?? 'No quote'}
+                </FactBadge>
+                <FactBadge
+                  icon="step"
+                  label="Next step"
+                  tone={nextStepOverdue(opportunity, todayKey()) ? 'alert' : undefined}
+                >
+                  {opportunity.nextStep ?? 'No next step'}
+                  {opportunity.nextStepDate ? ` (${opportunity.nextStepDate})` : ''}
+                </FactBadge>
+                <FactBadge
+                  icon="box"
+                  label={productNames.length ? `Products: ${productNames.join(', ')}` : 'Products'}
+                >
+                  {productNames.length ? productNames.join(', ') : 'No products'}
+                </FactBadge>
+                {opportunity.lostReason ? (
+                  <FactBadge icon="alert" label="Lost because" tone="warn">
+                    {opportunity.lostReason}
+                  </FactBadge>
+                ) : null}
+              </FactRow>
+              {opportunity.notes ? (
+                <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{opportunity.notes}</p>
               ) : null}
-            </FactRow>
-            {opportunity.notes ? (
-              <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{opportunity.notes}</p>
-            ) : null}
-          </CardSection>
-        </Card>
+            </CardSection>
+          </Card>
+        </CollapsibleDetails>
 
         {opportunity.status === 'won' && canCreateContract ? (
           <Card>

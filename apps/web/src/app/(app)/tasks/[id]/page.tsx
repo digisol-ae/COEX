@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { SearchSelect } from '@/components/ui/search-select';
 import { taskAssigneeIds } from '@coex/shared/tasks/assignees';
 import { UserModel } from '@coex/shared/core/models/user.model';
@@ -36,7 +37,7 @@ import {
 import { TaskTimeSummary } from '@/modules/time/components/task-time-summary';
 import { TimeEntriesByPerson } from '@/modules/time/components/time-entries-by-person';
 import { formatMinutes, toDateKey } from '@coex/shared/time/week';
-import { toDateTimeInput } from '@coex/shared/tasks/dates';
+import { formatDateTime, toDateTimeInput } from '@coex/shared/tasks/dates';
 import { TimerButton } from '@/modules/time/components/timer-button';
 import { TaskForm } from './task-form';
 import { SubtaskList } from './subtask-list';
@@ -187,122 +188,126 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
 
       <div className="space-y-3">
         <div className="space-y-3">
-          <section className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-transparent px-3 py-2">
-            <div className="coex-filters flex flex-wrap items-center gap-2">
-              <DeskTaskButton taskId={id} assigneeIds={taskAssigneeIds(task)} />
-              {taskAssigneeIds(task).includes(actor.id) ? (
-                <MySubtaskDone
-                  taskId={id}
-                  done={(task.mySubtaskDoneByIds ?? []).some((value) => String(value) === actor.id)}
-                />
-              ) : null}
-              <TimerButton
-                compact
-                taskId={id}
-                running={timer?.kind === 'task' && timer?.itemId === id}
-              />
-              <TaskAddTime compact taskId={id} />
-
-              {canManage && space ? (
-                <TaskStatus
-                  taskId={id}
-                  spaceId={String(task.spaceId)}
-                  status={task.status}
-                  statuses={[...space.statuses]
-                    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-                    .map((stage) => ({ name: stage.name, isClosed: stage.isClosed ?? false }))}
-                />
-              ) : (
-                <Badge tone={task.isClosed ? 'ok' : 'info'}>{task.status}</Badge>
-              )}
-              {task.priority !== 'normal' ? (
-                <Badge tone={task.priority === 'urgent' ? 'alert' : 'warn'}>{task.priority}</Badge>
-              ) : null}
-            </div>
-            <div className="my-2 border-t border-[var(--color-line)]" />
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-ink-muted)]">
-              <span className="font-medium">Assigned to:</span>
-              {assignedIds.length ? (
-                ownerChoices
-                  .filter((user) => assignedIds.includes(user.id))
-                  .map((user) => (
-                    <span
-                      key={user.id}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--color-line)] px-2 py-0.5"
-                    >
-                      <Avatar name={user.name} size="small" />
-                      {user.name}
-                      {(task.mySubtaskDoneByIds ?? []).some(
-                        (value) => String(value) === user.id,
-                      ) ? (
-                        <span className="text-[10px] text-[var(--color-status-ok)]">
-                          ✓ My subtask done
-                        </span>
-                      ) : null}
-                    </span>
-                  ))
-              ) : (
-                <span>Unassigned</span>
-              )}
-              <FactBadge icon="alert" label="Priority">
-                {task.priority}
-              </FactBadge>
-              {task.recurrence && task.recurrence !== 'none' ? (
-                <FactBadge icon="repeat" label="Repeats">
-                  {task.recurrence[0].toUpperCase() + task.recurrence.slice(1)}
-                </FactBadge>
-              ) : null}
-              <span>
-                Starts: {task.startAt ? toDateTimeInput(task.startAt).replace('T', ' ') : 'No date'}
-              </span>
-              <span>
-                Due: {task.endAt ? toDateTimeInput(task.endAt).replace('T', ' ') : 'No date'}
-              </span>
-              {task.folderId ? (
-                <span>{folders.find((folder) => folder.id === String(task.folderId))?.name}</span>
-              ) : null}
-              {task.tags?.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center rounded-full border border-[var(--color-line)] px-2 py-0.5 text-xs"
-                  aria-label={`Tag: ${tag}`}
-                >
-                  #{tag}
-                </span>
-              ))}
-              {canManage ? (
-                <DetailPopup title="Edit task" icon="edit">
-                  <TaskForm
-                    canManage={canManage}
-                    users={ownerChoices}
-                    task={{
-                      id,
-                      title: task.title,
-                      description: task.description ?? '',
-                      priority: task.priority,
-                      assigneeIds: task.assigneeIds.map((value) => String(value)),
-                      startAt: toDateTimeInput(task.startAt),
-                      endAt: toDateTimeInput(task.endAt),
-                      estimateHours: task.estimateMinutes ? String(task.estimateMinutes / 60) : '',
-                      tags: (task.tags ?? []).join(', '),
-                      folderId: task.folderId ? String(task.folderId) : '',
-                      recurrence: task.recurrence ?? 'none',
-                    }}
-                    folders={folders.map((folder) => ({
-                      id: folder.id,
-                      name: folder.name,
-                      isPrivate: folder.isPrivate,
-                    }))}
+          <CollapsibleDetails title="Task details" summary={`${task.number} · ${task.status}`}>
+            <section className="rounded-[var(--radius-card)] border border-[var(--color-line)] bg-transparent px-3 py-2">
+              <div className="coex-filters flex flex-wrap items-center gap-2">
+                <DeskTaskButton taskId={id} assigneeIds={taskAssigneeIds(task)} />
+                {taskAssigneeIds(task).includes(actor.id) ? (
+                  <MySubtaskDone
+                    taskId={id}
+                    done={(task.mySubtaskDoneByIds ?? []).some(
+                      (value) => String(value) === actor.id,
+                    )}
                   />
-                </DetailPopup>
+                ) : null}
+                <TimerButton
+                  compact
+                  taskId={id}
+                  running={timer?.kind === 'task' && timer?.itemId === id}
+                />
+                <TaskAddTime compact taskId={id} />
+
+                {canManage && space ? (
+                  <TaskStatus
+                    taskId={id}
+                    spaceId={String(task.spaceId)}
+                    status={task.status}
+                    statuses={[...space.statuses]
+                      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+                      .map((stage) => ({ name: stage.name, isClosed: stage.isClosed ?? false }))}
+                  />
+                ) : (
+                  <Badge tone={task.isClosed ? 'ok' : 'info'}>{task.status}</Badge>
+                )}
+                {task.priority !== 'normal' ? (
+                  <Badge tone={task.priority === 'urgent' ? 'alert' : 'warn'}>
+                    {task.priority}
+                  </Badge>
+                ) : null}
+              </div>
+              <div className="my-2 border-t border-[var(--color-line)]" />
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-ink-muted)]">
+                <span className="font-medium">Assigned to:</span>
+                {assignedIds.length ? (
+                  ownerChoices
+                    .filter((user) => assignedIds.includes(user.id))
+                    .map((user) => (
+                      <span
+                        key={user.id}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--color-line)] px-2 py-0.5"
+                      >
+                        <Avatar name={user.name} size="small" />
+                        {user.name}
+                        {(task.mySubtaskDoneByIds ?? []).some(
+                          (value) => String(value) === user.id,
+                        ) ? (
+                          <span className="text-[10px] text-[var(--color-status-ok)]">
+                            ✓ My subtask done
+                          </span>
+                        ) : null}
+                      </span>
+                    ))
+                ) : (
+                  <span>Unassigned</span>
+                )}
+                <FactBadge icon="alert" label="Priority">
+                  {task.priority}
+                </FactBadge>
+                {task.recurrence && task.recurrence !== 'none' ? (
+                  <FactBadge icon="repeat" label="Repeats">
+                    {task.recurrence[0].toUpperCase() + task.recurrence.slice(1)}
+                  </FactBadge>
+                ) : null}
+                <span>Starts: {task.startAt ? formatDateTime(task.startAt) : 'No date'}</span>
+                <span>Due: {task.endAt ? formatDateTime(task.endAt) : 'No date'}</span>
+                {task.folderId ? (
+                  <span>{folders.find((folder) => folder.id === String(task.folderId))?.name}</span>
+                ) : null}
+                {task.tags?.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center rounded-full border border-[var(--color-line)] px-2 py-0.5 text-xs"
+                    aria-label={`Tag: ${tag}`}
+                  >
+                    #{tag}
+                  </span>
+                ))}
+                {canManage ? (
+                  <DetailPopup title="Edit task" icon="edit">
+                    <TaskForm
+                      canManage={canManage}
+                      users={ownerChoices}
+                      task={{
+                        id,
+                        title: task.title,
+                        description: task.description ?? '',
+                        priority: task.priority,
+                        assigneeIds: task.assigneeIds.map((value) => String(value)),
+                        startAt: toDateTimeInput(task.startAt),
+                        endAt: toDateTimeInput(task.endAt),
+                        estimateHours: task.estimateMinutes
+                          ? String(task.estimateMinutes / 60)
+                          : '',
+                        tags: (task.tags ?? []).join(', '),
+                        folderId: task.folderId ? String(task.folderId) : '',
+                        recurrence: task.recurrence ?? 'none',
+                      }}
+                      folders={folders.map((folder) => ({
+                        id: folder.id,
+                        name: folder.name,
+                        isPrivate: folder.isPrivate,
+                      }))}
+                    />
+                  </DetailPopup>
+                ) : null}
+              </div>
+              {task.description ? (
+                <p className="mt-2 border-t border-[var(--color-line)] pt-2 text-sm whitespace-pre-wrap text-[var(--color-ink)] [overflow-wrap:anywhere]">
+                  {task.description}
+                </p>
               ) : null}
-            </div>
-            {task.description ? (
-              <p className="mt-2 border-t border-[var(--color-line)] pt-2 text-sm whitespace-pre-wrap text-[var(--color-ink)] [overflow-wrap:anywhere]">
-                {task.description}
-              </p>
-            ) : null}
-          </section>
+            </section>
+          </CollapsibleDetails>
 
           <TaskTimeSummary
             yourTime={formatMinutes(loggedMinutes)}

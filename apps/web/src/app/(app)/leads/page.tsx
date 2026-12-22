@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { SearchSelect } from '@/components/ui/search-select';
 import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
@@ -137,80 +138,95 @@ export default async function LeadsPage({
         }
       />
 
-      <div
-        className="coex-filters mb-3 flex flex-wrap items-center gap-1.5"
-        aria-label="Lead filters"
+      <CollapsibleDetails
+        title="Lead filters"
+        summary={[
+          status ? STATUS_LABEL[status] : 'All leads',
+          params.source,
+          owners.find((owner) => owner.id === params.owner)?.name,
+          params.q,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        className="mb-3"
       >
-        {([undefined, ...LEAD_STATUSES] as (LeadSummary['status'] | undefined)[]).map((option) => {
-          const selected = status === option;
+        <div
+          className="coex-filters mb-3 flex flex-wrap items-center gap-1.5"
+          aria-label="Lead filters"
+        >
+          {([undefined, ...LEAD_STATUSES] as (LeadSummary['status'] | undefined)[]).map(
+            (option) => {
+              const selected = status === option;
 
-          return (
-            <FilterToggleLink
-              key={option ?? 'all'}
-              href={link({ status: option })}
-              label={`${option ? STATUS_LABEL[option] : 'All'} leads`}
-              active={selected}
-              icon={
-                <Icon
-                  name={
-                    option === 'disqualified'
-                      ? 'alert'
-                      : option === 'working'
-                        ? 'clock'
-                        : option === 'converted'
-                          ? 'status'
-                          : option === 'new'
-                            ? 'contact'
-                            : 'filter'
+              return (
+                <FilterToggleLink
+                  key={option ?? 'all'}
+                  href={link({ status: option })}
+                  label={`${option ? STATUS_LABEL[option] : 'All'} leads`}
+                  active={selected}
+                  icon={
+                    <Icon
+                      name={
+                        option === 'disqualified'
+                          ? 'alert'
+                          : option === 'working'
+                            ? 'clock'
+                            : option === 'converted'
+                              ? 'status'
+                              : option === 'new'
+                                ? 'contact'
+                                : 'filter'
+                      }
+                    />
                   }
-                />
-              }
-            >
-              {option ? STATUS_LABEL[option] : 'All'}
-              <span className="font-semibold tabular-nums">({countFor(option)})</span>
-            </FilterToggleLink>
-          );
-        })}
+                >
+                  {option ? STATUS_LABEL[option] : 'All'}
+                  <span className="font-semibold tabular-nums">({countFor(option)})</span>
+                </FilterToggleLink>
+              );
+            },
+          )}
 
-        <form action="/leads" className="coex-filters ml-auto flex flex-wrap gap-1.5">
-          {status ? <input type="hidden" name="status" value={status} /> : null}
-          <SearchSelect
-            name="source"
-            defaultValue={params.source ?? ''}
-            aria-label="Source"
-            className="rounded-[var(--radius-control)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-2 py-2 text-sm"
-          >
-            <option value="">Any source</option>
-            {sources.map((source) => (
-              <option key={source}>{source}</option>
-            ))}
-          </SearchSelect>
-          {seesEveryone ? (
+          <form action="/leads" className="coex-filters ml-auto flex flex-wrap gap-1.5">
+            {status ? <input type="hidden" name="status" value={status} /> : null}
             <SearchSelect
-              searchable
-              name="owner"
-              defaultValue={params.owner ?? ''}
-              aria-label="Owner"
+              name="source"
+              defaultValue={params.source ?? ''}
+              aria-label="Source"
               className="rounded-[var(--radius-control)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-2 py-2 text-sm"
             >
-              <option value="">Any owner</option>
-              {owners.map((owner) => (
-                <option key={owner.id} value={owner.id}>
-                  {owner.name}
-                </option>
+              <option value="">Any source</option>
+              {sources.map((source) => (
+                <option key={source}>{source}</option>
               ))}
             </SearchSelect>
-          ) : null}
-          <input
-            name="q"
-            defaultValue={params.q ?? ''}
-            placeholder="Search leads"
-            aria-label="Search leads"
-            className="rounded-[var(--radius-control)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-3 py-2 text-sm"
-          />
-          <IconButton type="submit" icon="preview" label="Apply filters" />
-        </form>
-      </div>
+            {seesEveryone ? (
+              <SearchSelect
+                searchable
+                name="owner"
+                defaultValue={params.owner ?? ''}
+                aria-label="Owner"
+                className="rounded-[var(--radius-control)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-2 py-2 text-sm"
+              >
+                <option value="">Any owner</option>
+                {owners.map((owner) => (
+                  <option key={owner.id} value={owner.id}>
+                    {owner.name}
+                  </option>
+                ))}
+              </SearchSelect>
+            ) : null}
+            <input
+              name="q"
+              defaultValue={params.q ?? ''}
+              placeholder="Search leads"
+              aria-label="Search leads"
+              className="rounded-[var(--radius-control)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-3 py-2 text-sm"
+            />
+            <IconButton type="submit" icon="preview" label="Apply filters" />
+          </form>
+        </div>
+      </CollapsibleDetails>
 
       <Card>
         {leads.length === 0 ? (

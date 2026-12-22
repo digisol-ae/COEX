@@ -5,6 +5,7 @@ import { officeDate } from '@coex/shared/tasks/office-day';
 import { TeamOverviewTabs } from '@/components/navigation/team-overview-tabs';
 import { hasTeamLeadership } from '@/modules/tasks/services/team-scope.service';
 import Link from 'next/link';
+import { IconLink } from '@/components/ui/icon-button';
 import { asUser, requireStaffUser as requireUser } from '@/lib/session';
 import { loadDashboard } from '@/modules/tasks/services/dashboard.service';
 import { loadTeamDeskSnapshot } from '@/modules/tickets/services/metrics.service';
@@ -31,9 +32,7 @@ export default async function TeamOverviewPage({
           description="Daily commitments, progress and recorded work across your reporting scope."
           action={
             user.permissions.includes('timesheet.read.all') ? (
-              <Link href="/time/activity" className="text-sm underline underline-offset-4">
-                Activity report
-              </Link>
+              <IconLink href="/time/activity" icon="clock" label="Open team activity report" />
             ) : undefined
           }
         />
@@ -59,7 +58,7 @@ export default async function TeamOverviewPage({
     ? ([
         { label: 'Open', value: data.tiles.open, href: '/tasks', tone: 'ink' },
         { label: 'Overdue', value: data.tiles.overdue, href: '/tasks?overdue=1', tone: 'alert' },
-        { label: 'Due today', value: data.tiles.dueToday, href: '/tasks', tone: 'warn' },
+        { label: 'Due today', value: data.tiles.dueToday, href: '/tasks?dueToday=1', tone: 'warn' },
         {
           label: 'Unassigned',
           value: data.tiles.unassigned,
@@ -77,9 +76,7 @@ export default async function TeamOverviewPage({
         description="Workload, project progress and support priorities within your reporting access."
         action={
           user.permissions.includes('timesheet.read.all') ? (
-            <Link href="/time/activity" className="text-sm underline underline-offset-4">
-              Activity report
-            </Link>
+            <IconLink href="/time/activity" icon="clock" label="Open team activity report" />
           ) : undefined
         }
       />

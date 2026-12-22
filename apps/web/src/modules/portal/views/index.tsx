@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { portalPath } from '@coex/shared/core/portal-links';
 import { LiveRefresh } from '@/components/ui/live-refresh';
 import Link from 'next/link';
@@ -73,22 +74,24 @@ export default async function PortalPage({
           </div>
         }
       />
-      <form className="coex-filters flex flex-wrap gap-1.5">
-        <Input
-          name="q"
-          aria-label="Search my tickets"
-          placeholder="Search my tickets"
-          defaultValue={params.q}
-        />
-        <Select name="status" aria-label="Ticket status" defaultValue={params.status ?? ''}>
-          <option value="">All tickets</option>
-          <option value="open">Open tickets</option>
-          <option value="closed">Resolved / Closed</option>
-        </Select>
-        <Button type="submit" variant="secondary">
-          Search
-        </Button>
-      </form>
+      <CollapsibleDetails title="Support request filters" className="mb-2">
+        <form className="coex-filters flex flex-wrap gap-1.5">
+          <Input
+            name="q"
+            aria-label="Search my tickets"
+            placeholder="Search my tickets"
+            defaultValue={params.q}
+          />
+          <Select name="status" aria-label="Ticket status" defaultValue={params.status ?? ''}>
+            <option value="">All tickets</option>
+            <option value="open">Open tickets</option>
+            <option value="closed">Resolved / Closed</option>
+          </Select>
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
+        </form>
+      </CollapsibleDetails>
       <p className="text-xs text-[var(--color-ink-muted)]">
         {list.total} tickets · Only your own tickets are shown.
       </p>

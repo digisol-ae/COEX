@@ -1,5 +1,6 @@
 'use client';
 
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { useRouter } from 'next/navigation';
 import { Input, Select } from '@/components/ui';
 import { IconButton } from '@/components/ui/icon-button';
@@ -19,35 +20,41 @@ export function CustomerFilters({ search, kind }: { search: string; kind: string
   }
 
   return (
-    <form
-      className="coex-filters grid w-fit max-w-full grid-cols-[minmax(0,11rem)_7rem_2rem] gap-1.5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        apply({ search: String(data.get('search') ?? '') });
-      }}
+    <CollapsibleDetails
+      title="Client filters"
+      summary={[kind || 'All types', search].filter(Boolean).join(' · ')}
+      className="mb-2"
     >
-      <Input
-        name="search"
-        defaultValue={search}
-        placeholder="Search by name"
-        aria-label="Search clients by name"
-        className="!w-full min-w-0"
-      />
-
-      <Select
-        defaultValue={kind}
-        onChange={(event) => apply({ kind: event.currentTarget.value })}
-        aria-label="Client type"
-        className="!w-full min-w-0"
+      <form
+        className="coex-filters grid w-fit max-w-full grid-cols-[minmax(0,11rem)_7rem_2rem] gap-1.5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          apply({ search: String(data.get('search') ?? '') });
+        }}
       >
-        <option value="">All types</option>
-        <option value="client">Clients</option>
-        <option value="prospect">Prospects</option>
-        <option value="supplier">Suppliers</option>
-        <option value="partner">Partners</option>
-      </Select>
-      <IconButton type="submit" icon="search" label="Search clients" />
-    </form>
+        <Input
+          name="search"
+          defaultValue={search}
+          placeholder="Search by name"
+          aria-label="Search clients by name"
+          className="!w-full min-w-0"
+        />
+
+        <Select
+          defaultValue={kind}
+          onChange={(event) => apply({ kind: event.currentTarget.value })}
+          aria-label="Client type"
+          className="!w-full min-w-0"
+        >
+          <option value="">All types</option>
+          <option value="client">Clients</option>
+          <option value="prospect">Prospects</option>
+          <option value="supplier">Suppliers</option>
+          <option value="partner">Partners</option>
+        </Select>
+        <IconButton type="submit" icon="search" label="Search clients" />
+      </form>
+    </CollapsibleDetails>
   );
 }

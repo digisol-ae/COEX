@@ -41,3 +41,31 @@ export async function saveTodayViewAction(view: 'cards' | 'list') {
   revalidatePath('/team/overview');
   return {};
 }
+
+export async function manageTeamTaskAction(
+  input: Parameters<
+    typeof import('@/modules/tasks/services/daily-commitment.service').manageTeamTask
+  >[0],
+) {
+  const user = await requirePermission('task.manage');
+  try {
+    const { manageTeamTask } = await import('@/modules/tasks/services/daily-commitment.service');
+    await asUser(user, () => manageTeamTask(input));
+    revalidatePath('/', 'layout');
+    return {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not update task.' };
+  }
+}
+
+export async function reviewTeamTaskAction(taskId: string, requestId: string) {
+  const user = await requirePermission('task.manage');
+  try {
+    const { completeTeamReview } = await import('@/modules/tasks/services/team-review.service');
+    await asUser(user, () => completeTeamReview(taskId, requestId));
+    revalidatePath('/', 'layout');
+    return {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not complete review.' };
+  }
+}

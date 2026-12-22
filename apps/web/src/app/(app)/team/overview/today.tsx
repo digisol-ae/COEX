@@ -5,11 +5,12 @@ import focusStyles from '../../my-desk/focused-work.module.css';
 import { TaskPicker } from '@/components/tasks/task-picker';
 import { CalendarInput } from '@/components/ui/calendar-input';
 import Link from 'next/link';
+import { MemberTaskControls } from './member-task-controls';
 import { Icon, IconButton } from '@/components/ui/icon-button';
 import { SettingsDrawer } from '@/components/ui/settings-drawer';
 import { formatMinutes } from '@coex/shared/time/week';
 import { STATUS_LABELS } from '@/modules/tickets/labels';
-import { Card, Button } from '@/components/ui';
+import { Card } from '@/components/ui';
 import { Avatar } from '@/components/ui/avatar';
 import { formatDate, formatTimestamp } from '@coex/shared/core/date-format';
 import { useRouter } from 'next/navigation';
@@ -26,14 +27,16 @@ function CommitmentRow({
   run,
   pending,
   activity,
+  canManage,
 }: {
   row: Data['people'][number]['commitments'][number];
   own: boolean;
+  canManage?: boolean;
   activity?: NonNullable<Data['people'][number]['recordedWork']>[number];
   pending: boolean;
   run: (work: () => Promise<{ error?: string }>) => void;
 }) {
-  const [mode, setMode] = useState<'block' | 'request' | null>(null);
+  const [mode, setMode] = useState<'block' | 'resolve' | 'request' | null>(null);
   const [reason, setReason] = useState('');
   const [date, setDate] = useState('');
   const change = (action: Parameters<typeof commitmentAction>[0]['action']) =>
@@ -64,8 +67,8 @@ function CommitmentRow({
         {activity ? (
           <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
             {formatMinutes(activity.minutes)} recorded
-            {activity.running ? ' · Timer running' : ''} · Updated{' '}
-            {formatTimestamp(activity.lastRecordedAt)}
+            {activity.running ? ' · Timer running' : ''} ·{' '}
+            {activity.running ? 'Started' : 'Recorded'} {formatTimestamp(activity.lastRecordedAt)}
           </p>
         ) : null}
         {row.blocker ? (
@@ -82,17 +85,12 @@ function CommitmentRow({
       <div className="flex flex-wrap items-center gap-1 sm:self-start">
         {own && !row.movedTo ? (
           <>
-            <button
-              type="button"
-              className="has-tooltip inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 text-sm hover:bg-[var(--color-surface-muted)] disabled:opacity-50"
-              aria-label={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
-              data-tooltip={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
+            <IconButton
+              icon={row.done ? 'restore' : 'status'}
+              label={row.done ? 'Reopen my commitment' : 'Complete my commitment'}
               disabled={pending}
               onClick={() => change(row.done ? 'reopen' : 'complete')}
-            >
-              <Icon name={row.done ? 'restore' : 'status'} />
-              {row.done ? 'Reopen' : 'Done'}
-            </button>
+            />
             <IconButton
               icon="alert"
               label={row.blocker ? 'Edit or clear blocker' : 'Flag a blocker'}
@@ -126,14 +124,32 @@ function CommitmentRow({
             />
           </>
         ) : null}
+        {!own && canManage && row.blocker && !row.done && !row.removed && !row.movedTo ? (
+          <IconButton
+            icon="status"
+            label="Resolve blocker with a note"
+            disabled={pending}
+            aria-expanded={mode === 'resolve'}
+            onClick={() => {
+              setMode(mode === 'resolve' ? null : 'resolve');
+              setReason('');
+            }}
+          />
+        ) : null}
         {!own && row.requestStatus === 'pending' ? (
           <>
-            <button className={control} disabled={pending} onClick={() => change('accept')}>
-              Accept new day
-            </button>
-            <button className={control} disabled={pending} onClick={() => change('decline')}>
-              Keep current day
-            </button>
+            <IconButton
+              icon="status"
+              label="Accept new day"
+              disabled={pending}
+              onClick={() => change('accept')}
+            />
+            <IconButton
+              icon="close"
+              label="Keep current day"
+              disabled={pending}
+              onClick={() => change('decline')}
+            />
           </>
         ) : null}
       </div>
@@ -159,26 +175,36 @@ function CommitmentRow({
             </label>
           ) : null}
           <label className="min-w-0 grow text-sm">
-            {mode === 'block' ? 'Blocker' : 'Reason'}{' '}
+            {mode === 'block' ? 'Blocker' : mode === 'resolve' ? 'Resolution' : 'Reason'}{' '}
             <input
               className={`${control} min-h-11 w-full`}
-              required={mode === 'request'}
+              required={mode !== 'block'}
               maxLength={1000}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
           </label>
           <div className="flex gap-2">
-            <button className={`${control} min-h-11`} disabled={pending}>
-              {mode === 'request'
-                ? 'Request'
-                : row.blocker && !reason.trim()
-                  ? 'Clear blocker'
-                  : 'Save'}
-            </button>
-            <button className={`${control} min-h-11`} type="button" onClick={() => setMode(null)}>
-              Cancel
-            </button>
+            <IconButton
+              icon={mode === 'request' ? 'calendar' : 'status'}
+              type="submit"
+              label={
+                mode === 'request'
+                  ? 'Request another day'
+                  : mode === 'resolve'
+                    ? 'Resolve blocker'
+                    : row.blocker && !reason.trim()
+                      ? 'Clear blocker'
+                      : 'Save blocker'
+              }
+              disabled={pending}
+            />
+            <IconButton
+              icon="close"
+              label="Cancel changes"
+              disabled={pending}
+              onClick={() => setMode(null)}
+            />
           </div>
         </form>
       ) : null}
@@ -210,11 +236,31 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
   const [error, setError] = useState('');
   const [selected, setSelected] = useState('');
   const [memberId, setMemberId] = useState('');
-  const [viewAll, setViewAll] = useState(false);
-  const [attention, setAttention] = useState<'all' | 'blocked' | 'no-plan' | 'requests'>('all');
+  const [attention, setAttention] = useState<
+    'all' | 'blocked' | 'no-plan' | 'requests' | 'overdue' | 'review'
+  >('all');
   const [layout, setLayout] = useState<'cards' | 'list' | null>(data.viewPreference ?? null);
   const [openedMember, setOpenedMember] = useState<string | null>(null);
+  const [showAttention, setShowAttention] = useState(false);
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('attention');
+  const [showAllCompletion, setShowAllCompletion] = useState(false);
+  const taskCount = (person: Data['people'][number], key: 'overdue' | 'reviewPending') =>
+    (person.managementTasks ?? []).filter((task) => task[key]).length;
+  const attentionCount = (person: Data['people'][number]) =>
+    person.blocked +
+    person.requests +
+    taskCount(person, 'overdue') +
+    taskCount(person, 'reviewPending') +
+    person.dueUncommitted.length +
+    Number(!person.total);
   const rankedAll = [...data.people].sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'attention')
+      return attentionCount(b) - attentionCount(a) || a.name.localeCompare(b.name);
+    if (sort === 'overdue')
+      return taskCount(b, 'overdue') - taskCount(a, 'overdue') || a.name.localeCompare(b.name);
+
     if (!a.total || !b.total)
       return Number(Boolean(b.total)) - Number(Boolean(a.total)) || a.name.localeCompare(b.name);
     return (
@@ -223,16 +269,31 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
       a.name.localeCompare(b.name)
     );
   });
-  const ranked = rankedAll.filter(
-    (person) =>
-      attention === 'all' ||
-      (attention === 'blocked'
-        ? person.blocked > 0
-        : attention === 'no-plan'
-          ? !person.total
-          : person.requests > 0),
-  );
-  const visibleMembers = viewAll ? ranked : ranked.slice(0, 10);
+  const ranked = rankedAll
+    .filter(
+      (person) =>
+        !search.trim() ||
+        [
+          person.name,
+          ...(person.managementTasks ?? []).map(
+            (task) => `${task.number} ${task.title} ${task.project}`,
+          ),
+        ].some((value) => value.toLowerCase().includes(search.trim().toLowerCase())),
+    )
+    .filter(
+      (person) =>
+        attention === 'all' ||
+        (attention === 'overdue'
+          ? taskCount(person, 'overdue') > 0
+          : attention === 'review'
+            ? taskCount(person, 'reviewPending') > 0
+            : attention === 'blocked'
+              ? person.blocked > 0
+              : attention === 'no-plan'
+                ? !person.total
+                : person.requests > 0),
+    );
+  const visibleMembers = sort === 'completion' && !showAllCompletion ? ranked.slice(0, 10) : ranked;
   const selectedMember = data.people.find((person) => person.id === openedMember);
   const total = data.people.reduce((n, p) => n + p.total, 0);
   const completed = data.people.reduce((n, p) => n + p.completed, 0);
@@ -322,7 +383,15 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
               ['all', `All members (${data.people.length})`],
               ['blocked', `Blocked (${blocked})`],
               ['no-plan', `No commitments (${noPlan})`],
-              ['requests', `Pending requests (${requests})`],
+              ['requests', `Requests (${requests})`],
+              [
+                'overdue',
+                `Overdue (${data.people.reduce((sum, person) => sum + taskCount(person, 'overdue'), 0)})`,
+              ],
+              [
+                'review',
+                `Review (${data.people.reduce((sum, person) => sum + taskCount(person, 'reviewPending'), 0)})`,
+              ],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -336,7 +405,6 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
               }
               onClick={() => {
                 setAttention(key);
-                setViewAll(false);
               }}
             >
               {label}
@@ -351,6 +419,65 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
           max={total}
           className="block h-1 w-full accent-[var(--color-status-ok)]"
         />
+      ) : null}
+      {!personal ? (
+        <section aria-label="Needs attention" className="space-y-2">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold">
+              Needs attention · {rankedAll.filter((person) => attentionCount(person) > 0).length}
+            </h3>
+            {rankedAll.filter((person) => attentionCount(person) > 0).length > 5 ? (
+              <IconButton
+                icon={showAttention ? 'previous' : 'queue'}
+                label={showAttention ? 'Show five attention items' : 'Show all attention items'}
+                aria-expanded={showAttention}
+                onClick={() => setShowAttention(!showAttention)}
+              />
+            ) : null}
+            <IconButton
+              icon="info"
+              label="Open a member to resolve blockers, assign work, change task priority or deadline, and review delivery. Counts can overlap when a task has several issues."
+            />
+          </div>
+          {rankedAll.filter((person) => attentionCount(person) > 0).length ? (
+            <ul className="divide-y divide-[var(--color-line)]">
+              {rankedAll
+                .filter((person) => attentionCount(person) > 0)
+                .slice(0, showAttention ? undefined : 5)
+                .map((person) => (
+                  <li key={person.id} className="flex items-center gap-3 py-2 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <b>{person.name}</b>
+                      <span className="ml-3 inline-flex flex-wrap gap-x-3 text-xs text-[var(--color-ink-muted)]">
+                        {taskCount(person, 'overdue') ? (
+                          <span className="text-[var(--color-status-alert)]">
+                            {taskCount(person, 'overdue')} overdue
+                          </span>
+                        ) : null}
+                        {person.blocked ? <span>{person.blocked} blocked</span> : null}
+                        {taskCount(person, 'reviewPending') ? (
+                          <span>{taskCount(person, 'reviewPending')} awaiting review</span>
+                        ) : null}
+                        {person.requests ? <span>{person.requests} requests</span> : null}
+                        {person.dueUncommitted.length ? (
+                          <span>{person.dueUncommitted.length} due, uncommitted</span>
+                        ) : null}
+                        {!person.total ? <span>No commitments</span> : null}
+                      </span>
+                    </span>
+                    <IconButton
+                      icon="open"
+                      label={`Manage ${person.name}'s work`}
+                      aria-haspopup="dialog"
+                      onClick={() => setOpenedMember(person.id)}
+                    />
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-[var(--color-ink-muted)]">Nothing needs attention.</p>
+          )}
+        </section>
       ) : null}
       {personal ? (
         <form
@@ -378,7 +505,13 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
         </form>
       ) : (
         <details className="text-sm">
-          <summary className="cursor-pointer font-medium">Assign for today</summary>
+          <summary
+            aria-label="Assign for today"
+            data-tooltip="Assign a task to a reporting member for today"
+            className="has-tooltip inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-[var(--radius-control)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-muted)]"
+          >
+            <Icon name="add" />
+          </summary>
           <div className="mt-3">
             <form
               className="flex flex-wrap items-center gap-2"
@@ -412,12 +545,12 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                 showAssignment={personal}
                 disabled={pending}
               />
-              <button
-                className={control}
-                disabled={pending || !selected || (!personal && !memberId)}
-              >
-                {personal ? 'Add to today' : 'Assign for today'}
-              </button>
+              <IconButton
+                icon="add"
+                type="submit"
+                label="Assign selected task for today"
+                disabled={pending || !selected || !memberId}
+              />
             </form>
           </div>
         </details>
@@ -425,12 +558,6 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
       {error && !selectedMember ? (
         <p role="alert" className="text-sm text-[var(--color-status-alert)]">
           {error}
-        </p>
-      ) : null}
-      {!personal ? (
-        <p className="text-xs text-[var(--color-ink-muted)]">
-          All active staff in your reporting scope. Task details follow your project and
-          private-folder access.
         </p>
       ) : null}
       {data.pendingEarlier?.length ? (
@@ -450,8 +577,9 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
               </p>
               {request.memberId !== data.actorId ? (
                 <div className="mt-2 flex gap-2">
-                  <button
-                    className={control}
+                  <IconButton
+                    icon="status"
+                    label="Accept new day"
                     disabled={
                       pending || !request.requestedDate || request.requestedDate <= data.workDate
                     }
@@ -464,11 +592,10 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                         }),
                       )
                     }
-                  >
-                    Accept new day
-                  </button>
-                  <button
-                    className={control}
+                  />
+                  <IconButton
+                    icon="close"
+                    label="Keep current day"
                     disabled={pending}
                     onClick={() =>
                       run(() =>
@@ -479,9 +606,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                         }),
                       )
                     }
-                  >
-                    Decline request
-                  </button>
+                  />
                 </div>
               ) : null}
             </div>
@@ -504,32 +629,50 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
         ))
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold">
-              {viewAll ? 'All team members' : 'Top 10 by commitment completion'}
-            </h3>
-            <button
-              className="has-tooltip text-sm text-[var(--color-ink-muted)]"
-              type="button"
-              aria-label="About completion ranking"
-              data-tooltip="Ranked by completed commitments divided by total commitments. Counts show the size of each plan. This is not an employee performance score."
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="mr-auto text-sm font-semibold">Members · {ranked.length}</h3>
+            <input
+              aria-label="Search members, projects or tasks"
+              placeholder="Search members or work"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="min-w-0 rounded-[var(--radius-control)] border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1 text-sm"
+            />
+            <SearchSelect
+              aria-label="Sort team members"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="rounded-[var(--radius-control)] border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1 text-sm"
             >
-              ⓘ
-            </button>
-            {ranked.length > 10 ? (
-              <Button
-                variant="secondary"
-                type="button"
-                onClick={() => setViewAll((value) => !value)}
-              >
-                {viewAll ? 'Show top 10' : `View all (${ranked.length})`}
-              </Button>
-            ) : (
-              <span className="ml-auto text-xs text-[var(--color-ink-muted)]">
-                All {ranked.length} members
-              </span>
-            )}
+              <option value="attention">Needs attention</option>
+              <option value="overdue">Overdue</option>
+              <option value="name">Name</option>
+              <option value="completion">Completion</option>
+            </SearchSelect>
+            <IconButton
+              icon="info"
+              label="All reporting members are included. Completion is completed commitments divided by the original daily total, including moved and removed entries. It is not an employee performance score. Task details follow your project and private-folder access."
+            />
           </div>
+          {sort === 'completion' && ranked.length > 10 ? (
+            <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
+              <span>
+                {showAllCompletion
+                  ? `All ${ranked.length} members`
+                  : 'Top 10 by commitment completion'}
+              </span>
+              <IconButton
+                icon={showAllCompletion ? 'previous' : 'queue'}
+                label={
+                  showAllCompletion
+                    ? 'Show top 10 by completion'
+                    : `View all ${ranked.length} members`
+                }
+                aria-expanded={showAllCompletion}
+                onClick={() => setShowAllCompletion((value) => !value)}
+              />
+            </div>
+          ) : null}
           <div role="group" aria-label="Member view" className="flex gap-1">
             <IconButton
               icon="grid"
@@ -560,12 +703,16 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
             <p className="text-sm text-[var(--color-ink-muted)]">No members match this filter.</p>
           ) : null}
           {layout === null ? (
-            <p className="text-sm text-[var(--color-ink-muted)]">
-              Choose Card view or List view. Your choice will be saved to your account.
-            </p>
+            <div className="flex items-center gap-2 text-sm text-[var(--color-ink-muted)]">
+              <span>Choose a view.</span>
+              <IconButton
+                icon="info"
+                label="Choose Card view or List view. Your choice will be saved to your account."
+              />
+            </div>
           ) : layout === 'cards' ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {visibleMembers.map((person, index) => (
+              {visibleMembers.map((person) => (
                 <Card
                   key={person.id}
                   className={openedMember === person.id ? 'ring-2 ring-[var(--color-action)]' : ''}
@@ -583,7 +730,9 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                       <Avatar name={person.name} size="small" />
                       <span className="min-w-0 flex-1 font-semibold">{person.name}</span>
                       <span className="text-xs text-[var(--color-ink-muted)]">
-                        {person.total ? `#${index + 1}` : '—'}
+                        {(person.managementTasks ?? []).filter((task) => task.overdue).length ? (
+                          <Icon name="alert" />
+                        ) : null}
                       </span>
                     </div>
                     <p className="mt-4 text-sm">
@@ -610,6 +759,8 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                     ) : null}
                     <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--color-ink-muted)]">
                       <span>{person.blocked} blocked</span>
+                      <span>{taskCount(person, 'overdue')} overdue</span>
+                      <span>{taskCount(person, 'reviewPending')} review</span>
                       <span>{person.requests} requests</span>
                       {person.recordedWork !== null && person.recordedWork !== undefined ? (
                         <span>
@@ -624,7 +775,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                         </span>
                       ) : null}
                     </div>
-                    <span className="mt-3 block text-xs font-medium">View day details →</span>
+                    <span className="mt-3 block text-xs font-medium">Manage work →</span>
                   </button>
                 </Card>
               ))}
@@ -636,7 +787,8 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                   <tr className="border-b border-[var(--color-line)] text-xs text-[var(--color-ink-muted)]">
                     <th className="py-3 pr-3">Member</th>
                     <th className="px-3 py-3">Completed</th>
-                    <th className="px-3 py-3">Completion</th>
+                    <th className="px-3 py-3">Overdue</th>
+                    <th className="px-3 py-3">Review</th>
                     {data.activityAvailable ? <th className="px-3 py-3">Recorded work</th> : null}
                     <th className="px-3 py-3">Blocked</th>
                     <th className="px-3 py-3">Requests</th>
@@ -644,7 +796,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleMembers.map((person, index) => (
+                  {visibleMembers.map((person) => (
                     <tr key={person.id} className="border-b border-[var(--color-line)]">
                       <td className="py-3 pr-3">
                         <button
@@ -656,10 +808,7 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                           }
                         >
                           <Avatar name={person.name} size="small" />
-                          <span>
-                            {person.total ? `${index + 1}. ` : ''}
-                            {person.name}
-                          </span>
+                          <span>{person.name}</span>
                         </button>
                       </td>
                       <td className="px-3 py-3">
@@ -667,11 +816,10 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                           ? `${person.completed} of ${person.total}`
                           : 'No commitments set'}
                       </td>
-                      <td className="px-3 py-3">
-                        {person.total
-                          ? `${Math.round((person.completed / person.total) * 100)}%`
-                          : '—'}
+                      <td className="px-3 py-3 text-[var(--color-status-alert)]">
+                        {taskCount(person, 'overdue') || '—'}
                       </td>
+                      <td className="px-3 py-3">{taskCount(person, 'reviewPending') || '—'}</td>
                       {data.activityAvailable ? (
                         <td className="px-3 py-3">
                           {person.recordedWork?.length ? (
@@ -680,7 +828,12 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                                 person.recordedWork.reduce((sum, item) => sum + item.minutes, 0),
                               )}
                               {person.recordedWork.some((item) => item.running) ? (
-                                <span className="block text-xs">Timer running</span>
+                                <span className="block max-w-48 text-xs">
+                                  {person.recordedWork
+                                    .filter((item) => item.running)
+                                    .map((item) => `${item.number} · ${item.title}`)
+                                    .join(', ')}
+                                </span>
                               ) : null}
                             </>
                           ) : (
@@ -727,9 +880,25 @@ export function TodayCommitments({ data, personal = false }: { data: Data; perso
                   </span>
                 ) : null}
               </div>
+              <div className="mb-3 flex flex-wrap gap-x-3 text-xs text-[var(--color-ink-muted)]">
+                <span>{selectedMember.commitments.filter((row) => row.movedTo).length} moved</span>
+                <span>
+                  {selectedMember.commitments.filter((row) => row.removed).length} removed
+                </span>
+                <span>
+                  {
+                    selectedMember.commitments.filter(
+                      (row) => !row.done && !row.movedTo && !row.removed,
+                    ).length
+                  }{' '}
+                  remaining
+                </span>
+              </div>
+              <MemberTaskControls person={selectedMember} data={data} run={run} pending={pending} />
               <MemberWork
                 person={selectedMember}
                 actorId={data.actorId}
+                canManage={data.canManage}
                 run={run}
                 pending={pending}
               />
@@ -745,12 +914,14 @@ function MemberWork({
   person,
   showHeading = true,
   actorId,
+  canManage,
   run,
   pending,
 }: {
   person: Data['people'][number];
   showHeading?: boolean;
   actorId: string;
+  canManage?: boolean;
   run: (work: () => Promise<{ error?: string }>) => void;
   pending: boolean;
 }) {
@@ -766,6 +937,7 @@ function MemberWork({
               (item) => item.kind === 'task' && item.itemId === row.taskId,
             )}
             own={person.id === actorId}
+            canManage={canManage}
             run={run}
             pending={pending}
           />
@@ -780,13 +952,12 @@ function MemberWork({
                 {t.number} · {t.title}
               </Link>
               {t.canCommit ? (
-                <button
-                  className={control}
+                <IconButton
+                  icon="add"
+                  label="Commit for today"
                   disabled={pending}
                   onClick={() => run(() => commitTodayAction(t.id, person.id))}
-                >
-                  Commit for today
-                </button>
+                />
               ) : (
                 <span className="text-xs text-[var(--color-ink-muted)]">
                   Commitment moved; task deadline unchanged
@@ -811,10 +982,10 @@ function MemberWork({
           aria-label="Additional recorded work"
         >
           <h3 className="text-sm font-semibold">Additional recorded work</h3>
-          <p className="text-xs text-[var(--color-ink-muted)]">
-            Timers and logged time for this day. This does not measure online presence or change
-            commitment completion.
-          </p>
+          <IconButton
+            icon="info"
+            label="Timers and logged time for this day. Recorded time does not measure online presence or change commitment completion."
+          />
           {person.recordedWork.filter(
             (item) =>
               item.kind !== 'task' || !person.commitments.some((row) => row.taskId === item.itemId),
@@ -847,7 +1018,8 @@ function MemberWork({
                       {item.running ? ' · Timer running' : ''}
                     </p>
                     <p className="text-xs text-[var(--color-ink-muted)]">
-                      Last recorded {formatTimestamp(item.lastRecordedAt)}
+                      {item.running ? 'Timer started' : 'Last recorded'}{' '}
+                      {formatTimestamp(item.lastRecordedAt)}
                     </p>
                   </li>
                 ))}

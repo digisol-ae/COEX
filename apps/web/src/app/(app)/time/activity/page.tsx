@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import Link from 'next/link';
 import { asUser, requirePermission } from '@/lib/session';
 import { listStaffUsers } from '@/modules/core/services/staff.service';
@@ -102,10 +103,7 @@ export default async function TeamActivityPage({
         ticketStatuses={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))}
       />
 
-      <details open className="mb-4 rounded border border-[var(--color-line)]">
-        <summary className="cursor-pointer px-3 py-3 text-sm font-medium marker:text-[var(--color-ink-subtle)]">
-          Summary
-        </summary>
+      <CollapsibleDetails title="Activity summary" className="mb-4">
         <p className="px-3 pb-2 text-xs text-[var(--color-ink-subtle)]">
           Latest timer or logged work across all dates. This records work, not online presence.
           Times use the office timezone.
@@ -156,7 +154,7 @@ export default async function TeamActivityPage({
             </tr>
           </tfoot>
         </Table>
-      </details>
+      </CollapsibleDetails>
 
       <p className="mb-2 text-xs text-[var(--color-ink-subtle)]">
         {rows.length} {rows.length === 1 ? 'row' : 'rows'}

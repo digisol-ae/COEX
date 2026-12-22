@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { SearchSelect } from '@/components/ui/search-select';
 import Link from 'next/link';
 import { clsx } from 'clsx';
@@ -153,12 +154,25 @@ export default async function OpportunitiesPage({
         }
       />
 
-      <div
-        className="coex-filters mb-3 flex flex-wrap items-center gap-1.5"
-        aria-label="Opportunity filters"
+      <CollapsibleDetails
+        title="Opportunity filters"
+        summary={[
+          status ? STATUS_LABEL[status] : 'All opportunities',
+          stages.find((stage) => stage.id === params.stage)?.name,
+          owners.find((owner) => owner.id === params.owner)?.name,
+          params.q,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        className="mb-3"
       >
-        {([undefined, ...OPPORTUNITY_STATUSES] as (OpportunitySummary['status'] | undefined)[]).map(
-          (option) => (
+        <div
+          className="coex-filters mb-3 flex flex-wrap items-center gap-1.5"
+          aria-label="Opportunity filters"
+        >
+          {(
+            [undefined, ...OPPORTUNITY_STATUSES] as (OpportunitySummary['status'] | undefined)[]
+          ).map((option) => (
             <FilterToggleLink
               key={option ?? 'all'}
               href={link({ status: option })}
@@ -182,50 +196,50 @@ export default async function OpportunitiesPage({
               {option ? STATUS_LABEL[option] : 'All'}
               <span className="font-semibold tabular-nums">({countFor(option)})</span>
             </FilterToggleLink>
-          ),
-        )}
+          ))}
 
-        <form action="/opportunities" className="coex-filters ml-auto flex flex-wrap gap-1.5">
-          {status ? <input type="hidden" name="status" value={status} /> : null}
-          <SearchSelect
-            name="stage"
-            defaultValue={params.stage ?? ''}
-            aria-label="Stage"
-            className={controlClass}
-          >
-            <option value="">Any stage</option>
-            {stages.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.name}
-              </option>
-            ))}
-          </SearchSelect>
-          {seesEveryone ? (
+          <form action="/opportunities" className="coex-filters ml-auto flex flex-wrap gap-1.5">
+            {status ? <input type="hidden" name="status" value={status} /> : null}
             <SearchSelect
-              searchable
-              name="owner"
-              defaultValue={params.owner ?? ''}
-              aria-label="Owner"
+              name="stage"
+              defaultValue={params.stage ?? ''}
+              aria-label="Stage"
               className={controlClass}
             >
-              <option value="">Any owner</option>
-              {owners.map((owner) => (
-                <option key={owner.id} value={owner.id}>
-                  {owner.name}
+              <option value="">Any stage</option>
+              {stages.map((stage) => (
+                <option key={stage.id} value={stage.id}>
+                  {stage.name}
                 </option>
               ))}
             </SearchSelect>
-          ) : null}
-          <input
-            name="q"
-            defaultValue={params.q ?? ''}
-            placeholder="Search opportunities"
-            aria-label="Search opportunities"
-            className={clsx(controlClass, 'px-3')}
-          />
-          <IconButton type="submit" icon="preview" label="Apply filters" />
-        </form>
-      </div>
+            {seesEveryone ? (
+              <SearchSelect
+                searchable
+                name="owner"
+                defaultValue={params.owner ?? ''}
+                aria-label="Owner"
+                className={controlClass}
+              >
+                <option value="">Any owner</option>
+                {owners.map((owner) => (
+                  <option key={owner.id} value={owner.id}>
+                    {owner.name}
+                  </option>
+                ))}
+              </SearchSelect>
+            ) : null}
+            <input
+              name="q"
+              defaultValue={params.q ?? ''}
+              placeholder="Search opportunities"
+              aria-label="Search opportunities"
+              className={clsx(controlClass, 'px-3')}
+            />
+            <IconButton type="submit" icon="preview" label="Apply filters" />
+          </form>
+        </div>
+      </CollapsibleDetails>
 
       {totals.length > 0 ? (
         <p className="mb-3 text-sm text-[var(--color-ink-muted)]">

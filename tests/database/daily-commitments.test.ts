@@ -13,6 +13,7 @@ import { EmailSettingsModel } from '@coex/shared/core/models/email-settings.mode
 import { EmailOutboxModel } from '@coex/shared/core/models/email-outbox.model';
 import { officeDate, nextOfficeDate, officeInstant } from '@coex/shared/tasks/office-day';
 import {
+  manageTeamTask,
   addCommitment,
   assignSelfAndCommit,
   changeCommitment,
@@ -365,6 +366,7 @@ it('shows current-day running timers and never treats yesterday’s entries as t
     { _id: leader },
     { $set: { permissionGrants: ['timesheet.read.all'] } },
   );
+  const startedAt = new Date(Date.now() - 10 * 60_000);
   const yesterday = new Date(officeDate());
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   await TimeEntryModel.create([
@@ -375,7 +377,7 @@ it('shows current-day running timers and never treats yesterday’s entries as t
       workDate: startOfDay(new Date(officeDate())),
       source: 'timer',
       running: true,
-      startedAt: new Date(Date.now() - 10 * 60_000),
+      startedAt,
     },
     { tenantId, userId: member, taskId, workDate: startOfDay(yesterday), minutes: 999 },
   ]);
@@ -383,7 +385,7 @@ it('shows current-day running timers and never treats yesterday’s entries as t
     (p) => p.id === String(member),
   )!.recordedWork!;
   expect(work).toHaveLength(1);
-  expect(work[0]).toMatchObject({ running: true });
+  expect(work[0]).toMatchObject({ running: true, lastRecordedAt: startedAt.toISOString() });
   expect(work[0].minutes).toBeLessThan(12);
 });
 
@@ -491,4 +493,143 @@ it('adopts focus-only tasks and reports projects and unassigned selections for m
   expect((await TaskModel.findById(taskId))!.assigneeIds.map(String)).not.toContain(String(leader));
   expect(await StaffNotificationModel.countDocuments()).toBe(0);
   expect(await EmailOutboxModel.countDocuments()).toBe(0);
+});
+
+it('exposes scoped overdue and review work even without daily commitments', async () => {
+  await TaskModel.updateOne(
+    { _id: taskId },
+    {
+      $set: {
+        endAt: officeInstant('2020-01-01', 17, 0, 0),
+        review: {
+          reviewerId: leader,
+          requestedBy: member,
+          requestId: 'review-1',
+          requestedAt: new Date(),
+          reviewedAt: null,
+        },
+      },
+    },
+  );
+  const data = await as(leader, () => loadDailyCommitments());
+  const row = data.people.find((person) => person.id === String(member))!;
+  expect(row.total).toBe(0);
+  expect(row.managementTasks).toEqual([
+    expect.objectContaining({
+      id: String(taskId),
+      overdue: true,
+      reviewPending: true,
+      canReview: true,
+    }),
+  ]);
+  await TaskModel.updateOne({ _id: taskId }, { $set: { 'review.reviewedAt': new Date() } });
+  expect(
+    (await as(leader, () => loadDailyCommitments())).people[0].managementTasks[0].reviewPending,
+  ).toBe(false);
+});
+
+it('limits drawer edits to reporting members and preserves other assignees and commitment history', async () => {
+  await as(leader, () => addCommitment(String(taskId), String(member)));
+  const input = {
+    taskId: String(taskId),
+    memberId: String(member),
+    priority: 'high' as const,
+    endAt: null,
+  };
+  await expect(as(outsider, () => manageTeamTask(input))).rejects.toThrow('reporting scope');
+  await expect(
+    as(leader, () => manageTeamTask({ ...input, replacementId: String(outsider) })),
+  ).rejects.toThrow('reporting scope');
+  await as(leader, () => manageTeamTask({ ...input, replacementId: String(empty) }));
+  const task = await TaskModel.findById(taskId).lean();
+  expect(task!.assigneeIds.map(String)).toEqual([String(empty)]);
+  expect(task!.priority).toBe('high');
+  expect(await DailyCommitmentModel.countDocuments({ userId: member, taskId })).toBe(1);
+  await expect(as(leader, () => manageTeamTask(input))).rejects.toThrow('assignment changed');
+});
+
+it('rejects management edits after permission or private project access changes', async () => {
+  const input = {
+    taskId: String(taskId),
+    memberId: String(member),
+    priority: 'urgent' as const,
+    endAt: null,
+  };
+  await UserModel.updateOne({ _id: leader }, { $set: { permissionDenials: ['task.manage'] } });
+  await expect(as(leader, () => manageTeamTask(input))).rejects.toThrow('management access');
+  await UserModel.updateOne({ _id: leader }, { $set: { permissionDenials: [] } });
+  await SpaceModel.updateOne({ _id: spaceId }, { $set: { memberIds: [member] } });
+  // Use the same private-space fields as the application's assignment service.
+  const data = await as(leader, () => loadDailyCommitments());
+  expect(data.people.every((person) => person.managementTasks.length === 0)).toBe(true);
+  await expect(as(leader, () => manageTeamTask(input))).rejects.toThrow('assignment changed');
+});
+
+it('lets only the scoped leader resolve a current blocker with a retained resolution note', async () => {
+  await as(member, () => addCommitment(String(taskId), String(member)));
+  const row = await DailyCommitmentModel.findOne({ userId: member, taskId });
+  await as(member, () =>
+    changeCommitment({
+      id: String(row!._id),
+      revision: 0,
+      action: 'block',
+      reason: 'API access missing',
+    }),
+  );
+  const input = {
+    id: String(row!._id),
+    revision: 1,
+    action: 'resolve' as const,
+    reason: 'Access supplied',
+  };
+  await expect(as(outsider, () => changeCommitment(input))).rejects.toThrow('no longer available');
+  await expect(as(member, () => changeCommitment(input))).rejects.toThrow('cannot change');
+  await expect(as(leader, () => changeCommitment({ ...input, reason: '' }))).rejects.toThrow(
+    'resolution note',
+  );
+  await as(leader, () => changeCommitment(input));
+  const saved = await DailyCommitmentModel.findById(row!._id).lean();
+  expect(saved!.blocker).toBe('');
+  expect(saved!.history.at(-1)).toMatchObject({
+    action: 'resolve',
+    actorId: leader,
+    detail: 'Blocker: API access missing · Access supplied',
+  });
+  expect(saved!.completedAt).toBeNull();
+  await expect(as(leader, () => changeCommitment(input))).rejects.toThrow('no longer open');
+});
+
+it('rejects impossible deadlines without changing the task', async () => {
+  await expect(
+    as(leader, () =>
+      manageTeamTask({
+        taskId: String(taskId),
+        memberId: String(member),
+        priority: 'urgent',
+        endAt: '2026-02-31T12:00',
+      }),
+    ),
+  ).rejects.toThrow('valid deadline');
+  expect((await TaskModel.findById(taskId))!.priority).not.toBe('urgent');
+});
+
+it('keeps delegated subtask ownership intact when drawer reassignment is refused', async () => {
+  await TaskModel.updateOne(
+    { _id: taskId },
+    { $set: { assigneeIds: [empty], subtasks: [{ title: 'Delegated step', assigneeId: member }] } },
+  );
+  await expect(
+    as(leader, () =>
+      manageTeamTask({
+        taskId: String(taskId),
+        memberId: String(member),
+        replacementId: String(empty),
+        priority: 'normal',
+        endAt: null,
+      }),
+    ),
+  ).rejects.toThrow('delegated subtasks');
+  const task = await TaskModel.findById(taskId).lean();
+  expect(task!.assigneeIds.map(String)).toEqual([String(empty)]);
+  expect(String(task!.subtasks[0].assigneeId)).toBe(String(member));
 });

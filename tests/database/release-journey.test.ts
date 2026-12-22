@@ -13,6 +13,7 @@ import {
   MAJOR_RELEASE,
   TEAM_TODAY_RELEASE,
   COMPACT_WORK_RELEASE,
+  TEAM_CONTROLS_RELEASE,
 } from '@/modules/core/release-notes';
 const tenantId = new Types.ObjectId(),
   otherTenant = new Types.ObjectId(),
@@ -86,11 +87,12 @@ it('includes the platform major announcement alongside tenant-authored notes wit
   });
   const notes = await within(getPublishedReleases);
   expect(notes.releases.map((note) => note.id)).toEqual([
+    TEAM_CONTROLS_RELEASE.id,
     COMPACT_WORK_RELEASE.id,
     TEAM_TODAY_RELEASE.id,
     MAJOR_RELEASE.id,
     'custom',
   ]);
-  expect(notes.latestId).toBe(COMPACT_WORK_RELEASE.id);
+  expect(notes.latestId).toBe(TEAM_CONTROLS_RELEASE.id);
   expect((await ReleaseContentModel.findOne({ tenantId }))?.version).toBe(1);
 });

@@ -1,3 +1,7 @@
+## Compact action controls — owner instruction, 6 December 2026
+
+Use shared IconButton/IconLink for compact actions. Keep longer explanations and guides in keyboard-accessible tooltips. Reuse the application's standard icons and semantic color tokens consistently for the same action across screens; do not invent page-specific icon/color meanings. Retain visible field labels, concise status text and accessible names.
+
 ## Guided Walkthrough instructions — owner decision, 30 November 2026
 
 Before implementing or changing guided walkthroughs, read `docs/product/guided-walkthrough/GUIDED-WALKTHROUGH-WORKTELLO.md`. It is the Worktello instruction document: separate module walkthroughs, contextual target-adjacent bubbles, role/access eligibility, persistent Skip/completion, account-menu Guided Walkthroughs replay, central content editing/publishing, workspace enable/disable, and voluntary replay of major content updates. Payroll is first and is limited to HR, Approver and Accounts users; My Pay-only users are excluded. These are agreed requirements, not an implementation-status claim.
@@ -29,9 +33,9 @@ HR and approvers may be any authorized members. Use generic role labels and expl
 Keep entries specific, brief and informative: describe the user-facing change and its action.
 The Payroll release must not automatically open the What’s New popup for any user.
 
-## Required local working location — owner instruction
+## Required local working location — owner instruction, updated 6 December 2026
 
-All Worktello development must stay in `/Volumes/sd-mac/Developer/DigiSol/worktello`.
+All Worktello development must stay in `/Volumes/DigiSol/Developer/DigiSol-apps/worktello`.
 The independent website repository is `website/` inside that folder. Do not create sibling
 or home-folder checkouts or new worktrees without an explicit owner instruction.
 `.local-development/` holds private recovery copies, not active development.
