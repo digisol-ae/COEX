@@ -76,7 +76,7 @@ export async function todayRecordedWork(
         )
       : Math.max(0, entry.minutes ?? 0);
     const at = entry.running
-      ? new Date(now)
+      ? (entry.startedAt ?? entry.createdAt)
       : (entry.endedAt ?? entry.startedAt ?? entry.updatedAt ?? entry.createdAt);
     items.set(key, {
       kind,

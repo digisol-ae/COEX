@@ -68,7 +68,10 @@ export function GlobalTooltip() {
   const current = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    let observer: MutationObserver | null = null;
     const restore = () => {
+      observer?.disconnect();
+      observer = null;
       const el = current.current;
       if (el && el.dataset.tipTitle !== undefined) {
         el.setAttribute('title', el.dataset.tipTitle);
@@ -91,9 +94,19 @@ export function GlobalTooltip() {
         found.el.dataset.tipTitle = found.el.getAttribute('title') ?? '';
         found.el.removeAttribute('title');
       }
+      // A focused toggle can change its label without another hover/focus event.
+      observer = new MutationObserver(() => {
+        const text = tipFor(found.el)?.text;
+        if (text) setAnchor((value) => (value ? { ...value, text } : value));
+      });
+      observer.observe(found.el, {
+        attributes: true,
+        attributeFilter: ['data-tooltip', 'aria-label', 'title'],
+      });
       timer.current = setTimeout(() => {
         const r = found.el.getBoundingClientRect();
-        setAnchor({ text: found.text, left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+        const text = tipFor(found.el)?.text ?? found.text;
+        setAnchor({ text, left: r.left, right: r.right, top: r.top, bottom: r.bottom });
       }, 350);
     };
     const over = (e: PointerEvent) => (e.pointerType === 'touch' ? undefined : show(e.target));

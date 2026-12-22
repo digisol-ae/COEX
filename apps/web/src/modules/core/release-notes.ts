@@ -72,7 +72,24 @@ export const COMPACT_WORK_RELEASE: ReleaseNote = {
   ],
 };
 
+export const TEAM_CONTROLS_RELEASE: ReleaseNote = {
+  id: '2026-12-22-team-controls',
+  date: '22-12-2026',
+  title: 'Clearer team follow-up and compact controls',
+  sections: [
+    {
+      heading: 'What changed',
+      items: [
+        'Today highlights members needing attention. Search the full reporting team or sort by commitment completion for the top 10 and View all.',
+        'Open a member drawer to manage task priority, deadlines and assignments, review completed work or resolve a blocker with a note.',
+        'Compact action icons and collapsible filters and details create more room for work across Worktello. Your card or list choice stays saved.',
+      ],
+    },
+  ],
+};
+
 export const RELEASE_NOTES: ReleaseNote[] = [
+  TEAM_CONTROLS_RELEASE,
   COMPACT_WORK_RELEASE,
   TEAM_TODAY_RELEASE,
   {

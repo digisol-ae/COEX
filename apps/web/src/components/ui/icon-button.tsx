@@ -46,7 +46,8 @@ export type IconName =
   | 'calendar'
   | 'filter'
   | 'inbox'
-  | 'search';
+  | 'search'
+  | 'info';
 
 const PATHS: Record<Exclude<IconName, 'clockAdd' | 'share'>, ReactNode> = {
   grid: (
@@ -172,6 +173,12 @@ const PATHS: Record<Exclude<IconName, 'clockAdd' | 'share'>, ReactNode> = {
     <>
       <path d="M2.5 3.5h11l1 7v2h-13v-2z" />
       <path d="M2.8 9h3l.8 1.5h2.8l.8-1.5h3" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 7v4M8 4.5h.01" />
     </>
   ),
   search: (

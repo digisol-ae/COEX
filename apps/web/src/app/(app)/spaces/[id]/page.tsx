@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { ledProjectIds } from '@/modules/tasks/services/team-scope.service';
 import { listArchivedFolders } from '@/modules/tasks/services/folder-archive.service';
 import { ArchivedFolders } from '../archived-folders';
@@ -122,7 +123,13 @@ export default async function SpacePage({
               ) : null}
             </span>
           }
-          description={space.description ?? undefined}
+          description={
+            space.description ? (
+              <CollapsibleDetails title="Project description">
+                {space.description}
+              </CollapsibleDetails>
+            ) : undefined
+          }
           action={
             <div className="w-48">
               <Progress

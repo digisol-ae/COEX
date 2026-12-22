@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { displayDate } from '@coex/shared/crm/display-date';
 import { LiveRefresh } from '@/components/ui/live-refresh';
 import Link from 'next/link';
@@ -142,65 +143,77 @@ export default async function ContractsPage({
         }
       />
 
-      <div
-        className="coex-filters mb-3 flex flex-wrap items-center gap-1.5"
-        aria-label="Service model filters"
+      <CollapsibleDetails
+        title="Contract filters"
+        summary={[
+          FILTERS.find((item) => item.id === filter)?.label,
+          query.model,
+          customers.find((item) => item.id === query.customer)?.name,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        className="mb-3"
       >
-        {[
-          ['', 'All services'],
-          ['contractual', 'Contractual'],
-          ['subscription', 'Subscriptions'],
-        ].map(([model, label]) => (
-          <FilterToggleLink
-            key={model}
-            label={label}
-            active={query.model === model || (!query.model && !model)}
-            icon={
-              <Icon name={!model ? 'filter' : model === 'subscription' ? 'calendar' : 'status'} />
-            }
-            href={`/contracts?${new URLSearchParams({ ...(query.customer ? { customer: query.customer } : {}), ...(model ? { model } : {}), filter })}`}
-          >
-            {label}
-          </FilterToggleLink>
-        ))}
-        {query.customer ? (
-          <FilterToggleLink
-            href="/contracts"
-            label="Show contracts for all clients"
-            active={false}
-            icon={<Icon name="customer" />}
-          >
-            All clients
-          </FilterToggleLink>
-        ) : null}
-      </div>
-      <div
-        className="coex-filters mb-3 flex flex-wrap gap-1.5"
-        aria-label="Contract expiry filters"
-      >
-        {FILTERS.map((option) => {
-          const selected = filter === option.id;
-
-          return (
+        <div
+          className="coex-filters mb-3 flex flex-wrap items-center gap-1.5"
+          aria-label="Service model filters"
+        >
+          {[
+            ['', 'All services'],
+            ['contractual', 'Contractual'],
+            ['subscription', 'Subscriptions'],
+          ].map(([model, label]) => (
             <FilterToggleLink
-              key={option.id}
-              href={`/contracts?${new URLSearchParams({ filter: option.id, ...(query.customer ? { customer: query.customer } : {}), ...(query.model ? { model: query.model } : {}) })}`}
-              title={option.hint}
-              label={`${option.label}: ${option.hint}`}
-              active={selected}
-              tone={option.id === 'expired' ? 'danger' : 'default'}
+              key={model}
+              label={label}
+              active={query.model === model || (!query.model && !model)}
               icon={
-                <Icon
-                  name={option.id === 'all' ? 'filter' : option.id === 'due' ? 'alert' : 'clock'}
-                />
+                <Icon name={!model ? 'filter' : model === 'subscription' ? 'calendar' : 'status'} />
               }
+              href={`/contracts?${new URLSearchParams({ ...(query.customer ? { customer: query.customer } : {}), ...(model ? { model } : {}), filter })}`}
             >
-              {option.label}
-              <span className="font-semibold tabular-nums">({countFor(option.id)})</span>
+              {label}
             </FilterToggleLink>
-          );
-        })}
-      </div>
+          ))}
+          {query.customer ? (
+            <FilterToggleLink
+              href="/contracts"
+              label="Show contracts for all clients"
+              active={false}
+              icon={<Icon name="customer" />}
+            >
+              All clients
+            </FilterToggleLink>
+          ) : null}
+        </div>
+        <div
+          className="coex-filters mb-3 flex flex-wrap gap-1.5"
+          aria-label="Contract expiry filters"
+        >
+          {FILTERS.map((option) => {
+            const selected = filter === option.id;
+
+            return (
+              <FilterToggleLink
+                key={option.id}
+                href={`/contracts?${new URLSearchParams({ filter: option.id, ...(query.customer ? { customer: query.customer } : {}), ...(query.model ? { model: query.model } : {}) })}`}
+                title={option.hint}
+                label={`${option.label}: ${option.hint}`}
+                active={selected}
+                tone={option.id === 'expired' ? 'danger' : 'default'}
+                icon={
+                  <Icon
+                    name={option.id === 'all' ? 'filter' : option.id === 'due' ? 'alert' : 'clock'}
+                  />
+                }
+              >
+                {option.label}
+                <span className="font-semibold tabular-nums">({countFor(option.id)})</span>
+              </FilterToggleLink>
+            );
+          })}
+        </div>
+      </CollapsibleDetails>
 
       <Card>
         {contracts.length === 0 ? (

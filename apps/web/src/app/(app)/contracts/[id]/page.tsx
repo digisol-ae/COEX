@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { displayDate } from '@coex/shared/crm/display-date';
 import Link from 'next/link';
 import { LiveRefresh } from '@/components/ui/live-refresh';
@@ -90,39 +91,41 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
       <div className="space-y-3">
         <Card className="!bg-transparent !shadow-none">
           <CardSection>
-            <FactRow>
-              <FactBadge icon="money" label="Amount per billing period">
-                {contract.currency} {fromMinorUnits(contract.valueMinorUnits)}
-              </FactBadge>
-              <FactBadge icon="receipt" label="Zoho Books reference">
-                {contract.zohoReference ?? 'No Zoho reference'}
-              </FactBadge>
-              {contract.documentUrl ? (
-                <FactBadge icon="file" label="Contract document" href={contract.documentUrl}>
-                  Open in Microsoft 365
+            <CollapsibleDetails title="Contract details">
+              <FactRow>
+                <FactBadge icon="money" label="Amount per billing period">
+                  {contract.currency} {fromMinorUnits(contract.valueMinorUnits)}
                 </FactBadge>
-              ) : (
-                <FactBadge icon="file" label="Contract document">
-                  No document linked
+                <FactBadge icon="receipt" label="Zoho Books reference">
+                  {contract.zohoReference ?? 'No Zoho reference'}
                 </FactBadge>
-              )}
-              {usedMinutes !== null ? (
-                <FactBadge
-                  icon="clock"
-                  label={`Support hours this billing period${
-                    current
-                      ? ` (${displayDate(current.startDate)} to ${displayDate(current.endDate)})`
-                      : ''
-                  }`}
-                  tone={usedMinutes > includedMinutes ? 'warn' : undefined}
-                >
-                  {formatMinutes(usedMinutes)} of {formatMinutes(includedMinutes)} support hours
-                </FactBadge>
+                {contract.documentUrl ? (
+                  <FactBadge icon="file" label="Contract document" href={contract.documentUrl}>
+                    Open in Microsoft 365
+                  </FactBadge>
+                ) : (
+                  <FactBadge icon="file" label="Contract document">
+                    No document linked
+                  </FactBadge>
+                )}
+                {usedMinutes !== null ? (
+                  <FactBadge
+                    icon="clock"
+                    label={`Support hours this billing period${
+                      current
+                        ? ` (${displayDate(current.startDate)} to ${displayDate(current.endDate)})`
+                        : ''
+                    }`}
+                    tone={usedMinutes > includedMinutes ? 'warn' : undefined}
+                  >
+                    {formatMinutes(usedMinutes)} of {formatMinutes(includedMinutes)} support hours
+                  </FactBadge>
+                ) : null}
+              </FactRow>
+              {contract.notes ? (
+                <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{contract.notes}</p>
               ) : null}
-            </FactRow>
-            {contract.notes ? (
-              <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{contract.notes}</p>
-            ) : null}
+            </CollapsibleDetails>
             {usedMinutes !== null && usedMinutes > includedMinutes ? (
               <div className="mt-2">
                 <Notice tone="warn">

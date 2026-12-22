@@ -12,6 +12,7 @@ import {
   RELEASE_NOTES,
   TEAM_TODAY_RELEASE,
   COMPACT_WORK_RELEASE,
+  TEAM_CONTROLS_RELEASE,
 } from '@/modules/core/release-notes';
 const context = {
   tenantId: new Types.ObjectId(),
@@ -70,9 +71,9 @@ it('adds the new manual-only release to existing tenant content without resettin
     entries: [{ draft, published: draft, revision: 'custom-revision' }],
   });
   const state = await runWithContext(context, getReleaseContent);
-  expect(state.entries[0].published).toEqual(COMPACT_WORK_RELEASE);
+  expect(state.entries[0].published).toEqual(TEAM_CONTROLS_RELEASE);
   expect((await runWithContext(context, getPublishedReleases)).releases[0]).toEqual(
-    COMPACT_WORK_RELEASE,
+    TEAM_CONTROLS_RELEASE,
   );
   expect(state.entries.find((entry) => entry.draft.id === draft.id)!.revision).toBe(
     'custom-revision',
@@ -86,14 +87,14 @@ it('preserves explicitly unpublished release topics instead of re-injecting them
   await ReleaseContentModel.create({
     tenantId: context.tenantId,
     version: 2,
-    entries: [TEAM_TODAY_RELEASE, COMPACT_WORK_RELEASE].map((note) => ({
+    entries: [TEAM_CONTROLS_RELEASE, TEAM_TODAY_RELEASE, COMPACT_WORK_RELEASE].map((note) => ({
       draft: note,
       published: null,
       revision: 'managed',
     })),
   });
   const state = await runWithContext(context, getReleaseContent);
-  expect(state.entries).toHaveLength(2);
+  expect(state.entries).toHaveLength(3);
   expect(
     state.entries.every((entry) => entry.published === null && entry.revision === 'managed'),
   ).toBe(true);

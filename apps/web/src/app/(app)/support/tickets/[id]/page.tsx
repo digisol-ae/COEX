@@ -16,7 +16,7 @@ import { getMyProfile } from '@/modules/core/services/user.service';
 import { renderSignature } from '@coex/shared/tickets/email-text';
 import { listSpaces } from '@/modules/tasks/services/space.service';
 import { CHANNEL_LABELS } from '@/modules/tickets/labels';
-import { Card, CardSection, Notice, PageHeader } from '@/components/ui';
+import { Card, CardSection, Notice } from '@/components/ui';
 import { contractNoticeFor } from '@/modules/crm/services/contract.service';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { TicketHistory } from './ticket-history';
@@ -32,6 +32,7 @@ import { Conversation } from './conversation';
 import { ReplyBox } from './reply-box';
 import { TicketBar } from './properties';
 import { MarkTicketRead } from './mark-read';
+import { TicketDetails } from './ticket-details';
 
 export default async function TicketPage({
   params,
@@ -100,79 +101,136 @@ export default async function TicketPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Breadcrumb
-        trail={[
-          { label: 'Support', href: '/support/tickets' },
-          { label: ticket.queueName, href: `/support/tickets?queue=${ticket.queueId}` },
-          { label: ticket.number },
-        ]}
-      />
-
-      <div className="mt-2 [&>div]:mb-2">
-        <PageHeader
-          title={ticket.subject}
-          description={
-            <>
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span>
-                  Created by:{' '}
-                  {ticket.requesterEmail ??
-                    ticket.messages.find(
-                      (message) => message.direction === 'inbound' && message.channel !== 'system',
-                    )?.authorName ??
-                    ticket.requester ??
-                    ticket.contactName ??
-                    'Unknown'}
-                </span>
-                <span>
-                  {CHANNEL_LABELS[ticket.channel] ?? ticket.channel} ·{' '}
-                  {formatDateTime(ticket.createdAt)}
-                </span>
+      <TicketDetails
+        breadcrumb={
+          <Breadcrumb
+            trail={[
+              { label: 'Support', href: '/support/tickets' },
+              { label: ticket.queueName, href: `/support/tickets?queue=${ticket.queueId}` },
+            ]}
+          />
+        }
+        title={ticket.subject}
+        clientName={ticket.organisationName ?? 'No client assigned'}
+        createdAt={formatDateTime(ticket.createdAt)}
+        description={
+          <>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span>
+                Created by:{' '}
+                {ticket.requesterEmail ??
+                  ticket.messages.find(
+                    (message) => message.direction === 'inbound' && message.channel !== 'system',
+                  )?.authorName ??
+                  ticket.requester ??
+                  ticket.contactName ??
+                  'Unknown'}
               </span>
-              <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span>
-                  {ticket.organisationName
-                    ? `${ticket.organisationName}${ticket.contactName ? ` · ${ticket.contactName}` : ''}`
-                    : 'No client on this support request yet'}
-                </span>
-                {canEditCustomer ? (
-                  <TicketCustomer
-                    id={id}
-                    organisationId={ticket.organisationId}
-                    contactId={ticket.contactId}
-                    customers={customers
-                      .filter((c) => c.status === 'active')
-                      .map((c) => ({ id: c.id, name: c.name }))}
+              <span>
+                {CHANNEL_LABELS[ticket.channel] ?? ticket.channel} ·{' '}
+                {formatDateTime(ticket.createdAt)}
+              </span>
+            </span>
+            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <span>
+                {ticket.organisationName
+                  ? `${ticket.organisationName}${ticket.contactName ? ` · ${ticket.contactName}` : ''}`
+                  : 'No client on this support request yet'}
+              </span>
+              {canEditCustomer ? (
+                <TicketCustomer
+                  id={id}
+                  organisationId={ticket.organisationId}
+                  contactId={ticket.contactId}
+                  customers={customers
+                    .filter((c) => c.status === 'active')
+                    .map((c) => ({ id: c.id, name: c.name }))}
+                />
+              ) : null}
+              <SlaChip
+                label="First reply"
+                state={ticket.firstResponseState}
+                dueAt={ticket.firstResponseDueAt}
+              />
+              <SlaChip
+                label="Resolution"
+                state={ticket.resolutionState}
+                dueAt={ticket.resolutionDueAt}
+              />
+              <TicketHistory
+                messages={ticket.messages.filter((message) => message.channel === 'system')}
+              />
+            </span>
+          </>
+        }
+        action={
+          <div className="flex flex-col items-end gap-1">
+            <span className="font-mono text-[11px] text-[var(--color-ink-subtle)]">
+              {ticket.number}
+            </span>
+            <LiveRefresh />
+            <MarkTicketRead ticketId={ticket.id} unread={ticket.unread} />
+          </div>
+        }
+      >
+        <div className="mt-2">
+          <TicketBar
+            ticket={{
+              id: ticket.id,
+              status: ticket.status,
+              priority: ticket.priority,
+              queueId: ticket.queueId,
+              assigneeId: ticket.assigneeId,
+              escalatedTaskId: ticket.escalatedTaskId,
+              escalatedTaskNumber: ticket.escalatedTaskNumber,
+              linkedTickets: ticket.linkedTickets,
+              isOpen: ticket.isOpen,
+              isMerged: Boolean(ticket.mergedIntoId),
+              firstRespondedAt: ticket.firstRespondedAt,
+              resolvedAt: ticket.resolvedAt,
+            }}
+            queues={queues.map((queue) => ({ id: queue.id, name: queue.name }))}
+            users={users.map((user) => ({ id: user.id, name: user.name }))}
+            spaces={spaces.map((space) => ({ id: space.id, name: space.name }))}
+            canManage={canManage}
+            timer={
+              actor.permissions.includes('task.read.own') ? (
+                <>
+                  <TicketTimerButton
+                    compact
+                    ticketId={ticket.id}
+                    running={timerRunning}
+                    startedAt={timerRunning ? runningTimer.startedAt.toISOString() : null}
                   />
-                ) : null}
-                <SlaChip
-                  label="First reply"
-                  state={ticket.firstResponseState}
-                  dueAt={ticket.firstResponseDueAt}
-                />
-                <SlaChip
-                  label="Resolution"
-                  state={ticket.resolutionState}
-                  dueAt={ticket.resolutionDueAt}
-                />
-                <TicketHistory
-                  messages={ticket.messages.filter((message) => message.channel === 'system')}
-                />
-              </span>
-            </>
-          }
-          action={
-            <div className="flex flex-col items-end gap-1">
-              <span className="font-mono text-[11px] text-[var(--color-ink-subtle)]">
-                {ticket.number}
-              </span>
-              <LiveRefresh />
-              <MarkTicketRead ticketId={ticket.id} unread={ticket.unread} />
-            </div>
-          }
-        />
-      </div>
-
+                  <TicketAddTime compact ticketId={ticket.id} />
+                </>
+              ) : null
+            }
+            loggedLabel={
+              timeByPerson.length > 0
+                ? `${formatMinutes(timeByPerson.reduce((sum, person) => sum + person.minutes, 0))} logged`
+                : null
+            }
+            timeEntries={
+              <TimeEntriesByPerson
+                alwaysExpanded
+                people={timeByPerson.map((person) => ({
+                  userId: person.userId,
+                  name: person.name,
+                  minutes: person.minutes,
+                  entries: person.entries.map((entry) => ({
+                    id: entry.id,
+                    day: toDateKey(entry.workDate),
+                    minutes: entry.minutes,
+                    note: entry.note,
+                    running: entry.running,
+                  })),
+                }))}
+              />
+            }
+          />
+        </div>
+      </TicketDetails>
       {contractNotice ? (
         <div className="mt-2">
           <Notice tone={contractNotice.state === 'none' ? 'info' : 'warn'}>
@@ -203,62 +261,6 @@ export default async function TicketPage({
       ) : null}
 
       <div className="mt-2 space-y-3">
-        <TicketBar
-          ticket={{
-            id: ticket.id,
-            status: ticket.status,
-            priority: ticket.priority,
-            queueId: ticket.queueId,
-            assigneeId: ticket.assigneeId,
-            escalatedTaskId: ticket.escalatedTaskId,
-            escalatedTaskNumber: ticket.escalatedTaskNumber,
-            linkedTickets: ticket.linkedTickets,
-            isOpen: ticket.isOpen,
-            isMerged: Boolean(ticket.mergedIntoId),
-            firstRespondedAt: ticket.firstRespondedAt,
-            resolvedAt: ticket.resolvedAt,
-          }}
-          queues={queues.map((queue) => ({ id: queue.id, name: queue.name }))}
-          users={users.map((user) => ({ id: user.id, name: user.name }))}
-          spaces={spaces.map((space) => ({ id: space.id, name: space.name }))}
-          canManage={canManage}
-          timer={
-            actor.permissions.includes('task.read.own') ? (
-              <>
-                <TicketTimerButton
-                  compact
-                  ticketId={ticket.id}
-                  running={timerRunning}
-                  startedAt={timerRunning ? runningTimer.startedAt.toISOString() : null}
-                />
-                <TicketAddTime compact ticketId={ticket.id} />
-              </>
-            ) : null
-          }
-          loggedLabel={
-            timeByPerson.length > 0
-              ? `${formatMinutes(timeByPerson.reduce((sum, person) => sum + person.minutes, 0))} logged`
-              : null
-          }
-          timeEntries={
-            <TimeEntriesByPerson
-              alwaysExpanded
-              people={timeByPerson.map((person) => ({
-                userId: person.userId,
-                name: person.name,
-                minutes: person.minutes,
-                entries: person.entries.map((entry) => ({
-                  id: entry.id,
-                  day: toDateKey(entry.workDate),
-                  minutes: entry.minutes,
-                  note: entry.note,
-                  running: entry.running,
-                })),
-              }))}
-            />
-          }
-        />
-
         {canManage && !ticket.mergedIntoId ? (
           <ReplyBox
             canShareResources={actor.permissions.includes('resource.share')}

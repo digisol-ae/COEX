@@ -1,3 +1,4 @@
+import { CollapsibleDetails } from '@/components/ui/collapsible-details';
 import { formatDate as appDate } from '@coex/shared/core/date-format';
 import { parallel } from '@/lib/parallel';
 import { listContracts } from '@/modules/crm/services/contract.service';
@@ -130,39 +131,41 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         />
       </div>
 
-      <Card className="!bg-transparent !shadow-none">
-        <CardSection>
-          <CustomerSummary
-            editable={editable}
-            organisation={{
-              industry: organisation.industry ?? '',
-              email: organisation.email ?? '',
-              phone: organisation.phone ?? '',
-              website: organisation.website ?? '',
-              address: organisation.address ?? '',
-              expiryWarningDays: organisation.expiryWarningDays ?? 30,
-            }}
-          >
-            <DetailsForm
+      <CollapsibleDetails title="Client details" summary={organisation.name} className="mb-3">
+        <Card className="!bg-transparent !shadow-none">
+          <CardSection>
+            <CustomerSummary
               editable={editable}
-              customFields={customFieldDefinitions}
-              customFieldValues={customFieldValues}
               organisation={{
-                id,
-                name: organisation.name,
-                kind: organisation.kind,
                 industry: organisation.industry ?? '',
                 email: organisation.email ?? '',
                 phone: organisation.phone ?? '',
                 website: organisation.website ?? '',
                 address: organisation.address ?? '',
-                notes: organisation.notes ?? '',
                 expiryWarningDays: organisation.expiryWarningDays ?? 30,
               }}
-            />
-          </CustomerSummary>
-        </CardSection>
-      </Card>
+            >
+              <DetailsForm
+                editable={editable}
+                customFields={customFieldDefinitions}
+                customFieldValues={customFieldValues}
+                organisation={{
+                  id,
+                  name: organisation.name,
+                  kind: organisation.kind,
+                  industry: organisation.industry ?? '',
+                  email: organisation.email ?? '',
+                  phone: organisation.phone ?? '',
+                  website: organisation.website ?? '',
+                  address: organisation.address ?? '',
+                  notes: organisation.notes ?? '',
+                  expiryWarningDays: organisation.expiryWarningDays ?? 30,
+                }}
+              />
+            </CustomerSummary>
+          </CardSection>
+        </Card>
+      </CollapsibleDetails>
       {actor.permissions.includes('contract.read') ? (
         <Card className="my-3">
           <CardSection title="Services">

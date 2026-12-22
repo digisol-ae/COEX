@@ -7,6 +7,7 @@ import {
   MAJOR_RELEASE,
   TEAM_TODAY_RELEASE,
   COMPACT_WORK_RELEASE,
+  TEAM_CONTROLS_RELEASE,
 } from '../release-notes';
 import {
   applyReleaseCommand,
@@ -31,7 +32,7 @@ export async function getReleaseContent(): Promise<ReleaseContentState> {
   // Strip Mongoose internals before sending content to a client component.
   const entries: ReleaseContentState['entries'] = JSON.parse(JSON.stringify(content.entries));
   // Existing tenant topics stay intact. An explicitly managed draft/unpublished entry is respected.
-  for (const release of [TEAM_TODAY_RELEASE, COMPACT_WORK_RELEASE]) {
+  for (const release of [TEAM_TODAY_RELEASE, COMPACT_WORK_RELEASE, TEAM_CONTROLS_RELEASE]) {
     if (!entries.some((entry) => entry.draft.id === release.id))
       entries.unshift({ draft: release, published: release, revision: release.id });
   }
@@ -43,7 +44,7 @@ export async function getPublishedReleases() {
   if (content.releases.some((release) => release.id === MAJOR_RELEASE.id)) return content;
   // The owner-requested platform release announcement also reaches workspaces with custom notes.
   const announcements = content.releases.filter((release) =>
-    [COMPACT_WORK_RELEASE.id, TEAM_TODAY_RELEASE.id].includes(release.id),
+    [TEAM_CONTROLS_RELEASE.id, COMPACT_WORK_RELEASE.id, TEAM_TODAY_RELEASE.id].includes(release.id),
   );
   if (announcements.length)
     return {

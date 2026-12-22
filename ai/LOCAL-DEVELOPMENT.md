@@ -1,3 +1,7 @@
+## Development location — 6 December 2026
+
+The owner requires development source, QA artifacts and runtime data under `/Volumes/DigiSol/Developer`. The existing Worktello checkout is now `/Volumes/DigiSol/Developer/DigiSol-apps/worktello`; the historical `/Volumes/sd-mac` locations below are obsolete. Docker Desktop uses `/Volumes/DigiSol/Developer/Docker/data`. Keep application development in this existing checkout.
+
 # Worktello: one local development folder
 
 Current release: Payroll merge `608d3ff`, live app3026 / website3027; see `ai/RELEASE-2026-11-28-PAYROLL.md`. Unrelated signing/archive/loader changes remain preserved on `codex/consolidated-worktello-20261127`, outside this release.
