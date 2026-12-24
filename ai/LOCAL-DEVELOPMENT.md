@@ -1,3 +1,7 @@
+## Current checkpoint — 24-12-2026
+
+Public heading corrected and responsive/live browser verified. New trials: five staff seats including admin, 60 days, 2 GB; existing workspace terms unchanged. Current-build site content published through owner CMS revision 2 (47 text fields / 12 FAQs). Live pair app3047/site3048; evidence and rollback are in `ai/RELEASE-2026-12-24-WEBSITE-TRIAL-OFFER.md`. Root source merged `0dd2ee8`; website merged `e15bcd3`. Unrelated manual files and payroll feedback are preserved. Notification-log design discussion remains paused; no logs implementation was started. Owner is giving further instructions from mobile.
+
 ## Current checkpoint — 22-12-2026
 
 Reviewed pending application work is committed in PR121 and deployed to app3044/site3045; source `a9be28d` matches merge `cf89605`. See `ai/RELEASE-2026-12-22-TEAM-CONTROLS.md` for validation, actual acceptance limits, proxy correction and worker-aware rollback. Unrelated payroll feedback, archives, design outputs and synthetic QA files remain preserved locally. Preview remains localhost3115 using the dedicated synthetic localhost database; no local outbound worker is started. Notification logs and further walkthrough changes await discussion.
