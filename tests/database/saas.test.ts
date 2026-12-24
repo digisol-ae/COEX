@@ -224,6 +224,7 @@ describe('trial and platform boundaries', () => {
     const created = await TenantModel.findOne({ slug: 'new-company' });
     expect(created?.storageLimitBytes).toBe(5_000_000_000);
     expect(created?.commercial?.status).toBe('trialing');
+    expect(created?.commercial?.seats).toBe(5);
     expect(
       created!.commercial!.trialEndsAt!.getTime() - created!.commercial!.startedAt!.getTime(),
     ).toBe(45 * DAY_MS);

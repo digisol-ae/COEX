@@ -5,19 +5,23 @@ import { Notice } from '@/components/ui';
 import { ApplicationForm } from './forms';
 import { registrationAvailability } from '@/modules/core/services/trial-registration.service';
 import { provisioningDefaults } from '@/modules/core/services/platform-settings.service';
-import { formatStorage } from '@coex/shared/core/saas';
+import {
+  DEFAULT_TRIAL_DAYS,
+  DEFAULT_TRIAL_STAFF_SEATS,
+  formatStorage,
+} from '@coex/shared/core/saas';
 export const metadata = { title: 'Apply for a Worktello trial' };
 export default async function RegisterPage() {
   await connection();
   const availability = await registrationAvailability().catch(() => ({ available: false }));
   const defaults = await provisioningDefaults().catch(() => ({
-    trialDays: 30,
+    trialDays: DEFAULT_TRIAL_DAYS,
     storageLimitBytes: 2_000_000_000,
   }));
   return (
     <AuthShell
       title="Apply for a company workspace"
-      intro={`${defaults.trialDays} days to try Worktello, with ${formatStorage(defaults.storageLimitBytes)} of file storage. Approval is required before access.`}
+      intro={`Try Worktello for ${defaults.trialDays} days with up to ${DEFAULT_TRIAL_STAFF_SEATS} users and ${formatStorage(defaults.storageLimitBytes)} of file storage. Approval is required before access.`}
     >
       {availability.available ? (
         <ApplicationForm />

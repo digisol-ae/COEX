@@ -23,6 +23,7 @@ import { EmailSettingsModel } from '@coex/shared/core/models/email-settings.mode
 import { EmailOutboxModel } from '@coex/shared/core/models/email-outbox.model';
 import { AuditLogModel } from '@coex/shared/core/models/audit-log.model';
 import { DAY_MS } from '@coex/shared/core/saas';
+import { createUser } from '@/modules/core/services/user.service';
 
 const originalSecret = process.env.AUTH_SECRET;
 const originalUrl = process.env.COEX_APP_URL;
@@ -173,8 +174,9 @@ describe('owner approval and secure activation', () => {
     expect(tenant?.commercial?.status).toBe('trialing');
     expect(
       tenant!.commercial!.trialEndsAt!.getTime() - tenant!.commercial!.startedAt!.getTime(),
-    ).toBe(30 * DAY_MS);
+    ).toBe(60 * DAY_MS);
     expect(tenant?.storageLimitBytes).toBe(2_000_000_000);
+    expect(tenant?.commercial?.seats).toBe(5);
     expect(await QueueModel.countDocuments({ tenantId: tenant!._id, isDefault: true })).toBe(1);
     const admin = await UserModel.findById(app.userId).select('+passwordHash');
     expect(admin?.status).toBe('invited');
@@ -279,4 +281,34 @@ describe('owner approval and secure activation', () => {
     await expect(activateTrialAdministrator(token, password)).rejects.toThrow(/unavailable/);
     expect((await UserModel.findById(app.userId))?.status).toBe('invited');
   });
+});
+
+it('enforces five staff seats on new trials, including the administrator, without changing existing workspaces', async () => {
+  const before = await TenantModel.findById(owner.tenantId)
+    .select('commercial storageLimitBytes')
+    .lean();
+  const { app, token } = await approvedApplication();
+  await activateTrialAdministrator(token, password);
+  const trialContext = { tenantId: app.tenantId!, userId: app.userId!, isPlatformAdmin: false };
+  const results = await Promise.allSettled(
+    Array.from({ length: 5 }, (_, i) =>
+      runWithContext(trialContext, () =>
+        createUser({ name: `Trial member ${i}`, email: `seat${i}@trial.test`, role: 'agent' }),
+      ),
+    ),
+  );
+  expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(4);
+  const rejected = results.find((result) => result.status === 'rejected');
+  expect(rejected?.status === 'rejected' && rejected.reason.message).toMatch(/5 staff seats/);
+  expect(
+    await UserModel.countDocuments({
+      tenantId: app.tenantId,
+      role: { $ne: 'client_contact' },
+      status: { $in: ['active', 'invited'] },
+      deletedAt: null,
+    }),
+  ).toBe(5);
+  expect(
+    await TenantModel.findById(owner.tenantId).select('commercial storageLimitBytes').lean(),
+  ).toEqual(before);
 });

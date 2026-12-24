@@ -1,3 +1,7 @@
+## Current checkpoint — 22-12-2026
+
+Reviewed pending application work is committed in PR121 and deployed to app3044/site3045; source `a9be28d` matches merge `cf89605`. See `ai/RELEASE-2026-12-22-TEAM-CONTROLS.md` for validation, actual acceptance limits, proxy correction and worker-aware rollback. Unrelated payroll feedback, archives, design outputs and synthetic QA files remain preserved locally. Preview remains localhost3115 using the dedicated synthetic localhost database; no local outbound worker is started. Notification logs and further walkthrough changes await discussion.
+
 ## Development location — 6 December 2026
 
 The owner requires development source, QA artifacts and runtime data under `/Volumes/DigiSol/Developer`. The existing Worktello checkout is now `/Volumes/DigiSol/Developer/DigiSol-apps/worktello`; the historical `/Volumes/sd-mac` locations below are obsolete. Docker Desktop uses `/Volumes/DigiSol/Developer/Docker/data`. Keep application development in this existing checkout.
