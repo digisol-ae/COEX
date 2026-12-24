@@ -1,6 +1,6 @@
 window.WORKTELLO_MANUAL = {
-  "version": "2026.12.08",
-  "updated": "2026-12-08",
+  "version": "2026.12.24",
+  "updated": "2026-12-24",
   "title": "Worktello field guide",
   "chapters": [
     {
@@ -1834,7 +1834,7 @@ window.WORKTELLO_MANUAL = {
         },
         {
           "title": "Set the trial and file allowance",
-          "text": "The initial defaults are 30 days and 2 GB. Platform owners can adjust future provisioning defaults and change an individual company allowance or extend its trial with a recorded reason. Tenant administrators can view their own allowance and usage."
+          "text": "New trials receive 60 days, up to five staff users including the administrator, and 2 GB (2,000,000,000 bytes). Customer portal contacts are separate. Existing workspace terms remain unchanged. Platform owners can adjust future provisioning defaults or change an individual allowance with a recorded reason; tenant administrators can view their own allowance and usage."
         },
         {
           "title": "Restrict modules",
@@ -1851,7 +1851,8 @@ window.WORKTELLO_MANUAL = {
       ],
       "notes": [
         "Controls are live through PR #97. Public trial applications are open with email verification and mandatory approval; and payments/future automatic registration remain deferred.",
-        "The owner completed recovery under the existing password-change policy; live protected read checks passed. XVERSE and offsite archival need their external inputs."
+        "The owner completed recovery under the existing password-change policy; live protected read checks passed. XVERSE and offsite archival need their external inputs.",
+        "The 24 December release records public website and registration wording checks without submitting a production trial or sending a test email. These are dated release results; this documentation run did not repeat live acceptance."
       ],
       "sources": [
         [
@@ -1865,6 +1866,10 @@ window.WORKTELLO_MANUAL = {
         [
           "Storage reconciliation",
           "../STORAGE-RECONCILIATION.md"
+        ],
+        [
+          "24 December trial offer release",
+          "../resolutions/2026-12-24-trial-offer.md"
         ]
       ],
       "images": [],
@@ -2046,6 +2051,44 @@ window.WORKTELLO_MANUAL = {
       "images": [],
       "related": [],
       "status": "Dated release evidence"
+    },
+    {
+      "id": "team-follow-up",
+      "title": "Follow up with your team",
+      "group": "Daily work",
+      "roles": [
+        "Admin",
+        "Agent"
+      ],
+      "intro": "Use the attention queue and reporting-scope controls to follow up on work you are permitted to manage.",
+      "steps": [
+        {
+          "title": "Find work needing attention",
+          "text": "Search members, tasks or projects within your reporting scope. Sort by attention, overdue work, name or completion. Completion sorting offers Top 10 and View all."
+        },
+        {
+          "title": "Open member details",
+          "text": "Use the permitted member-drawer actions to adjust task priority or deadline, reassign work, review tasks or resolve blockers. Available actions depend on your access."
+        },
+        {
+          "title": "Choose your Today view",
+          "text": "Today combines commitments and recorded activity. Your Card/List choice is saved for your account. The reporting roster also includes members without commitments. Open the activity report from its icon to inspect historical dates."
+        },
+        {
+          "title": "Read compact controls",
+          "text": "Use labelled action icons and their keyboard-accessible tooltips. Expand filters or details when needed; contract warnings remain visible when details collapse."
+        }
+      ],
+      "notes": [
+        "Based on the dated 22 December release record and merged PR121. This documentation run did not verify current production runtime.",
+        "Release evidence includes isolated tests, service-level production checks and local authenticated HTTP rendering. Interactive browser acceptance and actual notification inbox delivery remain unverified."
+      ],
+      "sources": [
+        [
+          "Dated release evidence",
+          "../resolutions/2026-12-22-team-follow-up.md"
+        ]
+      ]
     }
   ],
   "resolutions": [
