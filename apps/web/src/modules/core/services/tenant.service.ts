@@ -15,6 +15,7 @@ import { randomBytes } from 'node:crypto';
 import {
   DAY_MS,
   DEFAULT_STORAGE_LIMIT_BYTES,
+  DEFAULT_TRIAL_STAFF_SEATS,
   positiveInteger,
   workspaceAccess,
 } from '@coex/shared/core/saas';
@@ -320,6 +321,7 @@ export async function createTenant(input: CreateTenantInput): Promise<{ password
           storageUsedBytes: 0,
           commercial: {
             status: 'trialing',
+            seats: DEFAULT_TRIAL_STAFF_SEATS,
             startedAt: now,
             trialEndsAt: new Date(now.getTime() + defaults.trialDays * DAY_MS),
           },

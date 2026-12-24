@@ -1,6 +1,7 @@
 /** Commercial rules stay independent of the payment provider. GB uses decimal bytes. */
 export const DEFAULT_STORAGE_LIMIT_BYTES = 2_000_000_000;
-export const DEFAULT_TRIAL_DAYS = 30;
+export const DEFAULT_TRIAL_DAYS = 60;
+export const DEFAULT_TRIAL_STAFF_SEATS = 5;
 export const DAY_MS = 86_400_000;
 
 export interface WorkspaceCommercial {

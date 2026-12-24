@@ -5,7 +5,7 @@ import { connectToDatabase } from '@/lib/db';
 import { runWithContext } from '@/lib/tenant-context';
 import { hashPassword } from '@/lib/password';
 import { passwordProblem } from '@coex/shared/core/password-policy';
-import { DAY_MS } from '@coex/shared/core/saas';
+import { DAY_MS, DEFAULT_TRIAL_STAFF_SEATS } from '@coex/shared/core/saas';
 import { TrialApplicationModel } from '@coex/shared/core/models/trial-application.model';
 import { RegistrationRateModel } from '@coex/shared/core/models/registration-rate.model';
 import { PlatformSettingsModel } from '@coex/shared/core/models/platform-settings.model';
@@ -324,6 +324,7 @@ export async function reviewTrialApplication(
             storageUsedBytes: 0,
             commercial: {
               status: 'trialing',
+              seats: DEFAULT_TRIAL_STAFF_SEATS,
               startedAt: now,
               trialEndsAt: new Date(now.getTime() + defaults.trialDays * DAY_MS),
             },
@@ -352,7 +353,7 @@ export async function reviewTrialApplication(
       await enqueue(
         app.email,
         'Your Worktello trial is approved',
-        `Hello ${app.adminName},\n\n${app.companyName} is approved. Your ${defaults.trialDays}-day trial starts today.\n\nChoose your administrator password using this one-time link (valid for 48 hours):\n\n${appBaseUrl()}/register/activate?token=${activationToken}\n\nThen sign in at ${appBaseUrl()}/login?view=staff. If this link expires, request a new activation email from the activation page.`,
+        `Hello ${app.adminName},\n\n${app.companyName} is approved. Your ${defaults.trialDays}-day trial for up to ${DEFAULT_TRIAL_STAFF_SEATS} users starts today.\n\nChoose your administrator password using this one-time link (valid for 48 hours):\n\n${appBaseUrl()}/register/activate?token=${activationToken}\n\nThen sign in at ${appBaseUrl()}/login?view=staff. If this link expires, request a new activation email from the activation page.`,
         session,
       );
       await TrialApplicationModel.updateOne(
